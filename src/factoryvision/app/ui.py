@@ -1,12 +1,34 @@
 """Local inspection interface. All scoring lives in factoryvision.inference."""
 
-import hashlib
 from pathlib import Path
 
 import streamlit as st
 import torch
 
-from factoryvision.app import batch_ui, catalog_ui, demo_ui, metalparts_ui, presentation, review_ui
+from factoryvision.app import (
+    activity,
+    batch_ui,
+    blind_ui,
+    catalog_ui,
+    dashboard_ui,
+    dataset_ui,
+    demo_ui,
+    history_ui,
+    insights_ui,
+    inspection_login,
+    lot_recurrence_ui,
+    manual_ui,
+    memory_ui,
+    metalparts_ui,
+    presentation,
+    probe_ui,
+    review_ui,
+    root_cause_ui,
+    trace_ui,
+    visual_memory_ui,
+)
+from factoryvision.inference import inspection_access as access
+from factoryvision.inference import inspection_history
 from factoryvision.inference.batch import BatchService
 from factoryvision.inference.service import InspectionService, ModelUnavailable
 from factoryvision.inference.uploads import InputRejected, decode_upload
@@ -175,15 +197,103 @@ def show_result(result, display=None):
             st.code(result.artifact_sha256, language=None)
 
 
+def _research_reports(root):
+    dataset_ui.reports(root)
+    source = st.session_state.get("batch_report")
+    if source is None:
+        with st.container(border=True, key="fv-card-report-empty", gap="small"):
+            st.subheader("Evidence starts with a completed batch")
+            st.info(
+                "A research report requires a batch run with a verified local model. "
+                "You can still preview images without one, "
+                "but inference is disabled."
+            )
+            with st.container(horizontal=True):
+                st.button(
+                    "Open Batch Inspection",
+                    type="primary",
+                    disabled=presentation.navigation_locked(),
+                    on_click=presentation.navigate,
+                    args=("Batch inspection",),
+                )
+                st.button(
+                    "Check models in Catalog",
+                    disabled=presentation.navigation_locked(),
+                    on_click=presentation.navigate,
+                    args=("Model Catalog",),
+                )
+            st.caption(
+                "Reports are session-local. Synthetic Demo has its own validation exports; "
+                "it does not create a research report."
+            )
+    else:
+        batch_ui.results(source, root=root)
+        st.button("Clear report and batch", on_click=batch_ui.clear)
+
+
+def _daily_reports(root):
+    # Keep the selected queue first during follow-up reruns, including on mobile.
+    focus = st.session_state.get("fv_reports_focus")
+    if focus == "manual":
+        manual_ui.reports(root)
+    if focus == "visual":
+        visual_memory_ui.reports(root)
+    trace_ui.reports(root)
+    history_ui.render(root)
+    if focus != "manual":
+        manual_ui.reports(root)
+    memory_ui.reports()
+    if focus != "visual":
+        visual_memory_ui.reports(root)
+
+
+def _section_changed():
+    st.session_state.pop("fv_reports_focus", None)
+
+
+def _reports(root):
+    dashboard_ui.destination(root)
+    with st.container(key="fv-report-sections", gap="xsmall"):
+        area = st.radio(
+            "Report section",
+            ["All", "Daily work", "Statistics", "Research"],
+            horizontal=True,
+            key="fv_reports_area",
+            on_change=_section_changed,
+            disabled=presentation.navigation_locked(),
+        )
+        st.caption(
+            "Leaving a section clears unsaved edits, dataset drafts and registration marks. "
+            "Save your work first."
+            if access.can("operations")
+            else "Leaving a section clears unsaved edits. Save your work first."
+        )
+    if area in ("All", "Daily work"):
+        if not st.session_state.get("fv_reports_focus"):
+            st.subheader("Daily work")
+        _daily_reports(root)
+    if area in ("All", "Statistics"):
+        st.subheader("Statistics")
+        root_cause_ui.reports(root)
+        lot_recurrence_ui.reports(root)
+        blind_ui.reports(root)
+        insights_ui.cost_simulator()
+    else:
+        lot_recurrence_ui.clear()
+    if area in ("All", "Research"):
+        st.subheader("Research reports")
+        _research_reports(root)
+    else:
+        dataset_ui.clear()
+
+
 def inspect(engine, statuses, compare=False):
     if not any(row["available"] for row in statuses):
         st.caption("Inference unavailable · No verified local model artifacts")
-    controls, output, preview_slot = presentation.inspection_layout(compare)
+    controls, output, preview_slot, tools = presentation.inspection_layout(compare)
     preview = None
     with controls:
         st.subheader("Inspection setup", anchor="inspection-setup")
-        st.caption("Category: Cashew · Change category in navigation")
-        st.markdown("**01 · Model selection**")
         available = {s["id"]: s["name"] for s in statuses if s["available"]}
         chosen = st.multiselect(
             "Models",
@@ -193,20 +303,10 @@ def inspect(engine, statuses, compare=False):
             max_selections=None if compare else 1,
             key="compare_models" if compare else "inspect_model",
         )
-        st.markdown("**02 · Image and permission**")
-        upload = st.file_uploader(
-            "Choose a Cashew image",
-            type=["png", "jpg", "jpeg"],
-            max_upload_size=8,
-            key=f"upload_{st.session_state.get('upload_generation', 0)}",
-        )
-        acknowledged = st.checkbox(
-            "I confirm this is a permitted Cashew image, not an official test image.",
-            key="cashew_ack",
-        )
-        payload = upload.getvalue() if upload is not None else None
+        upload = presentation.inspection_input("Cashew", compare=compare)
+        payload, digest, acknowledged = presentation.permitted_input(upload, "Cashew", "cashew_ack")
         identity = (
-            hashlib.sha256(payload).hexdigest() if payload else None,
+            digest,
             tuple(chosen),
             compare,
             acknowledged,
@@ -218,27 +318,38 @@ def inspect(engine, statuses, compare=False):
         if payload is not None:
             try:
                 preview = decode_upload(payload)
-                preview.thumbnail((1024, 1024))
                 valid = True
             except InputRejected as exc:
                 st.error(str(exc))
-        st.markdown("**03 · Run and review**")
-        st.button("Clear image and results", on_click=presentation.clear_inspection)
+        production = trace_ui.capture("single", saving=history_ui.saving()) if valid else {}
         rerun_notice = st.empty()
         if st.button(
             "Run inspection",
             type="primary",
+            icon=":material/center_focus_strong:",
             width="stretch",
-            disabled=not (valid and chosen and acknowledged),
+            disabled=production is None or not (valid and chosen and acknowledged),
         ):
             st.session_state.pop("results", None)
             try:
                 with st.spinner("Verifying frozen artifacts and running CPU inference…"):
-                    st.session_state["results"] = engine.inspect_many(payload, chosen)
+                    results = engine.inspect_many(payload, chosen)
+                    access.recheck(engine.root)
+                    st.session_state["results"] = results
+                    activity.record_inspection(st.session_state["results"])
+                    history_ui.publish(
+                        engine.root,
+                        inspection_history.from_inspection,
+                        "cashew",
+                        st.session_state["results"],
+                        compare=compare,
+                        production=production,
+                    )
             except (InputRejected, ModelUnavailable) as exc:
                 st.error(str(exc))
-            except (RuntimeError, MemoryError):
-                presentation.inference_failure()
+            except (RuntimeError, MemoryError) as exc:
+                presentation.inference_failure(exc)
+        st.button("Clear image and results", on_click=presentation.clear_inspection)
         if compare and st.session_state.get("results"):
             st.markdown("[View comparison results](#comparison-results)")
         if not available:
@@ -267,12 +378,18 @@ def inspect(engine, statuses, compare=False):
     results = st.session_state.get("results", ())
     # Fill the pre-Run slot after execution so even the first result warns before another Run.
     if results:
-        rerun_notice.warning(review_ui.RERUN_NOTICE)
+        rerun_notice.warning(review_ui.rerun_message())
     with preview_slot.container():
         if results and not compare:
             show_result(results[0])
         else:
-            presentation.input_viewer(preview if valid else None, refined=True)
+            presentation.input_viewer(
+                preview if valid else None,
+                compare=compare,
+                tools=tools,
+                category="cashew",
+                model_id=chosen[0] if chosen and chosen[0] in available else None,
+            )
     with output:
         if compare:
             if results:
@@ -281,42 +398,59 @@ def inspect(engine, statuses, compare=False):
                 st.info(
                     "No model output yet. Upload a permitted image and explicitly run inspection."
                 )
-        review_ui.render("single", results or None, "cashew")
+        review_ui.render("single", results or None, "cashew", root=engine.root)
 
 
 def render(engine, metal_engine=None):
     st.set_page_config(
-        page_title="FactoryVision AI · Industrial Precision",
-        page_icon="◈",
+        page_title="FactoryVision AI · V3",
+        page_icon=":material/center_focus_strong:",
         layout="wide",
     )
     presentation.styling()
+    inspection_login.render(engine.root, _workbench, engine, metal_engine)
+
+
+def _workbench(engine, metal_engine):
+    role = access.dashboard_role(engine.root)
+    if role == "researcher":
+        with st.container(key="fv-workbench"), st.container(key="fv-shell", gap="small"):
+            presentation.header()
+            st.title("Research evidence")
+            category = st.selectbox("Evidence category", ["Cashew", "MetalParts"])
+            dashboard_ui.research(engine.root, category)
+        return
+    if role == "reader":
+        with st.container(key="fv-workbench"), st.container(key="fv-shell", gap="small"):
+            presentation.header()
+            st.title("Saved inspections")
+            st.caption("Read only · You can browse history, manual cases and visual memory.")
+            visual_memory_ui.housekeeping(engine.root)
+            manual_ui.housekeeping(engine.root)
+            dashboard_ui.station(engine.root, role)
+            trace_ui.reports(engine.root)
+            history_ui.render(engine.root)
+            manual_ui.reports(engine.root)
+            visual_memory_ui.reports(engine.root)
+        return
     frame = st.container(key="fv-workbench", gap="xxsmall")
-    with frame:
+    with frame.container(horizontal=True, key="fv-masthead", gap=None):
         presentation.header()
-    # The full-width notice stays before category/workspace controls, including on mobile.
-    navigation_notice = frame.container(key="fv-session-notice").empty()
-    # Keep navigation in document flow: collapsed native sidebars retain focusable widgets.
-    layout = frame.container(horizontal=True, gap="medium", key="fv-layout")
-    navigation = layout.container(key="fv-nav", gap="small")
-    content = layout.container(key="fv-shell")
-    category = navigation.selectbox("Category", ["Cashew", "MetalParts (experimental)"])
-    labels = {
-        "Overview": "Overview",
-        "Image inspection": "Inspect",
-        "Compare": "Compare",
-        "Batch inspection": "Batch Inspection",
-        "Reports": "Reports",
-        "Model Catalog": "Model Catalog",
-        "Research results": "Research",
-        "Synthetic demo": "Demo",
-    }
-    page = navigation.selectbox(
-        "Workspace", list(labels), format_func=labels.get, key="workspace_page"
-    )
-    presentation.switch_category(category)
+        navigation_notice = st.container(key="fv-session-notice", horizontal=True, gap="xsmall")
+        category, page = presentation.navigation()
+    content = frame.container(key="fv-shell", gap="small")
+    with content:
+        visual_memory_ui.housekeeping(engine.root)
+        manual_ui.housekeeping(engine.root)
     previous = st.session_state.get("active_page")
+    if previous != page or st.session_state.get("active_category") != category:
+        demo_ui.clear()
+        lot_recurrence_ui.clear()
+        dataset_ui.clear()
+    presentation.switch_category(category)
     if previous != page:
+        trace_ui.clear("search")
+        st.session_state.pop("fv_reports_focus", None)
         if {previous, page} <= {"Batch inspection", "Reports"}:
             if page == "Reports" and "batch_report" in st.session_state:
                 st.session_state["batch_archive_view"] = True
@@ -324,16 +458,19 @@ def render(engine, metal_engine=None):
             batch_ui.clear()
             st.session_state.pop("batch_archive_view", None)
         presentation.clear_inspection()
-        demo_ui.clear()
         st.session_state["active_page"] = page
     titles = {
         "Overview": (
-            "Overview",
-            "Explore the workflow. Understand availability. Keep results local.",
+            {
+                "owner": "Operations dashboard",
+                "operator": "Operator dashboard",
+                "supervisor": "Supervisor dashboard",
+            }[role],
+            "Local inspection workspace",
         ),
         "Image inspection": (
-            "Inspect an image",
-            "One image. One compatible model. Aligned spatial evidence.",
+            "Inspect",
+            "Check the frame before running a model.",
         ),
         "Compare": (
             "Compare models",
@@ -345,7 +482,9 @@ def render(engine, metal_engine=None):
         ),
         "Reports": (
             "Quality reports",
-            "Review the completed batch. Export validated results without rerunning inference.",
+            "Browse saved inspections or export the current batch without rerunning inference."
+            if access.can("export")
+            else "Browse saved inspections and review the current batch.",
         ),
         "Model Catalog": (
             "Model Catalog",
@@ -360,15 +499,39 @@ def render(engine, metal_engine=None):
             "Original geometry. Validation only. No model inference.",
         ),
     }
+    manual = page == "Image inspection" and st.session_state.get("manual_mode", False)
+    if manual:
+        titles[page] = (
+            "Inspect",
+            "Manual · Select a region and record your observation without AI.",
+        )
+    diagnostics = page == "Synthetic demo" and probe_ui.opened()
+    if diagnostics:
+        titles[page] = (
+            "Capture diagnostics",
+            "Generated checkerboards · No camera or model inference.",
+        )
     with content:
-        presentation.page_header(
+        history_status = presentation.page_header(
             titles[page][0],
             titles[page][1],
-            "Both categories" if page == "Model Catalog" else category,
+            "Synthetic only"
+            if diagnostics
+            else (
+                st.session_state["manual_group"]
+                if manual
+                else "Both categories"
+                if page == "Model Catalog"
+                else category
+            ),
+            can_save=not manual and page in {"Image inspection", "Compare", "Batch inspection"},
         )
-        statuses = engine.statuses() if category == "Cashew" else []
-        if page == "Overview":
-            if category != "Cashew":
+        if manual:
+            manual_ui.inspect(engine.root)
+        elif page == "Overview":
+            if category == "Cashew":
+                statuses = engine.statuses()
+            else:
                 metal = (
                     metal_engine if metal_engine is not None else metalparts_ui.service(engine.root)
                 )
@@ -379,9 +542,9 @@ def render(engine, metal_engine=None):
                         name="Experimental MetalParts feature memory",
                     ),
                 ]
-            presentation.overview(category, statuses)
+            dashboard_ui.dashboard(engine.root, role, category, statuses)
         elif page == "Synthetic demo":
-            demo_ui.render()
+            demo_ui.render(engine.root)
         elif page == "Model Catalog":
             catalog_ui.render(
                 BatchService(
@@ -401,38 +564,7 @@ def render(engine, metal_engine=None):
                 metalparts_ui.feature_service(engine.root),
             )
         elif page == "Reports":
-            source = st.session_state.get("batch_report")
-            if source is None:
-                with st.container(border=True, key="fv-card-report-empty", gap="small"):
-                    st.subheader("Evidence starts with a completed batch")
-                    st.info(
-                        "No completed batch report. "
-                        "A research report requires a batch run with a verified local model. "
-                        "If model artifacts are unavailable, preview and validation still work, "
-                        "but inference and research report creation are disabled."
-                    )
-                    st.write(
-                        "Review image outcomes, inspect spatial evidence and export a validated "
-                        "research summary. Human observations remain separate from model results."
-                    )
-                    st.button(
-                        "Open Batch Inspection",
-                        type="primary",
-                        on_click=presentation.navigate,
-                        args=("Batch inspection",),
-                    )
-                    st.button(
-                        "Check models in Catalog",
-                        on_click=presentation.navigate,
-                        args=("Model Catalog",),
-                    )
-                    st.caption(
-                        "Reports are session-local. Synthetic Demo has its own validation exports; "
-                        "it does not create a research report."
-                    )
-            else:
-                batch_ui.results(source)
-                st.button("Clear report and batch", on_click=batch_ui.clear)
+            _reports(engine.root)
         elif category == "MetalParts (experimental)":
             metal = metal_engine if metal_engine is not None else metalparts_ui.service(engine.root)
             if page in ("Image inspection", "Compare"):
@@ -440,9 +572,11 @@ def render(engine, metal_engine=None):
             else:
                 metalparts_ui.research(metal.root)
         elif page in ("Image inspection", "Compare"):
-            inspect(engine, statuses, compare=page == "Compare")
+            inspect(engine, engine.statuses(), compare=page == "Compare")
         else:
             research()
+        if history_status is not None and st.session_state.get("fv_history_message"):
+            history_status.warning(st.session_state["fv_history_message"])
         if page != "Overview":
             with st.container(key="fv-workspace-boundaries"):
                 st.caption("Research prototype · Local CPU · No cloud inference")
@@ -454,14 +588,25 @@ def render(engine, metal_engine=None):
                 "reflect lighting or geometry; low scores do not establish defect absence."
             )
             st.caption(
-                "Session results stay in memory until cleared or the session expires. "
+                "Full images and notes stay in this session. Reports can keep scalar history. "
+                "Manual cases retain a crop and observations. Model-based visual saves also "
+                "retain a map. "
                 "Clearing is not a secure memory-erasure guarantee. No cloud inference "
                 "or application telemetry."
             )
     # Fill above navigation after rendering so newly created results are covered immediately.
     notice = presentation.navigation_notice(st.session_state)
-    if notice:
-        navigation_notice.warning("Before navigating: " + notice)
+    with navigation_notice:
+        if notice:
+            st.warning("Before navigating: " + notice)
+        if notice or presentation.navigation_locked():
+            st.toggle(
+                "Lock navigation",
+                key="fv_navigation_lock",
+                help="Disable workspace and category changes. Clear and refresh still remove work.",
+            )
+    if previous is not None and previous != page:
+        presentation.focus_workspace(page)
 
 
 if __name__ == "__main__":

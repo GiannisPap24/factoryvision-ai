@@ -9,11 +9,30 @@ separately prepared, verified research artifacts.
 | Goal | Guide |
 |---|---|
 | Install on Windows and run the first demo | [Local setup and troubleshooting](local-demo.md) |
+| Open the dashboard for your role and interpret station checks | [Operations dashboard](interface.md#operations-dashboard-v31) |
 | Understand the eight workspaces and relative heatmaps | [Interface](interface.md) |
 | Explore methods and download validation-only examples | [Model Catalog and synthetic demo](model-catalog-demo.md) |
 | Understand real inference, upload validation and scores | [Inference contracts](inference.md) |
+| Exercise repeat-safe local requests with synthetic frames | [Capture probe journal](protocols/capture-probe-journal-v1.md) |
+| Compare five generated patterns and monitor requests in Demo | [Capture diagnostics](model-catalog-demo.md#capture-diagnostics) |
+| Check a synthetic recovery point and rehearse a restore | [Recovery readiness](protocols/local-probe-api-v1.md#recovery-readiness-6a19) |
+| Check local API access, cancellation and restart | [Synthetic request API](protocols/local-probe-api-v1.md) |
 | Inspect a completed batch and interpret CSV/JSON | [Research reporting](reporting.md) |
+| Compare setup readings across shifts | [Pre-shift check](interface.md#pre-shift-check-5e4) |
+| Inspect an original image region using the keyboard | [Pixel detail](interface.md#inspect-pixel-detail) |
+| Find daily cases, statistics and batch reports | [Report sections](interface.md#report-sections) |
+| Prepare an approved, versioned offline dataset proposal | [Dataset builder](dataset-builder.md) |
+| Collect a first observation without revealing the model or earlier answers | [Blind review](interface.md#blind-review-5j) |
+| Compare registered map peaks across production lots | [Lot recurrence](reporting.md#recurrence-by-production-lot-5h1) |
+| Record a region without AI and request a supervisor review | [Manual inspection](interface.md#manual-inspection-5g8) |
+| Link repeat views and find a product, lot or serial | [Product traceability](interface.md#product-traceability-5g9) |
+| Check the same part after repair and record a human conclusion | [Before and after reinspection](interface.md#before-and-after-reinspection-5g10) |
+| Investigate a defect and compare cause counts across production groups | [Root cause analysis](interface.md#root-cause-analysis-5g11) |
+| Browse, enable or delete saved inspections | [Local inspection history](interface.md#local-inspection-history-5l) |
 | Record, revise and export session-local human observations | [Human Review V1](milestone-5a-human-review.md) |
+| Compare current and earlier maps, then filter saved cases | [Visual Defect Memory](interface.md#current-map-in-inspect-5g3) |
+| Assign, review or reopen a retained observation and hand over pending work | [Case follow-up](interface.md#case-follow-up-5g6) |
+| Understand retrieval misses, ambiguity and no-match controls | [Retrieval evaluation](retrieval-evaluation.md) |
 | Inspect artifact versions, provenance and historical evidence | [Model Registry V1](milestone-5b-model-registry.md) |
 
 ## Understand and contribute to the code

@@ -100,7 +100,11 @@ def build_demo() -> Demo:
 
 
 def json_bytes(report: DemoReport) -> bytes:
-    return encoded({"demo_id": report.demo_id, **report.document()})
+    document = report.document()
+    # Keep the canonical v1 document and its content ID stable for existing exports.
+    context = {key: document[key] for key in ("schema", "notice", "inference_executed")}
+    document["rows"] = [{**context, **row} for row in document["rows"]]
+    return encoded({"demo_id": report.demo_id, **document})
 
 
 def csv_bytes(report: DemoReport) -> bytes:

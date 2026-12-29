@@ -37,6 +37,14 @@ See the [font inventory](../src/factoryvision/app/fonts/README.md) and its pinne
 hash manifest. These are interface fonts, not datasets, model weights or dependency
 wheels. They load locally without a font service or static directory endpoint.
 
+The [current Windows application](local-demo.md#windows-application-dependency-compatibility)
+uses torch 2.14.1+cpu and torchvision 0.29.1+cpu. The PyTorch wheel
+declares 95 licence files and a compound licence expression. The torchvision
+wheel declares one licence file and lists BSD. Preserve the upstream
+notices when reviewing distribution. The project still distributes source
+without those wheels.
+
+The following table and the 4D inventory describe the original audit.
 The locked Windows environment was inspected via installed distribution metadata
 and licence/notice file inventories: 60 third-party distributions plus this project.
 The public dependency table provides the per-package review summary.

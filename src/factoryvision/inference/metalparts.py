@@ -11,6 +11,7 @@ import torch
 
 from factoryvision.data.metalparts import REVISION
 from factoryvision.data.metalparts_development import PatchConfig, coordinates
+from factoryvision.inference import inspection_access as access
 from factoryvision.inference.service import InspectionResult, ModelUnavailable, verified_asset
 from factoryvision.inference.uploads import InputRejected, decode_upload, readonly
 from factoryvision.training.metalparts import load_model, validate_identity
@@ -113,6 +114,7 @@ class MetalPartsService:
         return self._model
 
     def inspect(self, payload: bytes, category="metalparts"):
+        access.require(self.root, "run")
         if category != "metalparts":
             raise ModelUnavailable("This checkpoint supports only experimental MetalParts.")
         start = time.perf_counter()

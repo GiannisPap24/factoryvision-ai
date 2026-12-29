@@ -50,7 +50,13 @@ invalidates the associated result and review. Clear actions remove the current
 bundle and review widgets. Navigating between **Batch Inspection** and
 **Reports** preserves the completed batch and reviews without inference.
 Other workspace transitions clear them. Refresh/session expiry or a server
-restart may discard all session state. Exports cannot be imported in V1.
+restart may discard all session state. V1 exports cannot restore an editable
+session. [Defect Memory](interface.md#defect-memory-with-earlier-inspections)
+can compare saved Human Review JSON files in a separate read-only view.
+The separate [visual memory](interface.md#visual-memory-5g1) action can retain
+one snapshot of a reviewed inspection, with its current decision and revision
+number. It excludes free text and prior revisions. Editing a review does not
+modify that snapshot. Manage retained cases separately in Reports.
 
 The **Demo** workspace supports separate synthetic review practice without any
 weights. Its records carry category `synthetic`, origin `synthetic_demo`, safe

@@ -9,6 +9,7 @@ from pathlib import Path
 import numpy as np
 
 from factoryvision.data.metalparts import REVISION
+from factoryvision.inference import inspection_access as access
 from factoryvision.inference.service import InspectionResult, ModelUnavailable, verified_asset
 from factoryvision.inference.uploads import decode_upload, readonly
 from factoryvision.models.feature_memory import FeatureMemory, load_extractor
@@ -69,6 +70,7 @@ class MetalPartsFeatureService:
         return self._model
 
     def inspect(self, payload: bytes, category="metalparts"):
+        access.require(self.root, "run")
         if category != "metalparts":
             raise ModelUnavailable("This memory supports only experimental MetalParts.")
         start = time.perf_counter()

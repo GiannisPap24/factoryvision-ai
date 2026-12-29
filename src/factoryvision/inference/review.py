@@ -11,6 +11,7 @@ from datetime import UTC, datetime
 from enum import StrEnum
 from uuid import uuid4
 
+from factoryvision.inference import inspection_access as access
 from factoryvision.inference.reporting import ReportInvalid, model_info, spreadsheet_cell
 
 SCHEMA = "human-review-v1"
@@ -182,6 +183,8 @@ class ReviewRecord:
 def revise(record, decision, comment, timestamp):
     require(type(record) is ReviewRecord)
     record.validate()
+    if record.evidence.origin != "synthetic_demo":
+        access.session_action("review", record.evidence.inspection_id)
     event = Observation(decision, comment, timestamp)
     if record.decision == decision and record.comment == comment:
         return record
@@ -278,14 +281,21 @@ def document(records):
     }
 
 
+def _export(records):
+    data = document(records)
+    if records[0].evidence.origin != "synthetic_demo":
+        access.session_action("export", records[0].evidence.inspection_id)
+    return data
+
+
 def json_bytes(records):
     return (
-        json.dumps(document(records), ensure_ascii=False, allow_nan=False, indent=2) + "\n"
+        json.dumps(_export(records), ensure_ascii=False, allow_nan=False, indent=2) + "\n"
     ).encode("utf8")
 
 
 def csv_bytes(records):
-    rows = document(records)["records"]
+    rows = _export(records)["records"]
     output = io.StringIO(newline="")
     writer = csv.writer(output, quoting=csv.QUOTE_ALL, lineterminator="\r\n")
     writer.writerow(

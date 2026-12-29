@@ -6,6 +6,10 @@ Streamlit, load checkpoints, decode images or run inference. Model names, frozen
 thresholds and artifact identities come from existing installed approved metadata.
 This is an export contract, not a general JSON deserializer or a model registry.
 
+[Manual cases](interface.md#manual-inspection-5g8) appear in their own
+Reports section. Human observations never enter batch counts, anomaly
+scores, model history or research exports.
+
 ## Workflow and lifecycle
 
 Open Batch inspection, select a model, upload permitted JPEG/PNG images, confirm
@@ -22,10 +26,235 @@ Validation failure removes exports and requires clearing/retrying.
 
 The existing maximum 20 images, 32 MiB accepted total, 8 MiB per image and decoded
 image constraints remain. Streamlit receives uploads before aggregate validation;
-this is not a hard HTTP transport memory limit. This local app has no authentication
-and is for one trusted owner. Downloads are explicit browser saves, with no server
+this is not a hard HTTP transport memory limit. Owner mode has no login.
+On an [enrolled station](interface.md#inspection-accounts-5g7), only supervisors can
+export inspection files. Downloads are explicit browser saves, with no server
 output files. Clearing releases references; it does not guarantee secure erasure
 or remove copies already downloaded or retained by the browser.
+
+## Saved run exports
+
+**Reports → Inspection history → Export saved runs** produces separate
+`inspection-history-v1` files. JSON groups model measurements by run. CSV
+repeats the run ID, UTC time, category, workflow and processing counts on
+each result row. Count each run once when summing those counts, especially
+for Compare. Missing thresholds and flags are JSON null or empty CSV cells.
+Use the full ID to distinguish similar prefixes. The scope field distinguishes
+a single selection from a filtered group across all pages. The app checks
+membership and validates the selected records together in a read transaction.
+No images, filenames, maps or notes are included. Keep copies private.
+These files cannot restore a session or replace the batch research report.
+
+## Comparing earlier scores
+
+[Defect Memory](interface.md#defect-memory-with-earlier-inspections) compares
+individual scores across workflows when the product category, registered
+model ID, artifact SHA-256 and frozen threshold all agree. Missing MetalParts
+thresholds and flags stay unavailable. The comparison of *whole runs* in
+Inspection history still requires matching workflows and complete model sets.
+
+- Local history uses the UTC save time. An active search uses the publication
+  time of the current result even when saving is paused. The current run and
+  any equal or later times are excluded.
+- Review files use the latest saved revision for each input and model.
+  A reference file uses that result's review time. An active result uses
+  the time its review first opened. Earlier means reviewed earlier. The
+  files cannot establish capture or execution order. Pending results,
+  including resets, and the entire reference inspection ID are excluded.
+  The optional follow-up filter applies before ranking.
+- Each ID contributes the eligible input with the smallest absolute score
+  difference, using the decimal scores before display rounding. Within a tie,
+  the first input number wins. Across IDs, ties use the latest timestamp,
+  then ascending full ID. Larger batches have more chances for a close score.
+  The interface reports exclusions by reading, counting each once.
+
+Run IDs and Human Review IDs are assigned separately. Never join these
+sources by a score, ordinal or timestamp. The same part may appear under
+several IDs. Review files are unsigned. The displayed decisions are local
+observations and cannot validate a prediction. No comparison changes a
+review, flag, threshold, model, research report or export.
+
+## Additional views outside the export contract
+
+**Batch Intelligence · Peak locations** appears in a validated batch summary.
+Within the batch's single model, it groups inspected images by both original
+and raw map dimensions. Each raw map is split into thirds by pixel centre on
+each axis. A frame contributes one vote when all global maxima are in one
+cell. Flat maps, maxima spanning cells, nonfinite values or a side smaller
+than three pixels give no vote. Entries lacking spatial results are shown
+separately. Within each group, only the first occurrence of identical decoded
+RGB bytes is considered, even if its map is ambiguous. A session-local SHA-256
+digest supports that check. The compact summary keeps no additional raw map.
+
+The grid requires at least two counted frames. Percentages divide cell counts
+by counted frames, independently rounded. Each vote describes a location in
+the frame regardless of threshold. Repeated shots of one item can differ in
+pixels. These counts establish neither physical independence nor a defect
+rate. The digest and grid are excluded from downloads.
+
+Open **Frame contributions** under a size group to see which input supplied
+each vote. A duplicate points to the first matching input in that group.
+Ambiguous maps and duplicates stay visible even when the group has too few
+votes for a grid. If the largest cell count reaches two, the summary names
+every cell tied at that count. Under **Image evidence**, use **Filter by frame
+region** to find the corresponding previews by region, input size and map size.
+Duplicate frames and ambiguous maps have their own options. The filter appears
+for multiple scored inputs with at least one spatial summary. **All scored
+inputs** restores the original list. The selected image follows the same
+input ID in Human review. Jumping to a review outside the visible subset
+clears the region filter. Batch totals, saved decisions and exports remain
+unchanged. No additional inspection runs.
+
+### Regional intensity (5H)
+
+In the same group, switch on **Compare regional intensity**. Each validated
+batch has a single method and artifact. The app computes the arithmetic
+mean of the original map values in each of the same nine cells before
+display scaling or quantization. It keeps nine numbers per frame in session.
+The table averages each cell across distinct frames with equal weight.
+It requires at least two usable frames and reports excluded duplicates
+and unavailable values. Flat and tied maps can supply useful intensities
+without a peak vote. Negative, nonfinite or undersized maps contribute
+no intensity. The first occurrence of identical RGB pixels takes precedence
+even if its response is unavailable.
+
+Use **Trace a region** to check the original input IDs and values in that
+average. Compare only within a single method and geometry group. The result
+uses frame coordinates. It does not show alignment, independent items,
+defect frequency or cross-batch recurrence. No additional image, digest or
+per-region number enters the report exports or visual store.
+
+### Recurrence by production lot (5H.1)
+
+In **Reports → Compare production lots**, a supervisor or local owner can
+compare two production lots from retained visual memory. This uses the
+existing 64 × 64 relative maps. No new inspection is run. The report
+does not reconstruct the raw maps or load original crops.
+
+1. Choose one product, station, line, view, setup number, input source,
+   category, model and artifact with matching original frame and map
+   dimensions. A choice appears only when at least two lots share it.
+   Check the acquisition records separately for fixture, scale and lighting.
+2. Review **View coverage and exclusions**. Cases without production codes
+   cannot enter a lot. Conflicts between anonymous part numbers, product
+   identities or shared inspection inputs exclude the affected items. The
+   earliest compatible view of each product, lot and serial is the only
+   candidate, with case ID breaking timestamp ties. A later view cannot
+   replace a missing registration or ambiguous response.
+3. For each eligible item use the original setup sheet or fixture record
+   to locate the same two opposite part landmarks, measured in percentages
+   of the original frame. Set both ranges and confirm **Register view**.
+   Use the entire frame only if the physical references coincide with its
+   boundaries. The rectangle must cover at least 15% on both axes.
+   This registration handles translation and axis scaling only. Skip
+   missing landmarks, rotations, reflections, perspective or changed views.
+   Keep the selection independent of the model peak and defect crop.
+4. Verify that the items are physically distinct. Codes alone cannot prove
+   this. Registration is session-only. Closing the analysis, changing its
+   selection, leaving Reports or a change to the inventory clears it.
+5. The comparison uses the centres of all maximum-valued compact map
+   pixels. Each must lie within the marked rectangle and all must fall in
+   one of its nine equal cells. Flat maps, maxima outside the rectangle
+   and ties across cells have separate exclusions. A lot needs at least
+   two counted items before the grids appear. Review the counted fraction
+   per lot, then read the percentages among those counted. A shared region
+   has at least two counted items in each lot. **Trace counted items**
+   provides the source case ID for product search.
+
+Quantization and resizing can change a peak or create ties. These are
+descriptive locations in selected cases. They cannot establish production
+rates, causation, verified defects or generalization to independent data.
+
+### Cost simulator
+
+**Cost simulator · Hypothetical shift** in Reports works with or without a
+batch. Enter shift volume, defective percentage, two conditional error rates
+and two unit costs in euros. Expected misses equal defective volume times the
+miss rate. Expected false alarms equal good volume times the false alarm rate.
+Each expected count is multiplied by its own unit cost before summing. The
+one-percentage-point sensitivity holds the other inputs fixed. For example,
+1,000 items with 2% defects, 10% misses and 1% false alarms give 2 expected
+misses and 9.8 expected false alarms. At €50 and €2 respectively this totals
+€119.60. All inputs are hypothetical and independent of research results,
+reviews, model selection, frozen thresholds and the research exports.
+
+Select **Compare with a second scenario** to change the two error rates for
+B while keeping all other assumptions from A. At 5% misses and 2% false
+alarms, B costs €89.20 in the example, €30.40 below A. For B to stay within
+A's total at that miss rate, its false alarm rate can be at most 3.55% in
+0.01 percentage point steps. The simulator divides the amount left after
+misses by the cost of flagging all good items, then rounds the percentage
+down to the available step. If misses alone exceed the budget there is no
+feasible rate. If the remaining budget covers all good items, including
+when their count or cost is zero, every rate fits. Comparisons use unrounded
+amounts. Monetary values on screen are rounded to cents.
+
+The optional `hypothetical-shift-v1` JSON records decimal strings for
+assumptions, expected counts, amounts, the signed B minus A difference and
+the upper rate (null when infeasible). It contains no inspection data.
+Enable **Vary the defective share** to see where B costs at most as much as A
+as the assumed defective share changes. Both scenarios keep their error rates
+and use the same volume and unit costs. The difference is linear in that share.
+The table includes 0%, 100%, the current assumption and, if the ordering changes,
+the adjacent 0.01 percentage point steps on either side. For the example above,
+B costs more at 0.79% and less at 0.80%. Exact ties qualify. Compare unrounded
+totals even if both displayed amounts round to the same cent. The separate
+`hypothetical-prevalence-v1` JSON includes the baseline and these sample points.
+Treat these numbers as hypothetical arithmetic only.
+
+### Rate ranges (5I)
+
+After enabling **Compare with a second scenario**, turn on **Stress-test
+the assumed rates**. Enter symmetric margins in percentage points for the
+defective share, miss rates and false alarm rates. Rates stop at 0% and
+100%. Both scenarios share one defective percentage. The four error
+rates can vary independently, with the same margin for a given type of
+error. Unit costs and shift volume stay fixed.
+
+The difference B minus A is linear in each of these five percentages
+when the other four are fixed. Checking all 32 endpoint combinations
+therefore gives both extremes, including ties. Each extreme shows one
+set of assumptions that attains it. With the default margins of 1, 1
+and 0.5 points, B ranges from €105.00 less to €24.60 more per shift.
+The ordering can change even though the baseline favours B.
+
+**Download rate ranges JSON** creates a separate
+`hypothetical-rate-ranges-v1` document containing the baseline, margins,
+two endpoint scenarios and conclusion. This is hypothetical sensitivity
+analysis. The ranges have no assigned probability or confidence level.
+
+### Review capacity (5I)
+
+In **Reports → Cost simulator**, select **Compare with a second scenario**
+and **Check review capacity**. Enter the number of reviewers, minutes each
+can spend reviewing during the shift and seconds to handle one alert. Both
+scenarios use these same resources and the baseline rates, even if the
+rate ranges are open. This exercise reads no inspection or review history.
+
+Each flagged item takes one complete review. Expected alerts equal defective
+items minus misses plus false alarms. Divide the seconds available to each
+person by seconds per alert, round down and then multiply by the number of
+reviewers. Two reviewers with a minute each can finish two 40-second checks.
+They cannot combine their unused seconds to finish a third.
+
+The line on each bar marks this capacity. The signed difference uses
+unrounded mean demand. Equality fits. To size a common time budget, divide
+mean alerts equally among reviewers, round up to whole checks per person,
+multiply by seconds per alert and round up to whole minutes. This assumes
+work can be distributed evenly. A large workload may require more time
+than a shift provides.
+
+With one reviewer, 15 minutes and 30 seconds per alert, capacity is 30.
+A averages 18 flagged defects and 9.8 false alarms, or 27.8 reviews.
+B averages 19 and 19.6, or 38.6 reviews. B costs €30.40 less in errors
+but requires 20 minutes to cover the mean, compared with 14 for A.
+Actual arrivals, queues and staffing costs are outside this calculation.
+
+**Download review capacity JSON** saves a separate
+`hypothetical-review-capacity-v1` document with the baseline, inputs,
+capacity, expected counts, signed demand minus capacity and minutes needed.
+Turning off the comparison clears the controls. Existing costs, research
+reports and other downloads stay unchanged.
 
 ## JSON schema
 
@@ -34,6 +263,11 @@ included. `schema_version` is integer `1`; unsupported versions are rejected.
 Changes to field types or meanings require a new schema version and compatibility
 tests. `report_id` is `fvr1-` plus SHA-256 of the exact canonical v1 JSON document
 without the `report_id` field. `batch_id` is the existing batch execution identity.
+A [production lot](interface.md#product-traceability-5g9) may span
+several executions. A single batch can cover multiple lots. Traceability
+fields and the saving account stay in local records. The trace links do
+not enter batch report identities, history exports or Human Review files.
+
 The same frozen snapshot produces identical bytes. Timings distinguish separate
 executions, even when their inputs and batch identities match. Neither identifier
 is a cryptographic signature, authenticity proof or globally unique event ID.

@@ -37,4 +37,10 @@ credentials*.json
 *.tar
 *.tar.gz
 *.zip
-
+.factoryvision/
+.factoryvision-recovery/
+*.sqlite3
+*.sqlite3-*
+probe-events-v1.fva
+*.fvac
+*.fvbk

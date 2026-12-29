@@ -87,11 +87,33 @@ Run from the research root only when using approved existing artifacts.
 
 ### Windows application dependency compatibility
 
+The application uses the [official CPU pair](https://pytorch.org/get-started/previous-versions/)
+**torch 2.14.1+cpu** and **torchvision 0.29.1+cpu**. On the reviewed Windows
+machine, Smart App Control blocked `torchvision/_C.pyd` from 0.28.0+cpu
+(WinError 4551). That prevented registration of `torchvision::nms`. The new
+pair passed native CPU non-maximum suppression with the policy unchanged.
+Earlier research reports describe their original environments. This software
+check does not establish equivalence of trained-model results across versions.
+
+After the locked sync above, check the native extension with
+
+```powershell
+.venv-31410/Scripts/python.exe -B scripts/smoke_torch.py
+if ($LASTEXITCODE -ne 0) { throw 'Native CPU check failed' }
+```
+
+Expect `"passed": true` and `"native_torchvision_nms": [0]`. The local report
+under `reports/` can contain paths. Keep it private. If registration fails,
+check the matching file and time in the Windows CodeIntegrity Operational
+log. [Event 3077](https://learn.microsoft.com/en-us/windows/security/application-security/application-control/app-control-for-business/operations/appcontrol-debugging-and-troubleshooting)
+can confirm an enforced block. The NMS message alone cannot establish the
+cause. Preserve security settings and use the locked pair together.
+
 The `app` extra explicitly pins **pandas 3.0.6** alongside **Streamlit 1.66.1**.
 The same constraint is present in wheel metadata for compatible installers using
 the app extra; `uv sync --locked --extra app` also verifies the locked artifacts.
 The supported environment remains Windows AMD64, Python 3.14.10, uv 0.13.5 and
-the existing CPU-only PyTorch dependencies.
+the CPU-only PyTorch pair above.
 
 This pin follows a confirmed Windows Smart App Control native-extension block
 with pandas 3.1.0 on the reviewed machine. The official pandas 3.0.6 wheel passed
@@ -117,9 +139,9 @@ Start the app from the repository root:
 .venv-31410/Scripts/python.exe -m factoryvision.app
 ```
 
-Open **http://127.0.0.1:8501**. With no verified models, Overview makes **Open
-synthetic demo** the primary action and **Open Model Catalog** the secondary action.
-Missing weights are expected. Choose that demo action (or **Demo** in the sidebar), then **Generate
+Open **http://127.0.0.1:8501**. Overview offers **Open Inspect**, **Open
+synthetic demo** and **Open Model Catalog** even without verified models.
+Missing weights are expected. Choose that demo action (or **Demo** in the header), then **Generate
 synthetic demo**. Two original geometric images pass validation and one deliberately
 invalid input is rejected. Choose **Download synthetic demo CSV** or **Download
 synthetic demo JSON** to save the examples explicitly. No file is written automatically.
@@ -127,8 +149,8 @@ synthetic demo JSON** to save the examples explicitly. No file is written automa
 This is **not real inference or defect detection**. Scores, thresholds and research
 flags are null; the demo schema cannot be used as a Quality Control Research Report.
 No datasets, weights or private files are needed. Model Catalog and its model-card
-downloads are also available. Inspect, Compare and batch research reports require
-the verified artifacts described below.
+downloads are also available. Inspect, Compare and Batch can preview permitted inputs.
+Inference and batch research reports require verified artifacts.
 
 For later launches, run `.venv-31410/Scripts/python.exe -m factoryvision.app` from
 the repository root. You do not need to repeat downloads or installation.
@@ -162,7 +184,69 @@ link is intentional: no model redistribution package has been licensed or publis
 Fresh source installation is supported; one-command reproduction of sealed private
 experiments from source alone is not currently provided.
 
+## Enroll a new inspection station
+
+Use a new private local directory on Windows, outside the source tree and
+synced folders, under the Windows profile that will run the app. Stop the
+app before enrollment. Use the existing installed Python environment in
+a private interactive console. Check the directory before proceeding.
+
+```powershell
+Get-Location
+python -I -m factoryvision.inspection_accounts init
+```
+
+Choose the administrator ID and enter a unique password twice at the
+hidden prompts. IDs use 3–32 lowercase letters, digits or hyphens and
+start with a letter. Use 15–128 characters for the password. There is
+no default password or reset override. Do not lose the administrator
+credential. Enrollment refuses an existing inspection history, visual
+or manual case store, or previous enrollment. It cannot import or encrypt old files.
+
+Use this launch sequence **every time** in that same directory. The
+environment variable also blocks owner mode when starting from a wrong
+directory or when both enrollment indicators have been lost. Configure
+it in the trusted launcher. Its presence is sufficient, even if empty.
+
+```powershell
+$env:FACTORYVISION_INSPECTION_REQUIRE_LOGIN = "1"
+python -I -m factoryvision.app
+```
+
+Sign in as administrator and add the [inspection accounts](interface.md#inspection-accounts-5g7).
+Sign out of the station before another person signs in. To change your
+own password, use `python -I -m factoryvision.inspection_accounts password`
+from the same private console and directory. This ends prior access.
+If sign-in or setup fails, preserve the original files. Check the launch
+directory, Windows profile and [recovery constraints](../SECURITY.md#inspection-station-recovery).
+Never retry enrollment over a partially created station.
+
+## Exploring the operations dashboard
+
+On a fresh local workspace, open **Overview → Overview mode**. Try
+**Supervision** with empty stores, then **Research evidence** with the
+packaged methods. **Inspection** returns to the normal entry points.
+On an enrolled station, sign in with the appropriate account. To set
+up a research-only user, the administrator selects **Researcher** under
+**Inspection role**. Existing users keep their current permissions.
+See [role views and counting rules](interface.md#operations-dashboard-v31)
+and the [cold backup comparison](../SECURITY.md#inspection-station-recovery).
+
 ## Inspecting an image
+
+For a [manual inspection](interface.md#manual-inspection-5g8), turn on
+**Manual inspection** in Inspect. Check the region and retention period
+before saving. To request a second review, start in a protected station
+with separate operator and supervisor accounts.
+
+To try [product traceability](interface.md#product-traceability-5g9)
+in an isolated demo directory, enable **Product traceability** on a
+synthetic manual input. Choose **QR** and paste
+`FV1|P42|LOT9|0007|L2|AM|S1|TOP`. Verify and confirm the codes before
+saving the permitted crop. Repeat with view `SIDE`. In **Reports**, open
+product search and find production lot `LOT9`. Expect one item with two
+manual records. The first traced save upgrades its store. Before using
+an existing station, plan for older builds to lose access to that store.
 
 Select Category, open Inspect, select one model, upload JPEG/PNG, confirm
 permitted use and press Run inspection. Use Compare to select multiple compatible
@@ -171,15 +255,24 @@ on explicit execution. Changing image, models or consent invalidates results.
 Changing category clears both categories' result and upload references. A browser
 reload starts a new Streamlit session; disconnected session retention follows
 Streamlit's session timeout. Clear explicitly when done; no secure erasure is claimed.
-The app has no login and is intended for one trusted local owner.
+An unenrolled directory is intended for one trusted local owner.
+On an enrolled station, only supervisors can export inspection data.
 
-Before changing workspace or category, read the contextual notice above the
-sidebar controls. Current images, results and associated Human Review notes are
+Before changing workspace or category, read the notice in the
+application header. **Lock navigation** blocks accidental category and workspace
+changes until you unlock. It cannot protect against Clear or refresh.
+Current images, results and associated Human Review notes are
 cleared on workspace changes; the synthetic demo is cleared too. Save and export
 notes first, including synthetic practice notes. A completed batch and saved
 reviews survive navigation between Batch Inspection and Reports only. Unsaved
 form edits may be lost even on that pair. Notices do not intercept navigation or
-automatically persist data; existing Clear controls remain available.
+automatically persist data. Existing Clear controls remain available.
+
+For [local inspection history](interface.md#local-inspection-history-5l), open
+**Overview → Inspection history**. Saving is off in every new session. To try it,
+select **Enable saving this session** before a permitted run with a verified
+model. Starting from the same working directory reopens the same history when
+requested. The synthetic demo, preview and human review never add records.
 
 Use self-created, non-sensitive images for demonstrations. Synthetic inputs test
 software behavior only and say nothing about real defect performance. Scores are
@@ -190,7 +283,7 @@ Do not resize an official test image to bypass its protection.
 
 ## Batch inspection
 
-Open **Batch Inspection** in the sidebar, choose the category and one compatible
+Open **Batch** in the header, choose the category and one compatible
 model, and use **Choose batch images** to select multiple PNG/JPEG files. Reduce
 the image limit if desired (1–20, default/hard maximum 20). Review accepted and
 rejected previews, confirm permitted category-matched inputs, then press **Run
@@ -247,3 +340,92 @@ snapshot and never rerun inference. Invalid results disable downloads; partial
 failures remain visible with null predictions. Switching inputs/model/category or
 clearing invalidates exports. Save only when needed and handle downloaded results
 as local research records. See [schema, privacy and workflow](reporting.md).
+
+## Check input brightness offline
+
+From the activated environment, run the built-in example:
+
+```powershell
+python -m factoryvision check-input --demo
+```
+
+For a permitted single JPEG or PNG, pass its original bytes on standard input.
+For example, in **Windows Command Prompt** with the project environment active:
+
+```bat
+python -m factoryvision check-input --stdin < example.png
+```
+
+The command applies the same bounded decoder and protected-image exclusions as
+Inspect. It emits one JSON object. Exit 0 means the decoder accepted the image.
+Exit 2 returns a rejection reason. Accepted reports include dimensions, pixel
+count, minimum, maximum and mean 8-bit luma (Pillow RGB-to-L conversion), and
+pixel counts at exactly 0 and 255. A narrow range may warrant checking the
+lighting or the scene. The command applies no quality threshold, records no
+filename or image bytes, and never opens a camera or runs a model.
+
+Add `--sharpness` to either command for the same edge contrast shown in Inspect.
+This opts into `input-quality-v2` and adds `edge_contrast_rms` to accepted
+reports. The value is the root mean square of differences between all horizontal
+and vertical neighbouring 8-bit luma pixels, from 0 to 255. A one-pixel image
+returns `null`. Compare repeat shots of a fixed scene at the same scale and
+lighting. Texture and noise also affect this measurement.
+
+### Checking a physical camera
+
+Use a permitted, non-sensitive printed pattern on a trusted local workstation.
+Record the browser, camera model, image dimensions and lighting for each trial.
+
+1. With the operator present, cover the lens before opening **Inspect → Camera**
+   in a fresh private session. The browser prompt may include a preview. Deny
+   access and confirm the block in the browser's site permissions. When the
+   browser reports denial, expect **Camera access denied** in both setup and
+   preview. A waiting message alone is inconclusive. Verify there is no live
+   preview or **Take Photo** control. In the same tab, select **Upload**,
+   check that the denial message disappears and check the readings
+   for a known synthetic file. Leave confirmation unchecked and verify that
+   **Run inspection** stays disabled. Clear the image and close the private
+   session. Stop here for a denial-only test.
+2. With device permission, check **Exposure**, **Manual exposure** and
+   **Focus** during **Live preview**. Record the browser's labels separately.
+   A manual option alone cannot confirm a lock. Keep the printed target in
+   a fixed position and use the same settling interval before each shot.
+   Take a still. Open **Compare capture readings** and select **Use as reference**.
+   Record the brightness and edge contrast before any model run.
+3. Open **Six-shot check**. Use **Clear photo** for each retake, wait for
+   the preview to settle and select **Record reading**. Keep the setup fixed
+   for shots 2 and 3. Change one condition for 4 and 5, such as lighting.
+   Restore the initial setup for 6. Confirm the sequence only if you followed
+   it. Compare the return with the initial range. If it differs, check
+   exposure, timing and framing, then repeat in a fresh series. Keep the
+   original readings separate. Check the reading count after each action.
+   If it resets, keep any manual notes separate from the app's six-shot
+   export. Save the [numeric exports](interface.md) before resetting via
+   **Manage reference**. Log actual device and setup conditions separately.
+4. With the operator present and a safe field of view, disconnect the camera
+   during **Live preview**. Check the browser indicator. Expect **Camera
+   signal lost** and the disappearance of **Take Photo**. If the preview
+   stalls, avoid taking a photo and record the displayed status. Select
+   **Stop camera**, check the indicator and dismiss any outstanding browser
+   prompt. Verify that **Upload** still accepts a permitted file.
+5. Reconnect the intended camera. Select **Camera** from Upload or **Restart
+   camera** from the stopped state. Verify a fresh preview without prior
+   readings, photo or confirmation. Clear the inspection, check that the
+   camera indicator turns off, then return to Inspect and check again.
+
+Physical device and permission results are best recorded per browser and device.
+Keep example images out of shared reports unless separately cleared.
+
+### Choosing a target for motion checks
+
+Prefer a high-contrast checkerboard with visible edges in both directions.
+Uniform stripes can hide motion parallel to the stripes. In a separate
+six-shot series, keep the target at the same distance and scale. For shots
+4–5 vary only the motion in one direction, with the pattern filling the
+same area throughout. Keep hands and personal details outside the frame.
+Use a new series for the other direction. If only a stationary target is
+available, leave physical motion unverified.
+
+An edge contrast drop alone cannot distinguish blur from a change in
+contrast or texture. On a fixed-focus device, changing the distance also
+changes the scale. Document this limitation before interpreting a repeat.

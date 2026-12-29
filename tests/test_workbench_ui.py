@@ -1,8 +1,11 @@
 """Workbench source-only contracts through native widgets; synthetic pixels only."""
 
+import io
 from dataclasses import replace
+from xml.etree import ElementTree
 
 import pytest
+from PIL import Image
 from test_app import app as app
 from test_app import local_event_loop_ipc as local_event_loop_ipc
 from test_launch_readiness import PAGES, navigation_warnings
@@ -10,6 +13,170 @@ from test_launch_readiness import source_app as source_app
 from test_review_app import button, save
 
 from factoryvision.demo import build_demo
+
+
+@pytest.mark.parametrize("category", ["Cashew", "MetalParts (experimental)"])
+def test_camera_capture_retake_invalid_frame_and_source_cleanup(source_app, category):
+    from test_inference import encoded
+
+    at, _ = source_app
+    at.run().selectbox[0].set_value(category).run()
+    at.selectbox("workspace_page").set_value("Image inspection").run()
+    assert at.file_uploader and not at.camera_input
+    at.file_uploader[0].set_value(("upload.png", build_demo().images[0], "image/png")).run()
+    at.checkbox[0].check().run()
+    at.radio("inspect_source").set_value("Camera").run()
+    assert not at.exception and not at.file_uploader and not at.image and not at.checkbox[0].value
+    for level in (64, 128):
+        jpeg = encoded(mode="L", size=(640, 480), color=level, fmt="JPEG")
+        at.camera_input[0].set_value(("capture.jpg", jpeg, "image/jpeg")).run()
+        assert not at.exception and at.image and not at.checkbox[0].value
+        assert brightness_values(at)["Mean"] == f"{level:.2f}"
+        assert navigation_warnings(at)
+        at.checkbox[0].check().run()
+        assert all(b.disabled for b in at.button if b.label.startswith("Run "))
+    at.camera_input[0].set_value(None).run()
+    assert not at.image and not navigation_warnings(at) and not at.checkbox[0].value
+    at.camera_input[0].set_value(("invalid.jpg", b"invalid", "image/jpeg")).run()
+    assert at.error and not at.image and not brightness_values(at) and not at.checkbox[0].value
+    if category != "Cashew":
+        small = encoded(size=(255, 256), fmt="JPEG")
+        at.camera_input[0].set_value(("small.jpg", small, "image/jpeg")).run()
+        assert any("at least 256" in e.value for e in at.error) and not at.image
+    at.radio("inspect_source").set_value("Upload").run()
+    assert at.file_uploader[0].value is None and not at.camera_input
+    at.radio("inspect_source").set_value("Camera").run()
+    assert at.camera_input[0].value is None
+    at.camera_input[0].set_value(("capture.jpg", jpeg, "image/jpeg")).run()
+    at.selectbox("workspace_page").set_value("Compare").run()
+    assert not at.camera_input and at.file_uploader[0].value is None and not at.image
+    at.selectbox("workspace_page").set_value("Image inspection").run()
+    assert at.radio("inspect_source").value == "Upload" and not at.camera_input
+
+
+def brightness_values(at):
+    for item in at.get("html"):
+        if item.proto.body.startswith('<section class="fv-brightness"'):
+            panel = ElementTree.fromstring(item.proto.body)
+            return {
+                term.text: value.text
+                for term, value in zip(panel.findall(".//dt"), panel.findall(".//dd"), strict=True)
+            }
+    return {}
+
+
+def comparison_table(at):
+    return next(m.value for m in at.markdown if m.value.startswith("| Measurement | Reference"))
+
+
+@pytest.mark.parametrize("category", ["Cashew", "MetalParts (experimental)"])
+def test_capture_reference_compares_matching_dimensions_and_clears(source_app, category):
+    from test_inference import encoded
+
+    at, _ = source_app
+    at.run().selectbox[0].set_value(category).run()
+    at.selectbox("workspace_page").set_value("Image inspection").run()
+
+    def upload(level, size=(256, 256)):
+        payload = encoded(mode="L", size=size, color=level)
+        at.file_uploader[0].set_value(("fixture.png", payload, "image/png")).run()
+
+    upload(80)
+    button(at, "Use as reference").click().run()
+    assert at.session_state["capture_reference"] == {
+        "width": 256,
+        "height": 256,
+        "luma_mean": 80.0,
+        "edge_contrast_rms": 0.0,
+    }
+    upload(100)
+    assert "| Mean brightness | 80.00 | +20.00 |" in comparison_table(at)
+    assert "| Edge contrast (RMS) | 0.00 | 0.00 |" in comparison_table(at)
+    button(at, "Replace reference").click().run()
+    upload(20)
+    assert "| Mean brightness | 100.00 | -80.00 |" in comparison_table(at)
+    upload(110, (257, 256))
+    assert "| Mean brightness | 100.00 | — |" in comparison_table(at)
+    assert any("Match the reference dimensions" in c.value for c in at.caption)
+    at.file_uploader[0].set_value(("invalid.png", b"invalid", "image/png")).run()
+    assert at.error and not at.image and "| Mean brightness | 100.00 | — |" in comparison_table(at)
+    button(at, "Remove reference").click().run()
+    assert "capture_reference" not in at.session_state and not at.exception
+    upload(64)
+    button(at, "Use as reference").click().run()
+    at.radio("inspect_source").set_value("Camera").run()
+    assert "capture_reference" not in at.session_state
+    shot = encoded(mode="L", size=(640, 480), color=32, fmt="JPEG")
+    at.camera_input[0].set_value(("shot.jpg", shot, "image/jpeg")).run()
+    button(at, "Use as reference").click().run()
+    at.camera_input[0].set_value(None).run()
+    assert navigation_warnings(at) and "Waiting for a valid" in " ".join(
+        c.value for c in at.caption
+    )
+    shot = encoded(mode="L", size=(640, 480), color=64, fmt="JPEG")
+    at.camera_input[0].set_value(("retake.jpg", shot, "image/jpeg")).run()
+    assert "| Mean brightness | 32.00 | +32.00 |" in comparison_table(at)
+    at.selectbox("workspace_page").set_value("Compare").run()
+    assert not at.exception and "capture_reference" not in at.session_state
+
+
+def test_single_pixel_reference_shows_unavailable_and_resets(source_app):
+    from test_inference import encoded
+
+    at, _ = source_app
+    at.run().selectbox("workspace_page").set_value("Image inspection").run()
+    for action in ("clear", "switch category"):
+        at.file_uploader[0].set_value(("one.png", encoded(size=(1, 1)), "image/png")).run()
+        button(at, "Use as reference").click().run()
+        assert "| Edge contrast (RMS) | Unavailable | — |" in comparison_table(at)
+        if action == "clear":
+            button(at, "Clear image and results").click().run()
+        else:
+            at.selectbox[0].set_value("MetalParts (experimental)").run()
+        assert not at.exception and not at.image and "capture_reference" not in at.session_state
+
+
+@pytest.mark.parametrize("category", ["Cashew", "MetalParts (experimental)"])
+def test_inspect_brightness_measures_full_image_and_replaces_readings(source_app, category):
+    from test_inference import encoded
+
+    at, _ = source_app
+    at.run().selectbox[0].set_value(category).run()
+    at.selectbox("workspace_page").set_value("Image inspection").run()
+    assert not brightness_values(at)
+    size = (2048, 256)
+    stripes = Image.frombytes("L", size, bytes([0, 255]) * (2048 * 256 // 2))
+    payload = io.BytesIO()
+    stripes.save(payload, format="PNG")
+    at.file_uploader[0].set_value(("stripes.png", payload.getvalue(), "image/png")).run()
+    assert not at.exception and not at.checkbox[0].value
+    detail = next(
+        i.proto.body for i in at.get("html") if 'aria-label="Image sharpness"' in i.proto.body
+    )
+    # Full-resolution stripes retain high contrast, even though their thumbnail is nearly flat.
+    assert "<dd>180.47</dd>" in detail
+    strip = next(i.proto.body for i in at.get("html") if 'class="fv-readings"' in i.proto.body)
+    bars = ElementTree.fromstring(strip).findall(".//i")
+    assert len(bars) == 16
+    assert bars[0].get("title") == "0–15 · 262,144 px"
+    assert bars[-1].get("title") == "240–255 · 262,144 px"
+    assert all(bar.get("style") == "height:0.0000%" for bar in bars[1:-1])
+    assert brightness_values(at) == {
+        "Mean": "127.50",
+        "Minimum": "0",
+        "Maximum": "255",
+        "Black pixels (0)": "262,144",
+        "White pixels (255)": "262,144",
+    }
+    red = encoded(size=(256, 256), color=(255, 0, 0))
+    at.file_uploader[0].set_value(("red.png", red, "image/png")).run()
+    assert brightness_values(at) == {
+        "Mean": "76.00",
+        "Minimum": "76",
+        "Maximum": "76",
+        "Black pixels (0)": "0",
+        "White pixels (255)": "0",
+    }
 
 
 @pytest.mark.parametrize(
@@ -221,6 +388,32 @@ def test_rerun_notice_precedes_run_and_preserves_explicit_review_lifecycle(
     assert button(at, run).disabled and len(calls) == 2
 
 
+@pytest.mark.parametrize("category", ["Cashew", "MetalParts (experimental)"])
+def test_stopping_camera_drops_fabricated_results_and_review(fabricated_inspection_app, category):
+    from test_inference import encoded
+
+    at, calls = fabricated_inspection_app
+    at.selectbox[0].set_value(category).run()
+    at.selectbox("workspace_page").set_value("Image inspection").run()
+    at.radio("inspect_source").set_value("Camera").run()
+    shot = ("test.jpg", encoded(size=(640, 480), fmt="JPEG"), "image/jpeg")
+    at.camera_input[0].set_value(shot).run()
+    run = "Run inspection" if category == "Cashew" else "Run MetalParts inspection"
+    at.checkbox[0].check().run()
+    button(at, run).click().run()
+    save(at, note="Synthetic camera review")
+    assert len(calls) == 1 and at.get("download_button")
+    assert any("Stopping clears results" in c.value for c in at.caption)
+    button(at, "Stop camera").click().run()
+    assert not at.exception and not at.get("download_button") and not at.camera_input
+    for key in ("fv_review_single_bundle", "results", "metal_results", "metal_result"):
+        assert key not in at.session_state
+    button(at, "Restart camera").click().run()
+    at.camera_input[0].set_value(shot).run()
+    assert not at.exception and not at.checkbox[0].value and button(at, run).disabled
+    assert len(calls) == 1 and "fv_review_single_bundle" not in at.session_state
+
+
 @pytest.mark.parametrize(
     "score,threshold",
     [
@@ -331,11 +524,13 @@ def test_preview_without_models_then_clear_and_navigation(source_app, category, 
     assert not at.image
     at.file_uploader[0].set_value(("synthetic.png", build_demo().images[0], "image/png")).run()
     assert not at.exception and at.image
+    assert bool(brightness_values(at)) == (page == "Image inspection")
     assert button(at, run).disabled and navigation_warnings(at)
     at.checkbox[0].check().run()
     assert button(at, run).disabled
     button(at, clear).click().run()
     assert not at.exception and not at.image
+    assert not brightness_values(at)
     assert at.file_uploader[0].value is None and not at.checkbox[0].value
     assert not navigation_warnings(at)
     at.file_uploader[0].set_value(("synthetic.png", build_demo().images[1], "image/png")).run()
@@ -406,6 +601,7 @@ def test_rejected_upload_has_no_stale_preview(source_app, category, payload):
     assert at.image
     at.file_uploader[0].set_value(("rejected.png", payload, "image/png")).run()
     assert not at.exception and not at.image and at.error
+    assert not brightness_values(at)
     expected = "nonempty" if not payload else "corrupt"
     assert any(expected in error.value for error in at.error)
     assert all(b.disabled for b in at.button if b.label.startswith("Run "))
@@ -420,11 +616,12 @@ def test_catalog_groups_keep_all_cards_and_mixed_readiness(source_app, monkeypat
     assert len(at.selectbox(key="catalog_model_cashew").options) == 4
     monkeypatch.setattr(
         engine,
-        "statuses",
-        lambda: [
-            {"id": key, "available": key == "autoencoder", "reason": "Synthetic status fixture"}
-            for key in ("autoencoder", "spatial_mean", "feature_memory", "student_teacher")
-        ],
+        "status",
+        lambda key: {
+            "id": key,
+            "available": key == "autoencoder",
+            "reason": "Synthetic status fixture",
+        },
     )
     at.run()
     assert not at.exception
@@ -479,3 +676,101 @@ def test_demo_validation_display_and_pending_exports_preserve_contract(source_ap
     assert button(at, "Clear synthetic demo").disabled
     assert not at.image and not at.get("download_button") and not at.exception
     assert "fv_review_demo_bundle" not in at.session_state
+
+
+@pytest.mark.parametrize("category", ["Cashew", "MetalParts (experimental)"])
+@pytest.mark.parametrize("page", ["Image inspection", "Compare", "Batch inspection"])
+def test_new_pixels_require_new_confirmation(fabricated_inspection_app, category, page):
+    from test_app import run_button
+
+    at, calls = fabricated_inspection_app
+    at.selectbox[0].set_value(category).run()
+    at.selectbox("workspace_page").set_value(page).run()
+
+    def upload(payload):
+        photo = ("same-name.png", payload, "image/png")
+        at.file_uploader[0].set_value([photo] if page == "Batch inspection" else photo).run()
+        assert not at.exception
+
+    first, second = build_demo().images
+    upload(first)
+    at.checkbox[0].check().run()
+    assert not run_button(at).disabled
+    upload(second)
+    assert not at.checkbox[0].value and run_button(at).disabled
+    assert not calls and "batch_started" not in at.session_state
+
+
+def test_only_verify_artifacts_needed_by_the_active_workspace(source_app, monkeypatch):
+    at, engine = source_app
+    original = engine._verify
+    calls = []
+
+    def verify(model_id):
+        calls.append(model_id)
+        return original(model_id)
+
+    monkeypatch.setattr(engine, "_verify", verify)
+    at.run()
+    for page in PAGES:
+        calls.clear()
+        at.selectbox("workspace_page").set_value(page).run()
+        assert not at.exception
+        if page in {"Overview", "Image inspection", "Compare", "Model Catalog"}:
+            assert sorted(calls) == sorted(engine.specs)
+        elif page == "Batch inspection":
+            assert calls == [at.selectbox("batch_model_cashew").value]
+        else:
+            assert not calls
+
+
+def test_locked_navigation_keeps_review_and_demo_is_separate(source_app):
+    at, _ = source_app
+    at.run().selectbox("workspace_page").set_value("Synthetic demo").run()
+    button(at, "Generate synthetic demo").click().run()
+    saved = save(at, "demo", note="Synthetic note for lock test")
+    at.toggle("fv_navigation_lock").set_value(True).run()
+    assert at.selectbox[0].disabled and at.selectbox("workspace_page").disabled
+    assert button(at, "Inspect").disabled and button(at, "Overview").disabled
+    assert at.session_state["fv_review_demo_bundle"] is saved
+    at.toggle("fv_navigation_lock").set_value(False).run()
+    button(at, "Overview").click().run()
+    counts = at.session_state["fv_activity"]
+    assert counts.demo_runs == 1 and counts.inputs == counts.review_saves == counts.results == 0
+    assert "fv_review_demo_bundle" not in at.session_state
+    assert not at.exception and "Synthetic note" not in repr(counts)
+    button(at, "Reset counters").click().run()
+    assert at.session_state["fv_activity"].demo_runs == 0
+
+
+@pytest.mark.parametrize("category", ["Cashew", "MetalParts (experimental)"])
+def test_activity_counts_successful_events_once_and_expires(fabricated_inspection_app, category):
+    from dataclasses import replace
+    from datetime import date
+
+    from test_app import run_button
+
+    at, calls = fabricated_inspection_app
+    at.selectbox[0].set_value(category).run()
+    button(at, "Compare").click().run()
+    choices = (
+        ["autoencoder", "spatial_mean"]
+        if category == "Cashew"
+        else ["Convolutional Autoencoder", "Feature-Memory Detector"]
+    )
+    at.multiselect[0].set_value(choices).run()
+    at.file_uploader[0].set_value(("synthetic.png", build_demo().images[0], "image/png")).run()
+    at.checkbox[0].check().run()
+    assert not at.session_state["fv_activity"].inputs
+    run_button(at).click().run()
+    save(at, note="Fabricated review")
+    button(at, "Overview").click().run()
+    at.run()
+    assert not at.exception and len(calls) == 2
+    counts = at.session_state["fv_activity"]
+    assert counts.inputs == counts.review_saves == 1 and counts.results == 2
+    assert counts.inference_ms == pytest.approx(0.02) and not counts.demo_runs
+    assert "Fabricated" not in repr(counts) and "synthetic.png" not in repr(counts)
+    at.session_state["fv_activity"] = replace(counts, day=date(2000, 1, 1))
+    at.run()
+    assert at.session_state["fv_activity"].inputs == 0

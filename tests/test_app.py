@@ -156,6 +156,11 @@ def app(tmp_path, monkeypatch):
             for key in MODEL_IDS
         ],
     )
+    monkeypatch.setattr(
+        engine,
+        "status",
+        lambda key: next((s for s in engine.statuses() if s["id"] == key), {"available": False}),
+    )
     monkeypatch.setattr(engine, "_load", lambda key: (Tiny(key).eval(), engine.specs[key]))
     return AppTest.from_function(entry, args=(engine,), default_timeout=10), engine
 
@@ -292,7 +297,8 @@ def test_cpu_failure_is_actionable_and_does_not_expose_paths(app, monkeypatch, e
     monkeypatch.setattr(engine, "inspect_many", fail)
     run_button(at).click().run()
     assert not at.exception and "results" not in at.session_state
-    assert any("smaller supported image" in item.value for item in at.error)
+    code = "MEMORY_LIMIT" if error is MemoryError else "EXECUTION_ERROR"
+    assert any(code in item.value and "smaller supported image" in item.value for item in at.error)
     assert all("private-machine-path" not in item.value for item in at.error)
 
 
@@ -381,8 +387,10 @@ def test_batch_explicit_once_details_and_input_resets(app, monkeypatch):
 
     monkeypatch.setattr(engine, "inspect", inspect)
     assert not at.exception and run_button(at).disabled and not calls
-    assert at.session_state["batch_plan"].accepted == 2
+    plan = at.session_state["batch_plan"]
+    assert plan.accepted == 2
     at.checkbox[0].check().run()
+    assert at.session_state["batch_plan"] is plan
     assert not calls
     run_button(at).click().run()
     assert not at.exception and len(calls) == 2
@@ -404,6 +412,8 @@ def test_batch_explicit_once_details_and_input_resets(app, monkeypatch):
     assert len(calls) == 4 and not at.exception
     data.reverse()
     at.run()
+    assert not at.checkbox[0].value and run_button(at).disabled
+    at.checkbox[0].check().run()
     assert "batch_report" not in at.session_state
     assert "batch_exports" not in at.session_state
     run_button(at).click().run()
@@ -465,6 +475,7 @@ def test_batch_budget_and_preview_failure(app, monkeypatch):
     del at.session_state["batch_plan"]
     at.run()
     assert not at.exception and any("preview could not finish" in e.value for e in at.error)
+    assert not clear_button(at).disabled
 
 
 def test_batch_fatal_report_remains_reviewable(app, monkeypatch):

@@ -11,8 +11,8 @@ license = "MIT"
 license-files = ["LICENSE", "src/factoryvision/app/fonts/LICENSE.txt"]
 requires-python = ">=3.14.10,<3.15"
 dependencies = [
-  "torch==2.13.0+cpu",
-  "torchvision==0.28.0+cpu",
+  "torch==2.14.1+cpu",
+  "torchvision==0.29.1+cpu",
   "numpy>=2.2,<3",
   "pillow==13.0.0",
   "scikit-learn==1.9.1",
@@ -80,6 +80,7 @@ include = [
   "/docs/licensing.md",
   "/docs/github-preparation.md",
   "/docs/reporting.md",
+  "/docs/retrieval-evaluation.md",
   "/docs/roadmap.md",
   "/docs/local-demo.md",
   "/docs/reproduction.md",
@@ -103,6 +104,7 @@ include = [
   "/.gitignore",
   "/.gitattributes",
   "/docs/architecture.md",
+  "/docs/dataset-builder.md",
   "/docs/dataset-contract.md",
   "/docs/dataset-preparation.md",
   "/docs/training.md",

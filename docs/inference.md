@@ -100,7 +100,9 @@ filename. Clearing references/disconnecting is not secure memory erasure; browse
 memory and crash behavior remain outside the application's guarantee. No user data
 is sent to an external inference service. The server is unauthenticated and intended
 for one trusted local workstation, not unrestricted public exposure. No deployment,
-database, remote API, camera access or automated acceptance action is included.
+database, remote API or automated acceptance action is included. Inspect also accepts
+still photos from the operator-selected browser camera. Each photo follows the
+same in-memory input checks and requires confirmation before running a model.
 
 ## Visualization and resources
 
@@ -131,7 +133,8 @@ established; artificial development probes cannot substitute for real defects.
 
 The earlier 3B future-work description preceded the now-integrated bounded
 [research exports](reporting.md) and [Industrial Precision interface](interface.md).
-Camera work remains separately proposed; current-viewer NVDA speech, genuine
+Physical camera validation across lighting and motion conditions remains open.
+Current-viewer NVDA speech, genuine
 Chrome 200% zoom and physical touch remain unverified. New data access, categories,
 training, threshold changes or accuracy benchmarks require separate authorization
 and the [scientific eligibility gates](reproduction.md#dataset-eligibility-dossier).

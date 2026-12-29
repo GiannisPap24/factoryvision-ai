@@ -5,6 +5,7 @@ from dataclasses import dataclass, field
 import streamlit as st
 
 from factoryvision.app import presentation
+from factoryvision.inference import inspection_access as access
 from factoryvision.inference.batch import BatchReport
 from factoryvision.inference.reporting import (
     LIMITATIONS,
@@ -30,7 +31,10 @@ def render(source: BatchReport) -> bool:
         bundle = st.session_state.get("batch_exports")
         if not isinstance(bundle, Exports) or bundle.source is not source:
             report = create_report(source)
-            bundle = Exports(source, report, csv_bytes(report), json_bytes(report))
+            csv, json = (
+                (csv_bytes(report), json_bytes(report)) if access.can("export") else (b"", b"")
+            )
+            bundle = Exports(source, report, csv, json)
             st.session_state["batch_exports"] = bundle
         report = bundle.report
         report.validate()
@@ -97,31 +101,34 @@ def render(source: BatchReport) -> bool:
             else f"Frozen research threshold: {report.model.frozen_threshold:.17g} "
             "(score > threshold)"
         )
-    with st.container(border=True, key="fv-report-exports", gap="xsmall"):
-        st.subheader("Export research results")
-        left, right = st.columns(2)
-        filename = "factoryvision-" + report.report_id
-        left.download_button(
-            "Download research CSV",
-            bundle.csv,
-            file_name=filename + ".csv",
-            mime="text/csv; charset=utf-8",
-            key="csv-" + report.report_id,
-            on_click="ignore",
-        )
-        right.download_button(
-            "Download research JSON",
-            bundle.json,
-            file_name=filename + ".json",
-            mime="application/json",
-            key="json-" + report.report_id,
-            on_click="ignore",
-        )
-        st.caption(
-            "Downloads contain safe image IDs, scalar results and research provenance only. "
-            "No filenames, images or EXIF. Exporting does not rerun inference. "
-            "The app writes no report files automatically; your browser saves only on request."
-        )
+    if not access.can("export"):
+        st.caption("Only supervisors can export inspection reports.")
+    else:
+        with st.container(border=True, key="fv-report-exports", gap="xsmall"):
+            st.subheader("Export research results")
+            left, right = st.columns(2)
+            filename = "factoryvision-" + report.report_id
+            left.download_button(
+                "Download research CSV",
+                access.download(bundle.csv),
+                file_name=filename + ".csv",
+                mime="text/csv; charset=utf-8",
+                key="csv-" + report.report_id,
+                on_click="ignore",
+            )
+            right.download_button(
+                "Download research JSON",
+                access.download(bundle.json),
+                file_name=filename + ".json",
+                mime="application/json",
+                key="json-" + report.report_id,
+                on_click="ignore",
+            )
+            st.caption(
+                "Downloads contain safe image IDs, scalar results and research provenance only. "
+                "No filenames, images or EXIF. Exporting does not rerun inference. "
+                "The app writes no report files automatically; your browser saves only on request."
+            )
     st.subheader("Image outcomes")
     st.caption(
         "Inspected: prediction available. Rejected: input invalid. "

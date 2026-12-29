@@ -18,9 +18,7 @@ from factoryvision.inference.uploads import InputRejected
 def services(tmp_path, monkeypatch):
     cashew = InspectionService(tmp_path)
     monkeypatch.setattr(cashew, "_load", lambda key: (Tiny(key).eval(), cashew.specs[key]))
-    monkeypatch.setattr(
-        cashew, "statuses", lambda: [{"id": k, "available": True} for k in MODEL_IDS]
-    )
+    monkeypatch.setattr(cashew, "status", lambda k: {"id": k, "available": True})
 
     def metal(model_id, payload):
         return replace(

@@ -64,6 +64,22 @@ def test_forbidden_artifacts_secret_and_broken_link(tmp_path, kind):
 
 
 @pytest.mark.parametrize("kind", ["wheel", "sdist"])
+def test_forbid_history_files_and_sqlite_sidecars(tmp_path, kind):
+    records = {
+        ".factoryvision/private": b"private",
+        ".factoryvision-recovery/private": b"private",
+        "src/inspections.sqlite3": b"private",
+        "datafile.SQLITE3-shm": b"private",
+        "inspections.sqlite3-wal": b"private",
+        "inspections.sqlite3-journal": b"private",
+        "records/activity-0001.FVAC": b"private",
+        "records/station.FVBK": b"private",
+    }
+    findings = module.inspect_distribution(archive_at(tmp_path, records, kind))["findings"]
+    assert {f["member"] for f in findings if f["rule"] == "forbidden-member"} == set(records)
+
+
+@pytest.mark.parametrize("kind", ["wheel", "sdist"])
 def test_portable_documentation_and_resolved_links(tmp_path, kind):
     result = module.inspect_distribution(
         archive_at(
@@ -103,3 +119,14 @@ def test_font_allowance_is_exact_and_requires_original_notice(tmp_path, kind, ca
         assert "unexpected-binary" in rules
     else:
         assert "missing-or-altered-font-license" in rules
+
+
+@pytest.mark.parametrize("kind", ["wheel", "sdist"])
+def test_only_the_packaged_brand_icon_is_accepted(tmp_path, kind):
+    filename = ("src/" if kind == "sdist" else "") + module.BRAND_PATH
+    icon = (Path(__file__).parents[1] / "src" / module.BRAND_PATH).read_bytes()
+    valid = archive_at(tmp_path, {filename: icon}, kind)
+    assert not module.inspect_distribution(valid)["findings"]
+    invalid = archive_at(tmp_path, {filename: icon + b"x", "other.webp": icon}, kind)
+    findings = module.inspect_distribution(invalid)["findings"]
+    assert {item["rule"] for item in findings} == {"brand-integrity", "unexpected-binary"}

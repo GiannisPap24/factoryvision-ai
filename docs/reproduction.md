@@ -165,13 +165,13 @@ predeclared protocol. Public/common research use alone establishes neither.
 | Required field | Evidence and prerequisite |
 |---|---|
 | Intended scientific question | What real-defect accuracy/localization and uncertainty hold on genuinely independent, predeclared data for specified frozen methods? |
-| Dataset/source and release identity | No eligible independent dataset/release has been established. Existing VisA Cashew identity is recorded above solely to identify the OBSERVED official test; no new dataset is invented. |
-| Declared rights/licensing evidence | **UNVERIFIED** for a new independent source and intended use. Historical VisA terms do not grant access or rights to hypothetical new acquisitions. |
+| Dataset/source and release identity | The 5F-A1 metadata review examined the *Vietnamese Cashewnut Dataset*, Zenodo version DOI `10.5281/zenodo.18785303`, first deposit dated 2026-02-26. The [CSTAR-Det paper](https://doi.org/10.1016/j.array.2026.101282) identifies this same deposit. |
+| Declared rights/licensing evidence | The [deposit metadata](https://zenodo.org/records/18785303/export/json) declares CC BY 4.0 and restricted files. Attribution, license and change notices apply when sharing licensed material. Access approval for FactoryVision is **UNVERIFIED**. |
 | Permitted activity | Planning/evidence review only under a separate scope; no acquisition, model selection, test opening or evaluation is authorized by this record. |
-| Acquisition/source grouping and independence | Independent acquisition/physical-item groups and separation from all development/exposed data must be established; current evidence cannot supply them. |
-| Historical exposure chronology | AE/mean official test already observed; later feature/student research direction was informed by earlier results. A new model or seed cannot restore blindness. |
+| Acquisition/source grouping and independence | The authors describe a 2023 harvest in central Vietnam and conveyor recordings grouped in segments of about 50 frames. A kernel could appear in more than one segment. Frame-to-recording, lot and kernel correspondence across splits is **UNVERIFIED**. The [companion repository snapshot](https://github.com/pmduc2404/CSTAR-Det/tree/1b5368dc032093460f861e117e36ecd258303cd0) contains only a README. |
+| Historical exposure chronology | The reported harvest postdates the 2022 VisA release. The public deposit predates the [2026-10-24 Cashew protocol freeze](protocols/cashew-evaluation-v1.json). Prior exposure among all FactoryVision decision-makers is **UNVERIFIED**. The VisA AE/mean official test remains OBSERVED and influenced later feature/student research. |
 | Training/validation/calibration/test splits | Existing 315/67/68 and official 150 remain frozen historical roles. A genuinely new study needs separately accepted development/calibration/held-out partitions; none are assigned here. |
-| Label/mask reliability and adjudication | Independent defect definitions, labels/masks and adjudication reliability required for the new study; UNVERIFIED. Human Review is not a substitute. |
+| Label/mask reliability and adjudication | The authors report 8,605 manually boxed kernel appearances in 549 frames with Good, Peel and Broken grades. Kernel-grade correspondence to the intended anomaly definition, independent label agreement and defect-pixel masks are **UNVERIFIED**. A whole-kernel box cannot establish defect-pixel localization. |
 | Exact-duplicate screening provenance | Existing historical Cashew audit applies to that dataset only. New authorized source and cross-corpus file/pixel screening evidence is missing. |
 | Near-duplicate/similarity provenance | Historical similarity review does not prove independence of a prospective source. New group-aware review and prior-exposure comparison are required. |
 | Artifact/model identity | Prospective method/version selection is UNVERIFIED. Existing four Cashew identities and frozen artifacts remain historical authorities; see [model evidence](#current-scientific-evidence-baseline). |
@@ -182,7 +182,7 @@ predeclared protocol. Public/common research use alone establishes neither.
 | Required independent review | Independent data-integrity/label review and scientific protocol acceptance before any confirmation; review evidence is UNVERIFIED. |
 | Required owner authorization | Separate acquisition/access, study design/freeze and evaluation authorization for exact assets/protocol. No command or permission is provided here. |
 | Stop condition | Observed official test reused as fresh confirmation; unresolved overlap/labels/rights; post-test model or threshold selection; absent independent-source evidence. |
-| Current eligibility classification | **BLOCKED** for new independent confirmation with the currently established evidence; prospective independent dataset is **UNVERIFIED**. |
+| Current eligibility classification | **BLOCKED** for independent confirmation. The evidence for this candidate is insufficient. Reconsider after acquisition-group and prior-exposure evidence is documented. Pixel-level evaluation would also require suitable defect labels. |
 
 ### PCB1 integrity blocker
 
@@ -282,11 +282,12 @@ predeclared protocol. Public/common research use alone establishes neither.
 
 ### Next scientific decision
 
-First choose a precise question and authorize only the named, sanitized evidence
-needed to assess its prerequisites. Prefer a bounded provenance/rights/acquisition
-metadata review before any image or weight access. No such access is approved by
-this dossier. If independent acquisition evidence or adjudication cannot be
-obtained, retain the block; do not substitute another synthetic benchmark.
+The Cashew review asks whether a frozen method can be assessed on independently
+acquired kernels. To reconsider the named candidate, document prior exposure
+for the people who selected the method and threshold, and establish how frames
+map to recordings, lots and repeated appearances of individual kernels. For a
+localization study, independently reviewed defect masks would also be needed.
+Until supporting evidence is available, independent confirmation remains blocked.
 
 Any later data/artifact access, independent human review, real-worker implementation,
 model execution, protocol freeze or evaluation needs its own owner decision and
