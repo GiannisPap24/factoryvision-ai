@@ -55,8 +55,13 @@ def test_malformed_reference(reference):
         check_relative_path(reference, "image_path")
 
 
-def test_safe_reference():
-    assert check_relative_path("cashew/Data/Images/Normal/fabricated.JPG", "image") is None
+@pytest.mark.parametrize("name", ["fabricated.JPG", "console.JPG", "COM10.png"])
+def test_safe_reference(name):
+    import warnings
+
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", DeprecationWarning)
+        assert check_relative_path("cashew/Data/Images/Normal/" + name, "image") is None
 
 
 @pytest.mark.filesystem

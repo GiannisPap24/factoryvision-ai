@@ -2,11 +2,324 @@
 
 Milestone 4E completed source-only publication on 2026-10-26 after owner approval
 and the final security/privacy review. The [initial hosted CI run](https://github.com/GiannisPap24/factoryvision-ai/actions/runs/40376270944)
-passed. At that historical checkpoint, bounded Milestone 4F launch work was authorized; external announcements
-are pending platform access and destination verification, not claimed published.
+passed. At that checkpoint, platform access and destination verification were still pending.
+The later community announcements are recorded below.
 Completion of an engineering milestone does not reverse a scientific integrity gate.
 
-**Integrated main baseline:** `5d28861c9a2ed3c67e3e976b0b2935ab16926ed2`,
+## V3.1 · Inspection operations · 2026-12-29
+
+The [5G.6 case workflow](interface.md#case-follow-up-5g6), **5G.6.1**,
+the opt-in **5G.7** Windows inspection roles, **5G.8** manual inspection
+and **5G.9** product and lot traceability are available for local review.
+The [V3.1 operations dashboard](interface.md#operations-dashboard-v31)
+adds role-specific views within the eight workspaces. Local checks cover
+synthetic accounts and records, desktop and mobile layouts, stale actions,
+and a same-station backup file comparison. Deployment, physical camera
+readiness and recovery drills remain separate.
+[5G.10 before and after reinspection](interface.md#before-and-after-reinspection-5g10)
+is available for local review. Traced manual and visual cases support one
+post-repair crop, a corrective action, explicit capture and alignment checks
+and a human conclusion. Synthetic tests cover identity, permissions, stale
+writes and expiry. Physical repair validation remains open.
+[5G.11 root cause analysis](interface.md#root-cause-analysis-5g11)
+is available for local review. Saved manual and visual cases support human
+investigations, explicit unknown findings and separate rankings for reported
+defects, hypotheses and confirmations. Synthetic checks cover permissions,
+revision history and linked case coverage by line, shift and product lot.
+Operational validation with real cases remains open.
+[6A.19 station health and recovery readiness](protocols/local-probe-api-v1.md#recovery-readiness-6a19)
+compares synthetic diagnostic records with an independently retained log
+and backup fingerprint. A separate inactive drill rebuilds and reads back
+the station without publishing a login marker. Physical replacement and
+inspection backup recovery remain separate.
+[5E.4 guided pre-shift checks](interface.md#pre-shift-check-5e4)
+compare the current reference part with the approved baseline and last
+shift using scalar cards. Synthetic verification covers modes, geometry,
+readings and access. A physical pre-shift trial remains open.
+[5H.1 recurrence by production lot](reporting.md#recurrence-by-production-lot-5h1)
+uses registered compact maps and one compatible view per item group.
+It exposes conflicts, repeated views and coverage before comparing lots.
+Fixture alignment and physical independence still require operator evidence.
+[5J](interface.md#blind-review-5j) separates crop-only readings from the
+normal workstation. It records disagreements and retains the limits of
+reviewer declarations. [5K dataset builder](dataset-builder.md)
+prepares bounded, versioned proposals from new, separately approved uploads.
+Synthetic tests cover previous revisions, conflicts, exposure declarations,
+access, delivery and retention limits. Real use requires a data custodian,
+documented provenance, separate rights, an independent review of leakage
+and a distinct authorization before any evaluation or training.
+
+| Order | Work | Evidence needed to close it |
+|---|---|---|
+| 1 · 5G.6.1 | [Expiry warnings](interface.md#expiry-warnings-5g61) and shared Batch selection | Check 14, 7 and 1 day windows for crops and cases, including active work. Keep Image evidence and Human review on the same inspected input across filters and queue jumps. Check drafts, exports, session clearing and zero extra predictions. |
+| 2 · 5G.7 | [Operator identity and access](interface.md#inspection-accounts-5g7) | Authorize viewing, assignment, review, export and deletion in the backend. Protect local storage and keys, record actions by operator, test denied access and restore. 6A diagnostic roles and backups exclude real inspections. |
+| 3 · 5G.8 | [Manual inspection](interface.md#manual-inspection-5g8) | Allow permitted capture, region selection, defect type, severity, a case and a second review without running AI. Keep manual evidence identifiable with no fabricated prediction or map. |
+| 4 · 5G.9 | [Product and batch traceability](interface.md#product-traceability-5g9) | Link product, production lot, serial, line, shift and station to individual items and repeat views. Validate manual, QR and barcode input. Keep production lots distinct from batch execution IDs. |
+| 5 · V3.1 | [Operations dashboard and role-specific workflows](interface.md#operations-dashboard-v31) | Operator sees the next inspection, supervisor sees assignments and trends, researcher sees comparison and evidence. Check server-side access, scoped links, source, freshness and missing data. Include camera and station health and the latest verified backup. |
+| 6 · 5G.10 | [Before and after reinspection](interface.md#before-and-after-reinspection-5g10) | Link a corrective action and a new view to the same part. Show the original region and both views. Require comparable capture and alignment before comparing changes. Record the human conclusion. |
+| 7 · 5G.11 | [Root cause analysis](interface.md#root-cause-analysis-5g11) | Record suspected and confirmed causes separately, including unknown. Show Pareto counts and associations by line, shift and batch with coverage. Require human confirmation before attributing a cause. |
+| 8 · 6A.19 | [Station health and recovery readiness](protocols/local-probe-api-v1.md#recovery-readiness-6a19) | Check storage, diagnostic history and the latest independently verified recovery point. Distinguish an available file from a successful restore drill. Keep synthetic diagnostics separate. |
+| 9 · 5E.4 | [Guided pre-shift calibration](interface.md#pre-shift-check-5e4) | Compare lighting, sharpness, placement, background and exposure with an approved reference part and the previous shift. Identify unknown settings. Repeat physical checks only with an operator and approved framing. |
+| 10 · 5H.1 | [Recurrence by batch](reporting.md#recurrence-by-production-lot-5h1) | Require compatible setups, registration and independent item groups. Show repeated views, excluded cases and coverage before interpreting patterns across batches. |
+| 11 · 5J | [Blind review and reviewer agreement](interface.md#blind-review-5j) | Commit an independent first observation before revealing model evidence. Offer a separate second review. Measure disagreement without treating either reviewer as automatic ground truth. |
+| 12 · 5K | [Dataset builder](dataset-builder.md) | Require separate rights and retention consent. Version approved images, regions, labels and review provenance. Audit duplicates, group overlap and prior exposure across development, calibration and independent evaluation. No automatic training or reuse of the historical test. |
+
+[Pixel detail](interface.md#inspect-pixel-detail) adds a pre-run inspection
+window with a keyboard shortcut. [Reports](interface.md#report-sections)
+separates daily work, statistics and research and retains the combined view.
+Measure capture-to-decision time during an attended station trial.
+Plan Greek and English controls, dark mode and touch layouts
+with keyboard, screen reader and zoom checks. Dashboard metrics
+distinguish runs, items, flags, human observations, pending and overdue work,
+reopenings and elapsed time to a second review. Compare shifts and product trends only
+where the denominators and measured times are available.
+
+Keep engineering work and AI research on separate tracks. The first
+covers usability, permissions and operational follow-up. The second covers
+independent data, validation under real acquisition conditions and possible
+future model improvements subject to separate approvals.
+
+In parallel, prioritize [5F-A independent evidence](reproduction.md#cashew-genuinely-independent-confirmation).
+The historical Cashew Autoencoder missed 48 of 100 anomalous items. Keep the
+observed test historical and 5F-B blocked pending rights, exposure review,
+independent groups, label quality and a separately approved protocol.
+
+Keep storage, transitions and interface modules separable. Plan manual keyboard,
+screen reader and zoom checks for the operator workflow. Review the accumulated
+local changes for a separate Git checkpoint before further expansion. Staging,
+publication and any new data access require their own authorization.
+
+## V3 workbench · local review, 2026-12-12
+
+The [interface](interface.md) now puts preview and full-resolution readings
+together, exposes all eight destinations on desktop and restores heading focus
+on transitions. Overview shows daily session totals and separates demo practice.
+The optional navigation lock protects work from accidental workspace changes.
+Replacing an upload resets permission across Inspect, Compare
+and Batch. Local verification follows the active workspace. Interrupted batches
+show confirmed progress and an attempt reference without automatic replay.
+This checkpoint covers the local application and synthetic tests.
+
+The first operator-assisted [physical capture checks](local-demo.md#checking-a-physical-camera)
+on 2026-12-13 covered retakes, a lighting change, device loss and recovery
+via Upload. The capture button initially remained enabled after disconnection.
+In a second preview-only trial with a USB webcam in Chrome, the new signal
+monitor hid the shutter on unplug and displayed a loss message. Stop and
+restart restored a live preview after reconnection. The first lighting
+trial's return reading fell outside the baseline range.
+
+On 2026-12-13, Chrome Incognito on Windows confirmed blocked access after
+**Never allow**. Inspect offered no shutter and kept **Run inspection**
+disabled. In the same tab, **Upload** displayed the expected synthetic
+reference readings (256 × 256, brightness 128.00, edge contrast 44.63).
+The original trial exposed a stale **Waiting for camera access** message.
+Inspect now shows **Camera access denied** in setup and preview when the
+browser confirms the block. A separate local policy test verified the new
+message, keyboard recovery and the absence of a shutter in Chrome. The
+in-app browser also verified the reference upload after denial.
+
+In the follow-up operator trial on 2026-12-13, Chrome Incognito displayed
+the HP 320 FHD Webcam with its lens covered. Selecting **Never allow**
+replaced the waiting messages in both panels with **Camera access denied**.
+Site permissions showed the camera blocked. No shutter was available.
+Switching to **Upload** cleared the warning and reproduced the reference
+readings in the same tab. **Run inspection** remained disabled. The operator
+trial ended with the input cleared and the private window closed.
+
+A separate six-photo repeat with the operator and fixed framing returned
+within the initial brightness and edge contrast ranges. These comparisons
+use manually recorded display values. The session reference disappeared
+while recording the fifth reading, so no complete six-shot export exists
+for this trial. The cause is unconfirmed. Exposure lock and illuminance
+were not verified. Keep each lighting trial separate.
+
+**Manage reference** now groups replacement and removal away from **Record
+reading** and warns how many readings would be cleared. On 2026-12-13 a
+third operator-assisted lighting trial in Chrome with the HP 320 FHD Webcam
+retained all six readings at 1280 × 720. After **Stop camera**, the
+**Download six-shot JSON** file matched all six displayed pairs and the
+independently recalculated differences. No photograph was saved and
+**Run inspection** stayed disabled.
+
+| Measure | Initial range (1–3) | Mean with more light (4–5) | Return (6) |
+|---|---:|---:|---:|
+| Brightness | 42.91–43.08 | 75.41 | 45.30 |
+| Edge contrast (RMS) | 4.62–5.01 | 6.65 | 5.11 |
+
+Both return values exceeded their initial ranges. These comparisons use
+unrounded readings. Exposure lock and actual illuminance remain unverified.
+Check exposure, lighting and settling time in a separate controlled trial.
+
+Four synthetic JPEG series in Inspect covered defocus and horizontal motion
+for both Cashew and experimental MetalParts. With mean brightness fixed at
+128.00, edge contrast fell from 44.63 to 10.99 and 23.94 respectively and
+returned to 44.63. Physical blur and motion checks remain open.
+
+On 2026-12-13, a separate preview-only check in Chrome on Windows used
+the HP 320 FHD Webcam with its lens covered. [Inspect](interface.md)
+displayed **Continuous auto** for exposure, **Available** for manual
+exposure and **Not reported** for focus. These observations apply only
+to that stream. They cannot establish the mode used during earlier lighting
+trials. No camera setting was changed. Stopping the preview removed the
+labels and returning to Upload left the input empty.
+
+In a separate synthetic check, seven-position horizontal or vertical
+averaging left uniform stripes unchanged for motion parallel to the
+stripes. The checkerboard responded in both directions. Reducing the
+pattern contrast alone also lowered the edge reading. Use a
+[two-direction target](local-demo.md#choosing-a-target-for-motion-checks)
+and record lighting and geometry before interpreting a physical repeat.
+
+The 5F eligibility gates and 6A API design remain separate. This interface
+change adds no persistent image history or industrial acceptance decision.
+
+## 5L · Local inspection history · ready for local review
+
+[Reports](interface.md#local-inspection-history-5l) can retain validated scalar
+results across restarts with a per-session opt-in. Overview shows saved daily
+volume for seven UTC dates separately from the active session. Check filtering,
+weighted timing, restart, duplicate actions, write failure, scoped exports and confirmation
+before deletion with fabricated results. Saving defaults to off. A real device
+trial and real-model checks remain separate.
+
+## 6A · Local synthetic request API · ready for local review
+
+The [synthetic interface](protocols/local-probe-api-v1.md) adds an opt-in
+loopback listener, per-launch access, bounded submission, status, cancellation
+and a single isolated Windows worker. A persistent journal prevents another
+dispatch of the same slot. Uncertain execution blocks new work. The original
+CLI journal and 5L history are independent.
+
+**Phase 2** connects [Demo → Capture diagnostics](model-catalog-demo.md#capture-diagnostics)
+to this API. A user can run one or five fixed patterns, observe progress,
+cancel work and reopen the same request log. Status refresh never repeats a
+submission. The UI distinguishes an unconfirmed response from an unsent
+request and blocks new work until the log can be checked.
+
+**Phase 3** adds a [separate local integrity check](protocols/local-probe-api-v1.md#workbench-recovery),
+status-only access on refresh and server-enforced permissions for the selected
+slots and conditions. One Demo action can run at a time per application process.
+Interrupted or unverifiable logs block dispatch. Earlier logs are view-only.
+
+**Phase 4** sends the five [built-in PNGs](protocols/local-probe-api-v1.md#built-in-frame-transfer)
+through the authenticated loopback API into the isolated worker. The receiver
+and worker both check the selected pattern. Demo shows the full frame and
+a breakdown of client time. Timings can be downloaded for the current action.
+The five-condition comparison shows changes from that action's reference.
+Incomplete runs retain explicit gaps. Inconsistent timing records suppress
+both the comparison and the download.
+The [session check](development.md#optional-synthetic-api-check) exercises
+repeated startup, shutdown, timing exports, reopen and capacity without user history.
+
+**Phase 5** checks [log continuity across sessions](protocols/local-probe-api-v1.md#continuity-across-sessions)
+in one running application. A new tab cannot silently start over after both
+folders disappear or both digests and the database revert together. The
+check covers commits even when a client misses the reply. It accepts an
+unchanged prefix with additional slots. The memory ends with the process.
+
+**Phase 6** adds [continuity after restart](protocols/local-probe-api-v1.md#continuity-after-restart)
+for new synthetic Demo logs. A 32-byte Windows profile receipt lets a fresh
+process detect loss or rollback of both workspace folders at the same path
+when the receipt survives unchanged. Interrupted writes block on disagreement.
+Earlier verified logs remain read-only. Reopening never retries work.
+
+**Phase 7** bounds [concurrent work and execution time](protocols/local-probe-api-v1.md#resource-limits)
+across synthetic logs in a single application process. Two local listeners
+share one worker. A busy refusal costs no slot. The five-second budget now
+includes reservation, startup and result validation. If worker cleanup
+cannot be confirmed, all supervisors in that process stop taking new work.
+The operator can still inspect the logs. These limits apply to generated
+patterns and need separate sizing for any future real workload.
+
+**Phase 8** separates [caller permissions](protocols/local-probe-api-v1.md#caller-permissions)
+for reading, submitting and cancelling. Each synthetic listener defaults to
+status only. It issues action credentials only for effective grants. They
+expire after two minutes or on closure. Stale plans stay read-only and
+reopening rotates all credentials. Phase 11 adds a Windows check to these grants.
+
+**Phase 9** adds [request recovery in Demo](protocols/local-probe-api-v1.md#review-a-lost-reply).
+After a lost reply the operator can refresh the original log and see the
+specific slot and outcome, even if a newer request used the same pattern.
+The original listener must have observed the reservation. Missing evidence
+keeps the open panel blocked. Interrupted or unknown outcomes still block
+the journal across restarts. Refresh never resumes a sequence.
+
+**Phase 10** adds an optional [independent activity log](protocols/local-probe-api-v1.md#independent-activity-log)
+for a new synthetic Demo workspace. Each intended transition goes to a
+separate owner-prepared location before the local commit. The owner can
+read the event history after loss of the workspace and profile. At the
+same configured location, a surviving log blocks reinitialization and
+detects rollback of both local copies after restart. A missing or
+inconsistent log blocks work. Existing journals retain their original mode.
+
+**Phase 11** adds [Windows caller verification](protocols/local-probe-api-v1.md#windows-caller-verification)
+to all synthetic API requests. The client must run inside the process that
+opened the listener, with the original Windows primary token, logon and
+session. Even valid grants from another process are refused. Uncertain
+execution or cleanup at launch leaves the journal read-only over HTTP.
+An [optional two-process check](development.md#optional-synthetic-api-check)
+exercises both submission formats and all three permissions.
+
+**Phase 12** adds [read-only verification after interruption](protocols/local-probe-api-v1.md#verify-the-original-workspace).
+The owner can compare the independent history with the original Demo
+workspace and Windows profile before reopening. The check distinguishes
+consistent records, unresolved work and evidence it cannot verify. It
+preserves the original state without starting a worker or authorizing replay.
+
+**Phase 13** brings [Verify history into Demo](model-catalog-demo.md#verify-history).
+Operators can check the original records before opening Capture diagnostics
+or from the idle panel. The latest comparison shows counts and the last
+recorded outcome only when the evidence agrees. It leaves loaded readings
+and any recovery restrictions in place. Opening and refreshing remain
+separate actions that can record an interruption.
+
+**Phase 14** adds a [comparison with an owner-held copy](protocols/local-probe-api-v1.md#compare-with-a-retained-copy).
+In a dedicated review session, Demo and the local `compare` command check
+whether the verified live history still contains every event in a previously
+saved copy. A matching earlier copy covers only its own events. A shorter
+or different live history fails the comparison, even after restart with all
+live files restored together. The owner manages the copy separately.
+Comparison cannot prove custody, repair files or authorize another run.
+
+**Phase 15** adds [local diagnostics accounts](protocols/local-probe-api-v1.md#local-diagnostics-accounts)
+for shared synthetic sessions. The operator runs checks, the supervisor reviews
+records and the administrator manages access. The workbench checks the role
+before opening the log and again before dispatch. Current workspaces keep
+single-user mode until enrollment. This phase is ready for local review.
+
+**Phase 16** adds [account activity](protocols/local-probe-api-v1.md#account-activity)
+to shared synthetic diagnostics. Supervisors can filter by account and request,
+distinguish a cancellation request from its outcome, and see which snapshot
+a review covered. Earlier work stays unattributed. The account database holds
+the private timeline, separate from the existing journal and retained copy.
+The local implementation is ready for review.
+
+**Phase 17** adds [activity retention and archives](protocols/local-probe-api-v1.md#activity-retention-and-archives)
+for signed-in synthetic diagnostics on Windows. Review at 90 days or with
+50 supervisor reviews left. An administrator can preview and confirm a move
+to a private encrypted file. The supervisor timeline verifies all segments
+together. No automatic expiry, removal of old archives or reset of request
+slots. The local implementation is ready for review.
+
+**Phase 18** adds [offline backup and station replacement](protocols/local-probe-api-v1.md#offline-backup-and-station-replacement)
+for enrolled synthetic diagnostics. An administrator can create a portable
+encrypted snapshot. A custodian can verify it without the original station
+and restore it into a new workspace after retiring the old station. Earlier
+slots, recorded measurements and activity remain visible. Credentials are
+reset. Latest-copy selection and custody stay with the owner. The local
+implementation is ready for review.
+
+Before any real input, decide how to authenticate people in the deployment
+and govern attribution, access and retention. Review independent custody,
+cross-process access if needed, resource budgets and recovery for that
+deployment. A local file under the same account
+cannot attest to a matching rollback of all copies or hostile modification.
+No general upload or real-model API is available. Model access still requires separate
+approval and the applicable scientific gates.
+
+## Integration history
+
+**Historical UI integration baseline:** `5d28861c9a2ed3c67e3e976b0b2935ab16926ed2`,
 source tree `1d91bc1fec581693faabad6202d68c07867a804d`.
 [Main CI 42331567116](https://github.com/GiannisPap24/factoryvision-ai/actions/runs/42331567116)
 passed **1,803 tests, 13 skipped; 96.84001981% combined coverage**, including
@@ -35,9 +348,12 @@ Current-viewer NVDA speech, genuine Chrome 200% zoom and physical touch remain
 encodings per viewer remain a documented tradeoff. This is not WCAG certification
 or industrial readiness, and it does not reopen UI implementation.
 
-Next proposed scientific gate: the [evidence baseline and eligibility dossier](reproduction.md#dataset-eligibility-dossier).
-It records prerequisites, not data-access clearance or permission to execute.
-No eligible independent confirmation dataset is established by the available evidence.
+[PR #18](https://github.com/GiannisPap24/factoryvision-ai/pull/18) integrated the 5F-A0 dossier at
+`63eadfaa002e3a0e991e1b2b2164e0cdbecd9311`.
+The [5F-A1 Cashew review](reproduction.md#cashew-genuinely-independent-confirmation)
+found insufficient evidence for the Vietnamese Cashewnut Dataset. The next
+scientific decision depends on acquisition-group records and exposure history.
+Independent confirmation remains blocked.
 
 ## Completed research and engineering
 
@@ -65,8 +381,11 @@ provenance. No model is validated for consequential industrial quality decisions
 Source publication and successful hosted CI are complete. For the authorized 4F
 launch, GitHub private vulnerability reporting has been enabled and its public entry
 point verified. Safe issue templates and a [feedback process](community-feedback.md)
-support the initial community round. Community announcements remain pending;
-no external-user acquisition or industrial validation is claimed.
+supported two initial announcements, in
+[r/computervision](https://www.reddit.com/r/computervision/comments/1xifmo2/)
+and [r/coolgithubprojects](https://www.reddit.com/r/coolgithubprojects/comments/1xjiflw/).
+Feedback about sharing isolated synthetic export rows motivated the JSON row
+annotations. External model use and industrial validation remain unverified.
 
 Milestone **5A — Human Review V1** was merged in [PR #1](https://github.com/GiannisPap24/factoryvision-ai/pull/1)
 at `648091dbe2301ee2429b0e4c19576f64479efc88`; its
@@ -166,6 +485,52 @@ industrial performance, customer adoption or deployment approval.
 | 6B | Industrial Integrations |
 | 6C | Commercial Readiness |
 
+## Product extensions agreed on 2026-12-12
+
+| Milestone | Operator question | First acceptance check |
+|---|---|---|
+| 5E.1 · Camera Health Monitor | Has brightness or sharpness drifted across captures? | Track a bounded series for one fixed setup, with explicit sampling, a baseline and reset. Verify lighting shifts and blur on synthetic targets before physical trials. |
+| 5E.2 · Defect Verification | Does a highlighted area move with a repositioned part or stay fixed in the frame? | Compare two views with a known transform. Check object motion, stationary artefacts, disappearance and ambiguous matches. Require adequate alignment and human review. |
+| 5E.3 · Inspection Recipes | Can an operator reproduce the same setup? | Bind category, model version, capture conditions and geometry. Detect unavailable or changed versions before reuse. Preserve frozen thresholds. |
+| 5G · Inspection Timeline | Which inspections need follow-up, and in what order? | Filter by batch, date and product with explicit retention, deletion and export controls. |
+| 5G · Defect Memory | Have reviewers seen a similar pattern? | Retrieve permitted examples with provenance, version compatibility and reviewer decisions. Validate retrieval on independently labelled cases. |
+| 5H · Batch Intelligence | Where do spatial peaks recur across a batch? | Aggregate comparable raw maps by region with coverage and exclusion counts. Distinguish frame coordinates from aligned part coordinates. Investigate recurrence across batches only after traceable registration. |
+| 5I · Cost Simulator | How do missed defects and false alarms affect a shift? | Accept explicit hypothetical rates, volume and unit costs. Show the separate contributions and sensitivity to assumptions. Keep scenarios separate from observed model performance. |
+
+These features support operator review. Equipment control, independent validation
+and data permissions retain the gates below.
+
+### Local implementation checkpoint
+
+| Area | Available for review | Remaining evidence or work |
+|---|---|---|
+| 5E.1 | [Inspect](interface.md) displays browser-reported camera modes, tracks up to 20 readings, blocks the shutter on signal loss and supports manual restart. Chrome trials verified denial recovery via Upload and a complete six-shot numeric export after stopping the camera. | Repeat the [physical checks](local-demo.md#checking-a-physical-camera) with controlled exposure, then assess blur, motion and additional browser/device combinations. No universal focus limit is defined. |
+| 5E.2 | [Demo](model-catalog-demo.md) estimates horizontal and vertical travel and rotation, checks a third pin and overlays both predictions. Missing or repeated marks and close calls give no movement conclusion. | Validate registration and correspondence on permitted real scenes before offering any real-image comparison. |
+| 5E.3 | [Inspect](interface.md) pins a setup for retakes and compares pasted codes separately. Both check category, source, model identity and dimensions before displaying changes in the readings. | Verify actual equipment settings and positioning separately. The recipe applies no settings. |
+| 5G · Timeline | Human Review handles follow-up and revisions. The [scalar timeline](interface.md#local-inspection-history-5l) filters and exports runs. The [case library](interface.md#case-library-5g4) filters retained observations by batch review, product and UTC save dates and prioritizes follow-up. | Explicitly saved snapshots and their optional follow-up history share the 30/90/180 policy. Session notes and editable histories stay separate. |
+| 5G · Defect Memory | [Inspect](interface.md#current-map-in-inspect-5g3) and [Reports](interface.md#visual-retrieval-5g2) compare maps separately from [scores](interface.md#defect-memory-with-earlier-inspections). [Demo](model-catalog-demo.md#generated-study) exercises the evaluator on held-out generated items. | Check pose independently. Real retrieval quality remains unevaluated pending permitted data and independent labels. |
+| 5H | [Batch summaries](reporting.md#regional-intensity-5h) aggregate peak votes and raw regional means with input tracing and exclusions per size group. [Demo](model-catalog-demo.md) illustrates the different denominators and compares generated frame and part coordinates. | Establish part alignment and independent item IDs before interpreting repeated locations across parts or batches. |
+| 5I | [Reports](reporting.md#rate-ranges-5i) compares hypothetical shifts, brackets prevalence changes and shows both extremes under independent error-rate ranges with a shared defective share. [Review capacity](reporting.md#review-capacity-5i) compares mean alerts with complete reviews per shift. Each exercise has a separate JSON export. | Any real forecast needs validated rates, owner-supplied costs and measured review times. Mean demand alone cannot predict queues. |
+| 5L | [Local inspection history](interface.md#local-inspection-history-5l) supports optional recording, filtering, daily counts and confirmed deletion. Summarize up to 100 matching runs and compare compatible runs per method. | Retention is manual on one trusted local workstation. Images and review notes remain excluded. |
+
+### Visual Defect Memory (5G.1–5G.9)
+
+The existing score comparison and synthetic practice stay separate. A saved
+case is a local observation. It cannot change a prediction or enter training.
+
+| Step | Scope | Acceptance and status |
+|---|---|---|
+| 5G.1 · Local visual cases | [Save one reviewed region](interface.md#visual-memory-5g1), compact anomaly map and provenance. Manage expiry, storage, renewal and confirmed deletion. | Available for local review. Fabricated cases exercise opt-in and expiry. The crop lasts 30 days. The case lasts 90 days or 180 days from pinning or renewal. No automatic enrolment. |
+| 5G.2 · Visual retrieval | [Compare earlier saved maps](interface.md#visual-retrieval-5g2) with versioned fixed-frame descriptors after operator alignment confirmation and checks on setup, source and model. | Available for local review. Fabricated cases exercise unknown groups, same parts, displaced and rotated marks, duplicate grids, weak signals, expiry and ambiguous results. No automatic registration or real-data performance claim. |
+| 5G.3 · Comparison in Inspect | [Compare a current result](interface.md#current-map-in-inspect-5g3) with earlier maps, observations and optional crops. | Available for local review. Expired thumbnails, incompatible views, reruns and missing results handled. No save or scalar recording required. |
+| 5G.4 · Case library | [Browse visual cases](interface.md#case-library-5g4) by product, setup, part, source, batch review, dates, observation, review state and reference status. | Available for local review. Filtered searches and single-case actions tested across sessions. The local store is shared by trusted sessions. |
+| 5G.5 · Retrieval evaluation | [Protocol and evaluator](retrieval-evaluation.md) define item groups, independent truth, query separation, ambiguity, coverage and false returns. | Software and generated study available. **Real study pending** separate permission, independently labelled held-out groups and frozen acceptance bounds. No real performance claim. |
+| 5G.6 · Case follow-up | [Manage pending work](interface.md#case-follow-up-5g6) by team, priority, due date and current state. Preserve each resolution and reopening. | Local review with fabricated observations. Anonymous assignment only. Opening a case never extends retention. |
+| 5G.6.1 · Review continuity | [Warn before expiry](interface.md#expiry-warnings-5g61) and select the same scored image in both Batch tabs. | Local review with fabricated observations. No automatic renewal or new retention. |
+| 5G.7 · Inspection access | Protect actual inspection data and attribution separately from synthetic diagnostics. | Local Windows pilot with fabricated observations, separate accounts, encrypted storage, denial checks and same-profile restore. Existing owner stores remain separate. Shared deployment and migration need review. |
+| 5G.8 · Manual inspection | Record a selected region, defect type and severity in Inspect. Request a second observation in Reports on protected stations. | Local review with generated uploads, simulated camera input and separate operator, supervisor and reader accounts. Keep both observations, expire crops at 30 days and cases at 90 days. No model or verified label. Physical camera and production trials remain open. |
+| 5G.9 · Product traceability | Link each input to a product, lot, serial, line, shift, station and view. Find repeated views across saved runs and cases in Reports. | Local review with synthetic data, manual codes and decoded QR or barcode text. Production lots are independent of execution IDs. Physical scanner compatibility, label authenticity and factory trials remain open. |
+
 ## Unresolved Problems, Remediation Roadmap and Acceptance Gates
 
 This is a planning map, **not authorization to execute future milestones**.
@@ -174,18 +539,27 @@ Evidence and permissions must be reviewed for the specific use case. No row
 authorizes threshold tuning against the already observed Cashew test, automatic
 training from Human Review, autonomous product rejection or machine control.
 
+For 5E repeat-capture checks, Inspect can retain a numeric reference and show
+per-shot changes at matching dimensions. The next physical trial follows the
+[camera checklist](local-demo.md#checking-a-physical-camera).
+
+The first 6A implementation is an [offline synthetic capture probe](protocols/capture-probe-journal-v1.md).
+It exercises persistent request identity, concurrent submissions and restart
+behavior on fixed inputs. The [local API](protocols/local-probe-api-v1.md)
+adds isolated synthetic execution and a Demo client. Real inference over an API remains open.
+
 | Target milestone / problem | Current status | Proposed remediation | Completion evidence | Required authorization | Stop / blocked condition |
 |---|---|---|---|---|---|
-| **5D — Performance & Runtime Compatibility** | Integrated CPU/display/optional random-weight ONNX tooling; historical DirectML parity and feasibility closed. Display allocation reduction verified; general latency improvement inconclusive. Production DirectML deferred; trained-model performance unverified. P2 deprecated pathlib usage remains. | Preserve accepted results; profile only a demonstrated new workload need under a separately approved protocol. Trained-model runtime work requires artifact/data eligibility and full-service parity. Replace deprecated pathlib usage under a separate compatibility scope. | Existing source-hashed allocation/equivalence and synthetic feasibility records; future changes need workload-matched measurements, uncertainty, parity and bounded failure/resource evidence. | Separate owner approval for any code/runtime change, trained artifacts/data access or execution. | Unclear eligibility, changed scientific semantics, unsupported runtime or weakened Windows protections. Synthetic parity is not trained-model acceleration. |
-| **5E — Camera & Input Reliability** | Camera workflow and validated OOD detection absent. Category is manual; wrong-category inputs are not reliably detected. UI modernization is integrated; current-viewer speech, genuine zoom and physical touch remain unverified. | Camera acquisition, focus and quality checks, illumination variation, motion blur/invalid frames, safe input limits and unsupported-image rejection; clear uncertainty/abstention, keyboard/focus/readability/responsive usability and human confirmation before consequential decisions. | Authorized capture tests across acquisition conditions; bounded input rejection; keyboard and narrow-viewport acceptance; independent OOD evaluation before any OOD accuracy claim. | Capture/privacy permissions and scoped UI/input implementation approval. | No consent, unsupported acquisition conditions or uncertainty presented as a reliable defect decision. Basic quality checks are not validated OOD detection. |
+| **5D — Performance & Runtime Compatibility** | Integrated CPU/display/optional random-weight ONNX tooling; historical DirectML parity and feasibility closed. Display allocation reduction verified; general latency improvement inconclusive. Production DirectML deferred; trained-model performance unverified. Portable reference checks use the Python 3.14 Windows reserved-name predicate. | Preserve accepted results; profile only a demonstrated new workload need under a separately approved protocol. Trained-model runtime work requires artifact/data eligibility and full-service parity. Retain cross-platform reserved-name regression coverage. | Existing source-hashed allocation/equivalence and synthetic feasibility records; future changes need workload-matched measurements, uncertainty, parity and bounded failure/resource evidence. | Separate owner approval for any code/runtime change, trained artifacts/data access or execution. | Unclear eligibility, changed scientific semantics, unsupported runtime or weakened Windows protections. Synthetic parity is not trained-model acceleration. |
+| **5E — Camera & Input Reliability** | [Inspect](interface.md) supports uploads and opt-in browser still capture. Inspect and the [offline input check](local-demo.md#check-input-brightness-offline) display luma and can measure edge contrast. Synthetic tests cover blur, invalid frames, retake and permission reset. | Repeat denial, upload fallback, device loss, retake and recovery on additional browsers and hardware. Compare repeated shots of a fixed target across lighting, focus and motion conditions. | Document capture conditions, device/browser, reference frames, observed failures and operator recovery. Keyboard, speech, zoom and physical touch checks remain relevant. | Operator and capture/privacy permission for the specific physical test. | Unresolved acquisition issues, a universal sharpness cutoff without calibration, or using these readings to infer category, OOD or defects. |
 | **5F-A — Dataset Integrity & Scientific Eligibility** | PCB1 **BLOCKED** by source overlap; PCB2 **INCONCLUSIVE**, 56 similarity pairs await independent adjudication; RobustAD target **NOT CLEARED**. | Establish train/validation/test and source/acquisition-group independence; exact/near-duplicate screening; provenance/licensing review, independently acquired evaluation data where necessary and independent human label adjudication. | Documented group-aware split audit, resolved similarity evidence, licensing/provenance records and independent adjudication accepted before evaluation. | Explicit data acquisition/access and independent-adjudication approval. | Any unresolved overlap, missing rights or non-independent labels. Historical observed tests never become new blind evidence. Frozen gates cannot be overridden. |
 | **5F-B — Independent Model Validation** | Cashew AE historical recall **0.52**, **48/100 anomalies missed** at its frozen threshold; official test already observed. MetalParts remains exploratory-only. | False-negative/false-positive analysis; predeclared model selection and evaluation; separate development/calibration, independent held-out testing, pixel localization where applicable, real acquisition robustness, independent OOD evaluation, defensible uncertainty and use-case acceptance thresholds. | Eligible independent data from 5F-A, preregistered protocol, error/localization analyses with uncertainty and independently reviewed acceptance results. | New model/evaluation scope and trained-artifact access approved in advance. | Tuning against the observed Cashew official test, unresolved eligibility or presenting exploratory scores as industrial accuracy. |
 | **5F-C — Supervised Industrial Pilot Discovery** | No validated industrial pilot or customer acquisition claimed; real Cashew development pilot remains **BLOCKED**. | Establish customer/use-case requirements, defect definitions, missed-defect costs, false-alarm tolerance, camera conditions/throughput, data/privacy permissions, human-supervised design, escalation and pilot stop criteria. | Documented use case, appropriate scientific eligibility and independent validation, signed-off permissions and supervised pilot protocol. Evidence collection is separately authorized. | **New owner decision** plus data/customer permissions; discovery alone does not approve a pilot. | Missing eligibility, unacceptable error costs, absent supervision or unclear stop/escalation rules. |
-| **6A — Local Inference API Reliability** | API not implemented; current source-only diagnostics use bounded workers and an in-memory execution ledger with restart limitations. Windows Job Objects are **not a full security sandbox**. | Bounded inputs, request validation and authenticated local access where appropriate; resource limits, timeouts, cancellation/failures, execution accounting, replay prevention/idempotency and supervisor-failure recovery. Explicit unknown/interrupted states; no automatic retry after uncertain execution. | Failure-injection, restart/accounting and replay tests; resource-limit evidence and reviewed access design. | Scoped API and security-design approval; separate model execution permission. | Lost ledger state, uncertain prior execution or unverifiable isolation. Never silently retry an unknown outcome. |
+| **6A — Local Inference API Reliability** | Synthetic-only loopback API with Windows process verification, optional local diagnostics roles, scoped Demo access, read-only recovery checks, local rollback checks and an isolated capture worker available for review. The real inference API remains open. The 5C diagnostic ledger is still in memory. Windows Job Objects are **not a full security sandbox**. | Bounded inputs, request validation and authenticated local access where appropriate; resource limits, timeouts, cancellation/failures, execution accounting, replay prevention/idempotency and supervisor-failure recovery. Explicit unknown/interrupted states; no automatic retry after uncertain execution. | Failure-injection, restart/accounting and replay tests; resource-limit evidence and reviewed access design. | Scoped API and security-design approval; separate model execution permission. | Lost ledger state, uncertain prior execution or unverifiable isolation. Never silently retry an unknown outcome. |
 | **6B — Industrial Integration Safety** | No industrial camera/controller actuation authorized. | Connection-loss/interruption handling, operator control/manual fallback, auditable commands/outcomes, duplicate-action prevention and separation of research predictions from operational decisions. | Approved integration specification, simulated failure/duplicate-command tests and human-supervised safety acceptance. | Separate owner and equipment-operator approval for each integration. | Unknown command outcome, absent manual fallback or autonomous rejection/machine control outside explicit scope. |
 | **6C — Commercial Readiness** | Not commercially/industrially validated. Third-party redistribution rights are separate from MIT source licensing. | Security/privacy review, runtime/deployment maintenance, monitoring/drift, independent use-case validation, dataset/weight/runtime licensing and redistribution permissions, support/documentation, incident response and operational fallback. | Reviewed technical/scientific/legal evidence and final documented **GO/NO-GO** for the exact deployment/use case. | Separate commercial/deployment approval and required rights/permissions. | Missing independent performance evidence, unresolved licensing/security or inability to support safe operations. Passing software tests is insufficient. |
-| **4F — Community feedback (cross-cutting)** | Initial presentation pending; confirmed external testers are **not yet observed**, not assumed zero. | Track synthetic-demo testers, installation issues, reproducible bugs, usability/documentation feedback and GitHub issue triage using non-sensitive voluntary evidence. | Deduplicated confirmed reports and reproducible resolutions under the [feedback process](community-feedback.md). | Destination/rules review and explicit owner approval before posting or outreach. | Sensitive data, unsupported capability claims or treating stars/views as users or industrial evidence. |
-| **Maintenance — Privacy, documentation and UI** | Historical public Git author email exposure remains a separate privacy matter. Current evidence/licensing guidance needs chronology reconciliation. UI modernization is integrated; manual accessibility gaps and P2 pathlib maintenance remain. | Complete bounded 5F-A0 documentation clarification using public evidence; preserve historical records and the settled UI. Address manual accessibility or compatibility gaps only under a separately scoped decision. | Consistent source-bound guides, complete prerequisite dossier, unchanged scientific resources and no invented evidence or clearance. | Separate approval for any history/privacy action, code change, manual campaign or publication; no general UI redesign proposed. | Destructive history change, lost evidence, fabricated provenance or promotion of research status without accepted evidence. |
+| **4F — Community feedback (cross-cutting)** | Two announcements recorded above; feedback on detached JSON rows addressed. Confirmed external testers remain **unverified**. | Track synthetic-demo testers, installation issues, reproducible bugs, usability/documentation feedback and GitHub issue triage using non-sensitive voluntary evidence. | Deduplicated confirmed reports and reproducible resolutions under the [feedback process](community-feedback.md). | Destination/rules review and explicit owner approval before posting or outreach. | Sensitive data, unsupported capability claims or treating stars/views as users or industrial evidence. |
+| **Maintenance — Privacy, documentation and UI** | Historical public Git author email exposure remains a separate privacy matter. 5F-A0 documentation and UI modernization are integrated. Current-viewer manual accessibility checks remain open. | Preserve the accepted evidence chronology and the settled UI. Address manual accessibility or compatibility gaps only under a separately scoped decision. | Consistent source-bound guides, complete prerequisite dossier, unchanged scientific resources and no invented evidence or clearance. | Separate approval for any history/privacy action, code change, manual campaign or publication; no general UI redesign proposed. | Destructive history change, lost evidence, fabricated provenance or promotion of research status without accepted evidence. |
 
 The historical launch-readiness checkpoint addressed the P2 first-run action and contextual
 navigation warning only. Cleanup remains intentional: workspace/category changes

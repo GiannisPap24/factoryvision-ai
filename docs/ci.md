@@ -108,7 +108,9 @@ Ruff lint/format, offline lock consistency, dependency checks,
 wheel/sdist builds, forbidden-member/content privacy scans and packaged-document link checks. It then creates a fresh runtime
 environment, installs the wheel without the source package, checks dependencies
 and launches AppTest from an empty working directory. That smoke asserts the import
-comes from `site-packages`, six missing models, catalog presentation, explicit
+comes from `site-packages` and exercises the native torchvision CPU NMS
+operator on three fabricated boxes. It also checks six missing models,
+catalog presentation, explicit
 synthetic generation/exports, resets and unavailable batch behavior. Network access
 is denied except Windows asyncio's same-process loopback socket pair.
 

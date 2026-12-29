@@ -15,8 +15,32 @@ SECRET = re.compile(
     r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----|"
     r"\b(?:ghp_|github_pat_)[A-Za-z0-9_]{20,}|\bAKIA[A-Z0-9]{16}\b"
 )
-FORBIDDEN_ROOTS = {".git", "data", "runs", "reports", ".tmp", ".tools", ".uv-cache"}
-FORBIDDEN_SUFFIXES = {".pt", ".pth", ".png", ".jpg", ".jpeg", ".zip", ".exe", ".dll"}
+FORBIDDEN_ROOTS = {
+    ".factoryvision",
+    ".factoryvision-recovery",
+    ".git",
+    "data",
+    "runs",
+    "reports",
+    ".tmp",
+    ".tools",
+    ".uv-cache",
+}
+FORBIDDEN_SUFFIXES = {
+    ".pt",
+    ".pth",
+    ".png",
+    ".jpg",
+    ".jpeg",
+    ".zip",
+    ".exe",
+    ".dll",
+    ".fvac",
+    ".fvbk",
+}
+# The generated header icon is the sole allowed image. Pin both its path and bytes.
+BRAND_PATH = "factoryvision/app/brand.webp"
+BRAND_SHA256 = "bf5c58e2eb41c50ba9b869796ebd2bc0a2d7c75fe759c4def2a74c20065a756f"
 FONT_ROOT = "factoryvision/app/fonts/"
 # Trusted repository pins, never a manifest supplied by the inspected archive.
 FONT_MANIFEST = json.loads(
@@ -45,11 +69,17 @@ def inspect_distribution(archive: Path) -> dict:
             or first.startswith(".venv")
             or path.name in {"AGENTS.md", ".env"}
             or path.suffix.lower() in FORBIDDEN_SUFFIXES
+            or ".sqlite3" in path.name.lower()
             or ".." in path.parts
             or name.startswith(("/", "\\"))
         ):
             findings.append({"member": name, "rule": "forbidden-member"})
-        font_prefix = "src/" + FONT_ROOT if archive.suffix != ".whl" else FONT_ROOT
+        prefix = "src/" if archive.suffix != ".whl" else ""
+        if name == prefix + BRAND_PATH:
+            if hashlib.sha256(payload).hexdigest() != BRAND_SHA256:
+                findings.append({"member": name, "rule": "brand-integrity"})
+            continue
+        font_prefix = prefix + FONT_ROOT
         approved_fonts = {
             font_prefix + file: digest for file, digest in FONT_MANIFEST["files"].items()
         }

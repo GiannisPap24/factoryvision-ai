@@ -71,6 +71,13 @@ def test_demo_is_deterministic_and_cannot_masquerade_as_research(tmp_path, monke
     doc = json.loads(demo.json_bytes(a.report))
     assert doc["notice"] == demo.NOTICE and doc["schema"] == "synthetic-workflow-v1"
     assert not doc["inference_executed"] and doc["model_id"] is None
+    assert (
+        doc["demo_id"] == "demo1-ef313f694477f48c20d060e204913582f30ddd3a45da29fbe4030a115884be55"
+    )
+    for row in doc["rows"]:
+        assert row["schema"] == doc["schema"]
+        assert row["notice"] == demo.NOTICE
+        assert row["inference_executed"] is False
     assert doc["artifact_sha256"] is None
     assert [r["validation_status"] for r in doc["rows"]] == [
         "demo_valid",

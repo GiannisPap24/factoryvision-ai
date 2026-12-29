@@ -1,5 +1,6 @@
 """Portable reference validation, independent of filesystem access."""
 
+from ntpath import isreserved
 from pathlib import PureWindowsPath
 
 from factoryvision.domain.errors import reject
@@ -17,7 +18,7 @@ def check_relative_path(value: str, field: str) -> None:
             or part != part.strip()
             or part.endswith(".")
             or any(ord(char) < 32 or char in '<>:"|?*' for char in part)
-            or PureWindowsPath(part).is_reserved()
+            or isreserved(part)
         ):
             reject(
                 "PATH_UNSAFE", field, "Remove traversal, empty components or Windows-unsafe names."

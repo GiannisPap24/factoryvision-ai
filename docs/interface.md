@@ -2,29 +2,732 @@
 
 The application has eight workspaces: Overview, Inspect, Compare, Batch Inspection,
 Reports, Model Catalog, Research and Demo. Use Overview to choose a category and
-understand model availability. Inspect runs one model; Compare aligns outputs from
+understand model availability. Inspect supports manual inspection or one model.
+Compare aligns outputs from
 multiple compatible methods. Batch Inspection uses one model sequentially on up to
 20 images. Reports retains that completed batch until it is cleared or the user
 leaves the Batch Inspection / Reports pair. Catalog cards and the synthetic Demo
 work without model files. Research presents recorded results with their limitations.
 
-Navigation uses navy, controls blue and teal, and semantic feedback uses blue,
-green, amber or red. Fonts and theme assets are local. Purple-family colors are
-excluded from application-controlled styling. Narrow screens wrap the visible
-navigation above the workspace and stack columns; tables retain horizontal scrolling where needed.
+The V3 workbench uses a white canvas, dark text, cobalt actions and an underline
+for the active workspace. Warning, error and success states retain their native
+roles and text. Disabled controls stay visible. A muted surface separates
+supporting information from actions. Diagnostic values use tabular figures.
+Narrow screens stack columns. Wide tables scroll inside their own region.
 
-The shared surface hierarchy separates the cool outer canvas and workspace from
-white task cards, quieter supporting panels and pale diagnostic groups. Header,
-navigation and image workspaces have distinct dark surfaces. Blue identifies
-primary actions and the Overview starting card; teal remains a structural accent,
-not evidence of successful inference or scientific clearance. Native informational,
-warning, error and success notices retain their text and semantic roles.
-Only outer task groups receive subtle elevation; document sections and nested
-result cards do not stack shadows. Decorative panel dividers are separate from
-the stronger borders needed for interactive controls. Light and dark surfaces
-have separate focus colors; selected tabs retain their native indicator and labels.
-Disabled buttons remain disabled and have readable muted text. These style rules
-change no image pixels, scalar precision, workflow order or mobile control sizes.
+## Operations dashboard (V3.1)
+
+**Overview** is the starting point for operators and supervisors. On an
+unenrolled local workspace, **Overview mode** switches between Inspection,
+Supervision and Research evidence. All three are views for the same local
+owner. For separate permissions, use [inspection accounts](#inspection-accounts-5g7).
+Protected stations choose the home screen from the signed-in role.
+
+| Role | Starting point | First actions |
+|---|---|---|
+| Operator | Operator dashboard | Open Inspect for a preview or a model, **Manual without AI** for a human observation, or **Open Batch** for multiple inputs. **Find a product** opens the exact-code search. |
+| Supervisor | Supervisor dashboard | Select a visual assignment or a second review. Open its case first in Reports. Expand **Work by team** or enable **Show saved trends**. |
+| Researcher | Research evidence | Pick a category and two different methods from the packaged registry. Check image and pixel metrics, their denominators, protocol and source fingerprints. |
+| Reader | Saved inspections | Browse and search retained records with read-only controls. |
+| Administrator | Inspection access | Manage station accounts and review activity. Check the last file comparison. |
+
+The dedicated researcher account has no station data access, uploads,
+exports or model execution. Operators and supervisors retain the existing
+Research and Models workspaces. Historical metrics describe their recorded
+datasets. Missing metrics are explained, and the registry read time is
+separate from any experiment date.
+
+### Supervisor counts
+
+- **Team assignments** covers all retained visual cases across product
+  groups. Pending includes overdue work. A deadline is overdue after its
+  UTC date. Pending work is ordered by deadline, priority and age.
+  Requests without an assignment follow in age order. Reopenings count
+  recorded events on retained cases. Reopening one case twice counts twice.
+- **Second reviews** covers retained manual cases. Pending requires an
+  active request and a live crop. Eligible excludes the signed-in
+  supervisor's own cases. Median wait measures elapsed time from the first
+  observation to the second, including idle time. It is unavailable without
+  completed reviews. The observation count includes both observations.
+- Opening a case checks the current version and permissions again. If it
+  changed, refresh Overview and choose again. A link never approves an action.
+- **Show saved trends** reads two consecutive seven-day periods ending at
+  the displayed UTC time. Both include their start and exclude their end.
+  The most recent 500 runs per period are included. A warning identifies
+  incomplete totals. Unsaved runs and manual observations are excluded.
+  This switch leaves the history recording preference unchanged.
+- Compare contributes one input and one result per method. Flags count
+  positive indications among results with a defined flag. A flag cannot
+  confirm a defect. Linked inputs show coverage among scored inputs. The
+  item count groups by product, lot and serial across views within each
+  period. Unlinked inputs have no inferred identity. Missing records cannot
+  establish zero production. The dashboard draws no shift or defect-rate
+  conclusions from these counts.
+
+### Station checks
+
+**Refresh status** reruns the dashboard. Each source is read separately.
+The dashboard shows available workspace drive space and the existing file
+readiness checks for the selected category. These checks do not test model
+execution. Readers and administrators see storage and backup status only.
+
+The dashboard never starts the camera. After a validated camera still in
+Inspect, choose **Use reading on dashboard** to retain only the time,
+dimensions, brightness and edge contrast for this session. The timestamp
+belongs to the capture received by the app. A reading can become stale and
+cannot establish current connectivity or calibration. Uploads do not update
+it. **Forget camera reading**, station sign-out and a new session clear it.
+
+**Inspection backup** shows the last successful [cold file comparison](../SECURITY.md#inspection-station-recovery)
+in this station's record, in UTC. The station flags subsequent account or
+inspection changes, including expiry. A missing or unusable timestamp shows
+**Unverified**. This observation is historical. It cannot confirm present
+custody, independent verification, retention compliance or a working restore.
+The 6A synthetic backup is separate.
+
+## Inspection accounts (5G.7)
+
+The default launch directory remains a single-owner workspace. On a
+[protected Windows station](local-demo.md#enroll-a-new-inspection-station),
+sign in with an **inspection** ID and password. A diagnostic account in
+Demo cannot unlock this screen. Never share an ID between operators.
+
+| Operation | Reader | Operator | Supervisor | Administrator | Researcher |
+|---|---|---|---|---|---|
+| Browse saved runs, cases, maps, retained crops and assignments | Yes | Yes | Yes | No | No |
+| Inspect, compare, run batches, save readings and review observations | No | Yes | Yes | No | No |
+| Retain a visual or manual case with explicit permission | No | Yes | Yes | No | No |
+| Record a post-repair view and conclusion on a traced case | No | Yes | Yes | No | No |
+| Record a suspected or unknown cause on an unconfirmed case | No | Yes | Yes | No | No |
+| Confirm a cause, revise a confirmed result or view cause analysis | No | No | Yes | No | No |
+| Request a second review when saving a manual case | No | Yes | Yes | No | No |
+| Add the requested second observation as a different account | No | No | Yes | No | No |
+| Assign a team, change status, resolve or reopen | No | No | Yes | No | No |
+| Pin or renew a reference, delete saved runs or cases | No | No | Yes | No | No |
+| Export inspection history, batch reports, readings and reviews | No | No | Yes | No | No |
+| Manage inspection accounts and view recent activity | No | No | No | Yes | No |
+| Compare packaged evidence on the research dashboard | No | No | No | No | Yes |
+| View station-wide assignment and trend summaries in Overview | No | No | Yes | No | No |
+| Verify a separate inspection backup from the local console | No | No | No | Yes | No |
+
+Readers start in **Saved inspections**. Operators and supervisors have the
+eight workspaces. The inspection role applies across the station, including
+cases from other teams. Team numbers organize work and confer no permissions.
+Synthetic practice, public model cards and hypothetical cost scenarios are
+separate from inspection exports. Existing consent, model availability,
+confirmation, retention and stale-selection checks still apply.
+
+Administrators can add, disable or replace access for a non-admin account.
+**Replace access** issues a new password, sets the selected role and enables
+the account again. Verify the current ID and role before confirming. Old
+sessions lose access. A station supports 64 accounts including the initial
+administrator. In **Show activity**, a reference is a short digest of a
+target ID or the ID of an account being managed. An authorization event
+shows that a check passed. It cannot prove a prediction or download completed.
+
+Sessions last 15 minutes from sign-in. Five wrong attempts pause that
+account for a minute. Before handing over, choose **Sign out of station**
+and wait for the empty sign-in form. This clears session results, uploads,
+drafts, review notes and the separate diagnostic session. Saved runs and
+cases remain. Signing out inside diagnostics only ends that login.
+Close the browser between shifts and protect any files already downloaded.
+
+## Inspect pixel detail
+
+After loading a valid Cashew or MetalParts image in **Inspect**, choose
+**Pixel detail** or press **Alt+I**. Choose a window size and use the X
+and Y sliders to inspect the original pixels. An arrow key moves the
+origin by one pixel. A fixed axis means the entire image fits along it.
+The caption gives inclusive pixel indices. A yellow outline on a separate
+overview shows the position of the window.
+
+The view can scale to the screen. It takes its sample before the ordinary
+preview is reduced to 1024 px. It cannot change the image, mark a defect,
+record a case, run a model or grant permission. Brightness and focus
+readings still describe the whole frame. **Back to preview** or the same
+shortcut closes detail. Replacing the frame, clearing it or leaving Inspect
+resets detail. The regular enlargement and pan controls remain available.
+
+## Report sections
+
+**Reports** opens in **All**, with a horizontal section selector. Use
+Tab to reach the selector and the arrow keys to move between choices.
+
+| Section | Contents |
+|---|---|
+| Daily work | Trace search, saved inspection history, manual and visual cases and Defect Memory |
+| Statistics | Human findings, lot comparisons, reviewer agreement and the cost simulator where permitted |
+| Research | Dataset proposals and the current batch report, subject to station permissions |
+
+Opening a case from the Statistics section takes you to Daily work. The
+case is checked again for changes. The dashboard still opens the selected
+queue first. The selector does not change station permissions. Leaving a
+section discards its temporary registration marks or dataset draft. Save
+any pending review edits before switching. A completed batch remains
+available under Research during section changes.
+
+## Pre-shift check (5E.4)
+
+Use **Inspect → Pre-shift check** with an approved reference part, the same
+fixture, the same view and a permitted frame. The guide also works with
+manual inspection. Uploads are rehearsals and cannot verify live camera
+conditions. Physical trials require an operator and approved framing.
+An input must be at least 64 pixels on each axis.
+
+1. For the first shift a supervisor or local owner chooses **Start a reference**.
+   Later, choose **Compare with card** and select the previous private shift
+   JSON. Confirm the card's origin and the physical part against the station
+   record. The checksum detects accidental edits. It cannot authenticate
+   the author or prove that this is the latest copy.
+2. Enter the numeric identifier assigned to this setup and the consecutive
+   shift sequence, both from 1 to 99999999. A setup includes the same part,
+   camera, orientation, background and fixture. A comparison requires the
+   same number, category, source and dimensions and the next sequence.
+   If a shift is missing, find its card or obtain a newly approved baseline.
+3. Adjust the horizontal and vertical ranges to outline the whole part in
+   the preview. Keep background on each side. The box is independent of
+   any manual defect crop. Record exposure and focus modes only when known
+   for this frame. Leave **Unknown** if the current mode is uncertain.
+   The guide neither reads device identifiers nor applies camera settings.
+4. Compare the current readings with the reference and the preceding
+   completed shift. For the first comparison the reference itself is the
+   preceding shift. Measurements use the original validated image. The
+   table shows luma and neighbour edge RMS inside the box, mean luma and
+   standard deviation outside it, and centre and size as frame percentages.
+   Deltas are current minus earlier. Position and size changes are percentage
+   points. Check setup changes, framing, shadows and automatic modes before
+   interpreting differences. Edge contrast alone cannot establish focus.
+5. The operator can compare. A supervisor or local owner can explicitly
+   approve and download a card. It carries the fixed reference and at most
+   one later reading. Keep it private and pass it to the next shift through
+   the station's approved process. Changes to the image, position or modes
+   require fresh approval. Leaving Inspect clears the session controls.
+
+There is no automatic production release, threshold adjustment, inspection
+run, calibration certificate or retained image in this workflow.
+
+## Manual inspection (5G.8)
+
+1. Open **Inspect → Manual inspection**. Choose **General**, **Cashew**
+   or **MetalParts** as the product group. No model files are required.
+   Switching modes, groups, sources or workspaces clears the current input
+   and unsaved observation.
+2. Choose **Upload** or **Camera** and use one permitted, non-sensitive
+   frame. Check brightness, edge contrast and dimensions. Confirm permission
+   for the image. Never use official test data.
+3. Drag a rectangle or adjust the start and end of both sliders with the
+   arrow keys. The initial rectangle covers the middle half on each axis.
+   Choose 1–75% on each axis and check **Selected region**. The case retains
+   exactly this crop, reduced to at most 256 pixels per side.
+4. Choose **Defect type** and **Severity**. Use **No visible defect** for
+   severity **None** or **Unclear** for **Undetermined**. On a protected
+   station, select **Request second review** before saving if needed.
+5. Confirm permission to retain the selected crop and observation, then
+   choose **Save manual case**. Verify the short ID. The input clears.
+   Choose **Open case in Reports** or **Next manual inspection**.
+
+In **Reports → Manual cases → Open manual cases**, select the ID or filter
+by **Awaiting second review only**. A different signed-in supervisor can
+choose **Review this region**, inspect the retained crop, enter a second
+observation, confirm and save once. The first observation is visible.
+The case shows both accounts and UTC times. A difference in type or severity
+shows **Observations differ**. Either observation marked **Unclear** makes
+the comparison **Inconclusive**. Agreement does not establish a verified
+label, a release decision or a model evaluation.
+
+The local owner can save, browse and delete manual cases. A second review
+requires a protected station from the start. Readers can browse saved
+manual cases. On protected stations only supervisors can confirm deletion.
+Up to 500 manual cases share a separate store. The crop and review window
+expire 30 days after saving. Case details expire after 90 days, including
+both observations. Opening or reviewing a case never extends either date.
+Expiry runs on workbench reruns and store access. Refresh an idle page to
+see changes. See [storage and backup limits](../SECURITY.md#owner-mode-storage).
+
+Manual cases stay outside model history, visual retrieval and exports.
+Saving a manual case is independent of the history switch.
+
+## Product traceability (5G.9)
+
+In **Inspect** (including manual mode), **Compare** or **Batch**, load
+permitted inputs and turn on **Product traceability**. It starts off.
+Use only approved, non-sensitive production codes. Personal data is
+prohibited. The product code identifies the part type independently of the
+model category. The production lot comes from the label. FactoryVision
+assigns separate IDs to runs, batches and cases.
+
+| Entry method | What to provide |
+|---|---|
+| Manual | Product code, production lot, serial number, line, shift, station and view. Change the default view `MAIN` for another angle. |
+| QR | Paste decoded text or use a keyboard scanner with a complete label. |
+| Barcode | Scan the serial and enter the remaining fields, or enable **Full label with all fields**. |
+
+A complete label uses `FV1|product|lot|serial|line|shift|station|view`.
+For example, `FV1|P42|LOT9|0007|L2|AM|S1|TOP` identifies serial `0007`
+on line `L2`. Each field starts with an ASCII letter or digit and holds
+1–32 ASCII letters, digits, dots, underscores or hyphens. Spaces are invalid.
+Case and leading zeros matter. The selected method records how the operator
+entered the text. The app does not decode camera frames, interpret GS1 data
+or verify the physical label.
+
+Check the decoded values before confirming. In Batch, match each accepted
+preview to its original image number. Rejected files can leave gaps.
+Manual and serial-only entries share line, shift and station. Clear
+**Shared product and lot** for mixed lots or products. Full labels provide
+all fields per image. A single Compare input keeps one link across models.
+Incomplete entries block the action while traceability is on.
+
+- Confirm the codes before running or saving. Changing a code requires a
+  fresh check. Edits apply to the next run. Existing results keep their
+  original assignments.
+- With local history saving on, only scored inputs are linked to a saved
+  run. With saving off, codes stay in the session unless you explicitly
+  retain a visual case. Manual cases use their own save action.
+- A link lasts as long as its own record. History lasts until deletion,
+  manual cases last 90 days and visual cases follow their existing 90-day
+  or 180-day reference policy with renewal. Crop expiry at 30 days keeps
+  the link. Deleting a run leaves separately retained cases intact.
+- **The first successful traced save upgrades that store.**
+  Earlier builds cannot open the upgraded store. Old records remain
+  unlinked. Owner storage is unencrypted. Protected stations retain the
+  signed-in account with each link.
+
+In **Reports** or the reader's **Saved inspections**, turn on **Open
+product search**. Enter at least one exact product, lot or serial and
+choose **Find records**. All supplied filters must match. The search covers
+the station's retained records across categories. Only the latest 100
+matches are shown. Narrow the search when the limit is reached.
+
+Choose **Product / lot / serial** to see a single item's views, most
+recent first. Use a unique serial within each product and lot. Reusing the
+same three codes groups records even across stations. A run and a visual
+case can describe the same capture. Counts apply to displayed records
+and cannot establish production volume. Choose **Linked record** for its
+full reference and source details. **Show in Manual cases** or **Show in Visual
+memory** selects that case for review. Existing read, save and review permissions still apply.
+
+## Before and after reinspection (5G.10)
+
+Use a retained **Manual case** or **Visual case** with a production identity
+and a live crop. A run in history alone has no photo. For future repairs,
+save the first case with [product traceability](#product-traceability-5g9)
+and include stationary features around the defect in the selected region.
+
+1. In **Reports**, select the original in **Manual cases** or **Visual memory**.
+   You can also search by serial in **Open product search** and open the
+   linked case. Check the original ID, view and observation.
+2. Choose **Reinspect after repair**. Scan or enter the repaired part's codes
+   again. Product, lot, serial, view, line and station must match exactly.
+   Shift and input method can change. Check the physical item and select
+   the corrective action. A matching code alone cannot establish identity.
+3. Upload a new permitted JPEG or PNG after the repair. Use the same camera
+   position, orientation, frame size, focus, exposure and lighting. Confirm
+   permission for this image. The app extracts the original percentage region
+   from the new frame. Batch cases use the reduced preview for both crops.
+   A different frame size, flat crop, single-pixel axis or identical crop
+   blocks comparison. Retake if necessary. **Clear reinspection** resets the
+   draft. Changing case, action, codes or workspace also clears it.
+4. Check **Before**, **After** and **50% overlay**. The brightness readings
+   describe the crops. Look for corresponding fixed landmarks away from the
+   repair. Double edges, poor visibility or changed scale call for a retake.
+   Confirm comparable capture and alignment separately. There is no automatic
+   registration, calibration, measurement of defect size or model execution.
+5. Record a **Human conclusion** only after both checks. Choose **No longer
+   visible**, **Improved, still visible**, **Unchanged**, **Worse** or
+   **Inconclusive**. Use **Inconclusive** for uncertain findings on aligned
+   images. Confirm permission to keep the crop and details, then choose
+   **Save reinspection**. Check the case ID and result. **Show before and
+   after** reopens the pair while the original crop is available.
+
+A case accepts one post-repair observation. The original observation, second
+review, assignments, model results and production history stay separate.
+No conclusion automatically closes a case or releases a product. For another
+repair cycle, capture a new traced baseline. Reader accounts may view saved
+pairs. Operators and supervisors can record them. The signed-in author and
+UTC save time identify the observation, not the physical time of repair.
+
+Only the new RGB crop (up to 256 pixels per side), structured codes, action,
+conclusion and attribution are retained. Both crops expire **30 days after
+the original save**, even on a pinned reference. If only a day remains,
+the second crop also has only a day. Details follow the original case until
+deletion or expiry. Owner storage is unencrypted. The first successful
+reinspection upgrades that case store beyond older applications' support.
+
+## Blind review (5J)
+
+Use a station with individual inspection accounts. The anonymous owner
+cannot request or perform blind reading. A supervisor opens **Reports →
+Open visual memory** and selects a traced case with a retained crop.
+Under **Blind review request**, choose one or two observations, confirm
+permission to share the region and retain answers, then submit. This is a
+one-time request per case. Arrange enough eligible reviewers before starting.
+
+1. Sign out. Each reviewer signs in as an operator or supervisor with
+   **Blind review only** checked. This route shows an unmarked crop with
+   no filename, trace, model result, task notes or earlier observations.
+   The account that saved the original and the requester cannot participate.
+   Known involvement with the retained part or item can also exclude a reviewer.
+2. **Skip this crop** for familiar or unsuitable inputs. Skips last for that
+   session. For an eligible crop choose a defect type and severity where
+   applicable. Confirm no prior exposure to the result or another opinion.
+   **Commit observation** saves the answer, time and account permanently
+   for the remaining lifetime of this case. A changed case requires a fresh
+   reading. Nothing is copied onto the next crop.
+3. **Check for completed review** reveals the recorded observations and
+   original model evidence only after every requested answer is committed.
+   Toggle off and on to check again before leaving this receipt. The model
+   saw the original input. The reviewer saw only a region. Sign out before
+   handing the station to another person.
+4. In a normal supervisor session, **Reports → Open reviewer agreement**
+   shows the outcome for each retained request and the account and UTC
+   time for completed readings. Disagreement counts pairs with a different
+   type or a different severity amongst comparable completed pairs. A type
+   difference takes precedence. Uncertain readings and undetermined severity
+   for a matching defect are inconclusive. Singles, pending and closed
+   requests stay outside the denominator. No comparable pairs means unavailable.
+
+Incomplete requests close when the original crop expires at 30 days.
+Responses follow case deletion and 90/180 day expiry. These selected
+regions cannot estimate model accuracy, adjudicate a label or prove that
+reviewers had no prior exposure. There is no automatic training or case update.
+
+## Root cause analysis (5G.11)
+
+Use this workflow to distinguish a reported defect from an explanation.
+For example, record **Dent** even if it is too soon to tell whether handling
+or equipment was involved. A repair or a high model score cannot confirm why
+the defect occurred.
+
+### Investigate one case
+
+1. In **Reports**, open **Manual cases** or **Visual memory** and select a
+   retained case. At least one manual observation must name a defect. If the
+   two observations name different defects, choose the one being investigated.
+   Visual cases tagged **Observed normal** or **Suspected false alarm** are
+   excluded. For other visual cases, identify the observed defect yourself.
+2. Open **Investigate cause**. Choose **Suspected** and a category for a
+   hypothesis, or **Unknown** and a reason if the investigation could not
+   attribute a cause. **Not assessed** means no investigation has been saved.
+3. For **Confirmed**, a supervisor or the local owner must select a cause
+   and the evidence reviewed, such as a measurement or machine diagnostics.
+   Visual observation alone is insufficient. Verify the case ID and selections,
+   acknowledge the statement and use **Save assessment**. The app records the
+   category of evidence reviewed. Keep the actual evidence separately under
+   your station's procedures.
+4. Check **Cause history** for earlier assessments, author, role and UTC time.
+   An operator may add a hypothesis or unknown result while the current finding
+   is unconfirmed. Only a supervisor or owner can revise a confirmed result.
+   At most 32 entries fit per case, with the final entry reserved for a
+   supervisor or owner. Saving changes to the case clears open drafts. Finish
+   one change before starting another, especially when uploading a repair view.
+
+The first save upgrades that case store beyond older builds' support. No new
+photo is saved. The history expires with the parent case and survives ordinary
+crop expiry. Deleting the case also deletes its assessments.
+
+### Read the charts
+
+Open **Reports → Open root cause analysis** as a supervisor or local owner.
+Use **Case source** and **Defect filter** to narrow the sample. **Refresh
+analysis** reads the latest retained cases. If a selected store fails, the
+combined report stops. Select one source explicitly to inspect it separately.
+
+- **Reported defects** counts a single named manual defect even before an
+  investigation. Visual cases and manual cases with two different reported
+  types need an assessment to establish the type. Filtering by type excludes
+  cases without a type.
+- **Confirmed causes** and **Suspected causes** have separate Pareto tables.
+  Each case contributes its latest finding once. An unknown result removes
+  any earlier attribution from the current ranking. Each running percentage
+  uses only cases contributing to that table. The status cards use all
+  eligible cases in scope.
+- Under **Production associations**, choose a category and group by original
+  line, shift or product and production lot. **Match** counts selected cases.
+  **Typed** counts cases with a defect type. **Assessed** counts investigations
+  including unknown results. All three use the eligible cases in that group
+  as denominator. Missing production codes reduce grouping coverage only.
+- **Review individual cases** opens a matching record. **Include all cases
+  in scope** also lists cases outside the selected ranking. Check the ID
+  before editing. Refresh if the case has changed or expired.
+
+These figures describe saved cases. Different views, repeated observations
+or separate manual and visual cases may describe one item. The distinct item
+count uses linked product, lot and serial combinations. There is no denominator
+for all manufactured units. An association cannot establish a cause, a line
+defect rate or responsibility for a defect.
+
+## Local inspection history (5L)
+
+1. Choose **Overview → Inspection history** or **Reports → Open local history**.
+   A new session starts with history closed. Opening shows saved records without
+   enabling writes. It works without model files.
+2. Select **Enable saving this session** before running Inspect, Compare or Batch.
+   This applies to both categories. Saving starts with the next successful run.
+   Existing results, previews, Demo and Human Review cannot add records.
+   **Pause saving** keeps browsing available. Use **History on · Pause saving**
+   in the workspace heading to pause without leaving a preview or clearing results.
+   **Close history** also stops saving.
+3. In Reports, filter by category, workflow and period. **Custom dates** includes
+   both UTC dates. Use **Find a run or filter batch outcomes** to match the first
+   4–32 hexadecimal characters of a run ID or show batches with rejected, failed
+   or skipped inputs. These are processing outcomes, independent of anomaly flags.
+   The most recent runs appear first, ten per page. Choose a short run ID in **Run details** to see
+   the values and the full run and model identities. **Refresh history** checks
+   for changes and returns to the first page.
+4. Under **Export saved runs**, choose the selected run or all matching runs
+   across pages (up to 100). Narrow the filters for larger groups. Select
+   **Prepare history files**, then download CSV or JSON. Refresh after another
+   session changes the records. Prepared files are a snapshot. Changing the
+   selection requires preparing them again. See [field meanings](reporting.md#saved-run-exports).
+5. After opening history, Overview shows a separate seven-day chart. Each bar
+   counts scored inputs across both categories, with its UTC day of month below.
+   Rolling periods include the current UTC calendar date. The session counters above use
+   the local day and include runs whether or not saving was enabled.
+
+For 2–100 matches, open **Compare saved runs** and enable **Summarize all
+matching runs**. This counts scored inputs, model results, incomplete batches
+and their processing outcomes across every matching page. Changing filters or
+saved records resets the summary. Use **Compare against** to pick another run
+with the same category, workflow, set of models, artifact hashes and applicable
+thresholds. Compare the number of results, flags when defined and mean
+inference times per method. Two runs may involve different items, batch sizes
+and operating conditions. The comparison cannot measure accuracy or drift.
+
+Each saved run has a random ID, UTC timestamp, category, workflow and input count.
+One Compare action counts one input and can have several model results. A completed
+batch contributes one input per inspected row and counts rejected, failed and
+skipped rows separately. A batch with no inspected rows creates no entry.
+Mean inference time weights each stored model result equally. Measurements include
+the input ordinal, registered model ID and artifact SHA-256, score, applicable
+frozen threshold and flag, and inference time. Scores remain method-specific.
+Images, filenames, input hashes, maps, error text and review notes are excluded.
+Keep exporting research reports and reviews separately.
+
+In owner mode the first save creates `.factoryvision/inspections.sqlite3` under the launch
+directory. This unencrypted file remains until you remove it. Records have no
+automatic expiry. Resetting counters and clearing current results leave saved
+records intact. To remove records, expand **Delete saved history**, select the
+run or all records, confirm the displayed scope and press the deletion button.
+The all-runs option requires cleared filters and multiple records. The action
+cannot be undone in the app. It leaves current results and exports unchanged.
+See [local privacy limits](../SECURITY.md).
+
+If a write is unconfirmed, saving pauses. Check Reports and local storage before
+enabling it again. The result remains available in the session. The app does
+not repeat inference or silently replace an incompatible database.
+
+## Defect Memory with earlier inspections
+
+Use the route that fits the evidence you kept. You can compare existing records
+without installed models. The comparison never runs inference or turns on saving.
+
+| What you have | Where to start | Reference and search scope |
+|---|---|---|
+| Saved runs | **Reports → Open local history → Run details → Defect Memory · Saved inspections** | Select **Find earlier saved scores**, then an input and method. The search covers all filtered pages, from 2 to 100 runs. Changing the reference run, filters or saved membership resets the search. |
+| Human Review JSON exports | **Reports → Defect Memory → Use my review files** | Select two or more permitted exports and a reference review. The most recently reviewed result is selected initially. Choose **Follow-up decisions only** to consider earlier results marked `NEEDS_FURTHER_REVIEW`. |
+| A current result in Inspect, Compare or Batch | **Human review → Defect Memory · Earlier reviews** | Save edits first. **Compare with review files** needs just one earlier export. For **Search earlier local runs**, open history before running the inspection. Saving may stay off. The search covers the latest 100 earlier runs in that category across workflows, before filtering by method. The app tells you when more runs exist. |
+
+Use one original [Human Review JSON](milestone-5a-human-review.md) per
+inspection. You can select up to ten files, each up to 1 MiB and at most
+4 MiB combined. If two exports cover the same inspection, keep only the
+intended version. A rejected selection yields no partial comparison.
+**Clear review files** drops the selection. It leaves local files and current
+reviews unchanged. The local process receives the full files, including notes.
+Only use material you may review on this machine. See [privacy](../SECURITY.md).
+
+**Check comparison sources** shows full identifiers, UTC times and the model
+digest. A small score gap can cross the research threshold. Neither source
+contains the image, its spatial map or a physical part ID. Similar scores
+cannot establish visual similarity, an identical defect or independent items.
+See [how results are ranked](reporting.md#comparing-earlier-scores).
+
+## Visual memory (5G.1)
+
+Saving a visual case is optional and separate from history recording. It works
+with a completed local inspection and a saved Human Review decision. Existing
+score rows and exported review files lack a map and cannot create visual cases.
+The synthetic Demo has its own practice controls.
+
+1. In Inspect, Compare or Batch, choose the correct result under **Human review**.
+   In Batch, check the linked image ID in **Image evidence** and **Human
+   review**. Save your decision first. Pending decisions and unsaved edits
+   have no visual save option.
+2. Expand **Defect Memory · Save a visual case** and switch on **Prepare a
+   visual case**. Enter anonymous local part and setup numbers (1–999999).
+   Reuse a part number for views of the same physical item. Keep the setup
+   number stable only for unchanged camera geometry and lighting. These
+   numbers are user-supplied. If you cannot group the item reliably, skip it.
+3. Choose an observation explicitly. Suspected misses and false alarms require
+   a defined research flag and a disagreement. Agreement alone is insufficient
+   to label an item. Use an unclassified observation when appropriate.
+4. Choose horizontal and vertical intervals from the left and top of the frame.
+   Each may span 1–75%. Check the exact crop and the relative full-frame map.
+   The teal rectangle marks the selected region for display. Only save if the
+   material is permitted for retention, non-sensitive and outside official
+   test data. Confirm and select **Save to Defect Memory**. A change to the
+   preview or saved revision requires fresh confirmation.
+
+In owner mode the first explicit save creates a private, unencrypted file. One
+inspection, image ordinal and model can have one snapshot. Repeating the save
+cannot refresh its lifetime. Changes to the current review, clearing results
+and deleting scalar history leave the snapshot intact. To replace it, delete
+that case explicitly and repeat the save from the current reviewed result.
+
+| What the app keeps | Deadline |
+|---|---|
+| RGB crop up to 256 × 256 pixels | 30 days from saving, including references |
+| Relative 64 × 64 map, region coordinates, crop brightness, dimensions, source, anonymous groups, method, score, threshold, provenance, decision and observation | 90 days from saving for ordinary cases |
+| The same map and case details after **Pin as reference** or **Renew reference** | 180 days from the latest confirmed pin or renewal. An expired crop stays unavailable. |
+
+Open **Reports → Visual memory → Open visual memory** to check dates in UTC,
+storage usage and reference counts. Choose a case, then **Show saved visuals**.
+Opening the manager alone does not display saved pictures. Renewals require
+confirmation. Under **Remove visual cases** confirm the selected case or all
+cases in this store. The manager stops accepting additional cases at 500.
+Deletion frees database pages for reuse and may leave the file size unchanged.
+
+Expiry runs when the application screen starts, on reruns and before store
+operations. There is no background job while the app is closed. Refresh a
+previously displayed view to reflect expiry or another session's changes.
+See [privacy and retention](../SECURITY.md) before saving.
+
+## Visual retrieval (5G.2)
+
+1. In **Reports → Visual memory**, turn on **Open visual memory**. Select
+   the saved **Visual case** you want to understand and turn on **Find
+   earlier maps**. Earlier means saved strictly before this snapshot.
+2. Select **Earlier cases to compare**. Check physical groups, lighting,
+   pose, orientation and scale using independent landmarks or a repeatable
+   fixture. The app cannot verify the operator's numbers or reconstruct pose
+   from the map. Leave out uncertain cases. Confirm only for the exact set
+   you checked. Changing cases or the inventory resets confirmation.
+3. Use **Compare earlier map** to inspect the earlier parts. Teal shows
+   the selected signal, amber the earlier signal and white the shared
+   component. Each cell stays at its original frame coordinates. Expand
+   **Excluded cases** for counts and individual reasons when present.
+
+The app compares compatible sources, setup groups, categories, methods,
+model files, frozen thresholds, frame sizes and original map sizes. It
+requires the two selected rectangles to share at least half their union.
+It skips the same inspection, the same part, identical grids across selected
+part groups, weak signals and pairs with no shared signal. At most one
+view per earlier part appears. Different identifiers or pixels cannot
+prove that physical items are independent.
+
+Weighted overlap measures how much relative signal the maps share. Even
+the highest value can be small. If the leading alternatives are within two
+percentage points, choose one manually. Earlier decisions are context only.
+These comparisons cannot identify a defect or predict inspection outcomes.
+The [calculation](architecture.md#fixed-frame-retrieval-5g2) is experimental.
+
+No crop is required. Retrieval still works after day 30 while the case is
+available. Refresh to see changes by another session. With no saved cases,
+try [generated maps](model-catalog-demo.md#generated-map-retrieval).
+
+## Current map in Inspect (5G.3)
+
+After an explicit single inspection, expand **Defect Memory → Compare
+current map** above Human review. Keep it closed for blinded decisions.
+Older observations may bias the reviewer. Upload and Camera remain separate.
+This feature works with both supported products when their model is available.
+
+1. Turn on **Compare with visual memory**. Enter the current anonymous
+   part and setup groups. Keep them consistent with prior cases. If either
+   is unknown, stop. The current result needs no saved decision.
+2. Select a region spanning 1–75% on each axis. Confirm the preview and
+   follow the [alignment and selection steps](#visual-retrieval-5g2).
+   Only cases saved before this result first opened can qualify.
+   The same inspection is excluded even if subsequently saved.
+3. Check the map pair, shared signal, case ID and review snapshot. Use
+   **Show both image regions** only if you may view the earlier crop.
+   Once the earlier crop expires, map comparison still works. If no
+   comparison is possible, inspect the explanation or exclusion list.
+
+Changing the region, groups, selection or inventory resets confirmation.
+Clearing or replacing the result clears the comparison. Comparison never
+runs the model again, records a case or changes an observation. Saving
+remains a [separate action](#visual-memory-5g1). Scalar history and earlier
+review export comparisons keep their own controls. Even a single leader
+can be wrong, as the [generated study](retrieval-evaluation.md) demonstrates.
+
+## Case library (5G.4)
+
+Open **Reports → Visual memory → Filter case library**. Product, source,
+part and setup groups, observation, review state, reference status and
+inclusive UTC save dates apply together. With **Batch**, select a batch
+review ID to limit the list to that review. It differs from a scalar run ID.
+**Follow-up first, oldest saved first** prioritizes pending cases and
+unassigned requests for review. **Review state** filters the decision at
+save time. **Follow-up status**, team and priority use the current assignment.
+Later edits in Human review remain separate.
+
+Only visible cases participate in **Find earlier maps**. While filters are
+on, removal targets one selected case only. A view with no matches offers
+no case actions. Turn filters off and select **All cases** to restore the full list.
+Another session's changes can invalidate the selected case, photo
+access and confirmations. Refresh after an external change. Sessions share
+the same trusted local store. Filters do not isolate users and do not carry
+over to Inspect.
+
+## Case follow-up (5G.6)
+
+Open **Reports → Visual memory → Open visual memory**. Use permitted
+[saved cases](#visual-memory-5g1) on a private trusted station. The first
+confirmed follow-up upgrades the local database. Older application versions
+cannot open that database. Simply browsing never enrolls a case.
+
+1. Choose **Awaiting triage** to find unassigned snapshots originally marked
+   **Needs further review**. Use **All cases** to start from any saved observation.
+2. Select a **Visual case**, check its ID and original review, then turn on
+   **Manage follow-up**. Enter an anonymous team or shift number (1–9999),
+   a priority and a deadline. Confirm the selected case and choose **Open case**.
+   A new assignment leaves the triage queue.
+3. For a shift change use **Shift handover**. It lists pending work by earliest
+   deadline, then High, Normal and Low priority. Filter by team as needed.
+   Keep the status to **Update assignment**, or choose **Under review**
+   and **Start review**. Confirm each change. Pending includes overdue items.
+   Counts reflect library filters before the queue selection.
+4. From **Under review**, select **Resolved** and record agreement with the
+   original result, disagreement or an inconclusive outcome. Confirm and
+   **Resolve case**. In **Resolved**, use **Reopen case** to resume work,
+   then start another review. **Follow-up history** shows the newest five
+   changes first, including earlier decisions. The original observation,
+   scores, model and exports remain unchanged. No outcome is a verified label.
+
+Dates use UTC. A case becomes overdue at the start of the day after its due
+date. New deadlines run from today through the day before case expiry.
+An overdue date can remain in place while work proceeds. Refresh after an
+external change or at the start of a shift. Another save, expired crop or
+changed selection can require fresh confirmation. Filtered queues limit map
+searches to visible cases and never offer deletion of the entire store.
+
+Owner-mode follow-up is shared and unencrypted. Protected stations restrict
+changes to supervisors. Both modes are independent of 6A sign-in. Team numbers
+are assignments only. Use no personal identifiers. Up to 100 changes can be
+retained per case, reserving room to finish an active review. No free text
+is stored. Changes never extend retention. Even unresolved work disappears on
+case expiry or confirmed deletion. Only an explicit pin or renewal can move
+the case deadline. The original 30-day crop deadline always applies.
+
+## Expiry warnings (5G.6.1)
+
+In **Reports → Visual memory**, open the library and choose **Expiring soon**
+in **Work queue**. The notice counts approaching crop and case deadlines
+within the current library filters. Cases with unfinished work include
+pending assignments and unassigned requests for review. The queue includes
+resolved cases too. A review due date is separate from the retention deadline.
+
+The nearest deadline appears first. Each warning shows the tightest window
+that applies, within 14 days, 7 days or 24 hours of the exact UTC instant.
+Select the case for its timestamp and what will disappear. Crop expiry leaves
+the map and review available. Case expiry also removes its follow-up history.
+Check active work before expiry. Opening the list never extends retention.
+Pinning or renewing a reference never extends a crop.
+
+Use **Refresh visual memory** to update a screen left open. Warnings are local
+and recalculate on reruns. No background notifications, email or automatic
+renewals. Library filters and the queue also limit saved map searches.
+Choose **All cases** and turn off filters to restore the complete inventory.
 
 ## Scientific maps
 
@@ -38,7 +741,7 @@ See [inference contracts](inference.md) for preprocessing and numerical behavior
 
 The README includes five reviewed screenshots: source-only Overview,
 Model Catalog, generated Demo, synthetic Human Review and synthetic exports.
-They show the interface without weights and
+They document the earlier V2 interface without weights and
 original synthetic geometry, with no real predictions or third-party dataset
 imagery. Their [capture provenance](https://github.com/GiannisPap24/factoryvision-ai/blob/main/docs/images/README.md)
 is recorded alongside the repository images. These presentation assets are
@@ -48,24 +751,29 @@ The larger engineering review set and model-enabled captures remain private.
 Future public captures should retain the same clear synthetic labels and undergo
 review of visible filenames, browser chrome, paths and image metadata.
 
-## Inspection Workbench V2 — Industrial Precision foundation
+## Inspection Workbench V3
 
-The shared shell and single-image inspection develop the recovered UX-1R direction
-into the Industrial Precision foundation; no exact match to an unavailable original
-mockup is claimed. One full-width navy header identifies the application and joins
-the navy navigation rail inside a common bounded frame. One
-always-rendered native content rail holds one eight-workspace selectbox and one
-Category selector. Below 1100px these native controls sit side by side; no duplicate
-controls or collapsed sidebar are used. The workspace key and route values retain
-their existing session authority. Page headers identify the active category and
-route purpose; Catalog's global overview explicitly covers both categories.
-Session-loss warnings occupy a
-full-width slot before navigation, including the render that creates new work.
-Research/session boundaries remain accessible below each workspace.
+Eight native navigation buttons share a single workspace value with the compact
+picker. At 780 CSS pixels and below only the picker is shown. Between 781 and
+1230 pixels the full navigation row sits below the brand and category. The
+category selector shows the short name. The heading identifies MetalParts as
+experimental. The global Model Catalog covers both categories.
 
-The synchronized source/packaged themes define native controls; packaged
-`app/workbench.css` supplies application-scoped tokens and layout. No remote font,
-JavaScript component, additional frontend or custom navigation router is used.
+Changing workspace focuses the new heading and returns the scroll area to the
+top. A local script runs only on a transition. It discards the previous heading
+fragment and uses a fixed route index to distinguish consecutive transitions.
+No filename, upload, review text or other user value enters that script.
+Navigation and cleanup use native Streamlit callbacks and session state.
+When work is present, a notice in the header describes what navigation clears.
+Enable **Lock navigation** to disable changes of workspace and category. The
+lock leaves downloads and in-page controls available. It cannot prevent data
+loss from replacement, Clear, refresh, session expiry or application exit.
+Save and export important work first. Unlock to navigate again.
+
+Source and packaged themes share the same controls. The generated FV mark is
+a local 192 × 128 WebP displayed at 54 × 36 pixels. The distribution checker
+pins the exact icon path and SHA-256 for both source and wheel packages.
+
 IBM Plex Sans provides one shared family for headings, branding, body and controls.
 Original, licensed local font bytes are embedded through the existing trusted
 style path; static file serving remains disabled. Regular, Medium, SemiBold and
@@ -75,33 +783,157 @@ Body text remains 16px, supporting/table text at least 14px on mobile, and prima
 targets retain their existing sizes. Modern Greek and English are covered; some
 polytonic Greek characters use the native fallback stack. See
 [font provenance and licensing](../src/factoryvision/app/fonts/README.md).
-The application header remains within Streamlit's content region, above both the
-navigation rail and workspace; it does not replace browser chrome.
 
-Overview offers Synthetic Demo as the primary first-use action and Model Catalog
-as the secondary action. Verified local methods additionally expose Inspect and
-Compare entry points. Three workflow entries also allow source-only Inspect,
-Compare and Batch preview. A local-readiness panel distinguishes verified artifacts
-from registration; a first-session disclosure retains the guided workflow.
-Its original geometry thumbnails are illustrative only: they do not generate a Demo session,
-review records or exports. Local readiness details and Model Catalog remain
-available. Real inference actions appear only when verified methods are available.
+Overview shows totals for today in this browser session across both categories.
+Each successful Inspect or Compare action counts one input, even with multiple
+models. A complete batch report adds only its inspected rows. Mean inference
+time is per published model result. Saved review revisions count separately.
+Demo generation increments its own counter. Previews and synthetic reviews do
+not increase inspection or review totals. The in-memory counters hold only a
+local calendar day, numeric totals and a timing sum. They survive navigation
+and clearing an image. They expire on the next use after a date change or a new
+session. Open **How session counters work** and select **Reset counters** to
+start again. They are operational feedback, unsuitable for product acceptance.
 
-Single-image inspection places the validated RGB preview on the left and a bounded
-20–23rem setup panel on the right, stacking evidence before setup below 1050px.
-The image keeps its aspect ratio inside the canvas. Native role tabs, captions,
-full-precision disclosure and grouped diagnostics retain their original values.
-Category stays in the navigation rail; its current value is repeated in setup. Preview validation does not load
+Overview offers Inspect, Compare and Batch even when models are unavailable.
+It also links to the synthetic demo and shows local readiness. Expanding
+synthetic inputs does not start a demo session, create a review or run a model.
+Preview works without weights. Explicit inference requires verified artifacts,
+an eligible input, model selection and confirmation for the current pixels.
+
+At desktop widths the left panel holds setup and the right panel holds image
+evidence. At 860 pixels and below the preview comes first, with a shortcut to
+setup. Inspect shows mean 8-bit luma, RMS edge contrast and original dimensions
+under a validated preview. Wider image panels also display 16 dark-to-light
+luma bins, each covering 16 consecutive levels. Each bar is scaled to the peak
+count for that image. Open **Frame details** for exact extrema and the counts
+at 0 and 255. All readings use the validated image before thumbnail resizing.
+The histogram is descriptive and has no effect on a model, recipe or export.
+
+Image sharpness shows the RMS difference between neighbouring luma values on the
+same full-resolution image. Compare repeated shots with the same framing,
+resolution and lighting. Texture, noise and exposure can also change the number.
+A single-pixel image has no neighbouring pixels and displays “Unavailable”.
+
+In **Compare capture readings**, choose **Use as reference** to retain the
+current width, height, mean brightness and edge contrast for this session.
+Upload a replacement or retake a photo. When the dimensions match, the table
+shows the signed change from the reference. Similar framing and acquisition
+conditions still matter. A missing or rejected frame leaves the reference in
+place and shows no change values. Open **Manage reference** to replace or
+remove the reference. Opening or closing this section keeps the readings.
+With multiple readings, it shows how many would be cleared. Save the
+series under **Recorded values** before choosing either action.
+Switching source, workspace or category, or clearing the inspection, removes it.
+
+Use **Record reading** after each replacement to add one point to **Capture
+stability**. The first point is the reference. The chart and **Recorded values**
+cover at most 20 readings at matching dimensions. Ordinary interface updates
+add no points. Uploading the same file again is a new selection, so the count
+does not establish distinct items. Replacing or removing the reference resets
+the series. Only the two readings are kept per point.
+
+**Chart changes from reference** plots signed changes from the first point.
+The largest departures use absolute magnitude, retain the sign and identify
+the first occurrence in a tie. A new preview stays outside the chart until
+you record it. **Undo last reading** removes the last recorded point and
+keeps the reference. It can free a slot at the 20-reading limit.
+
+With two or more points, open **Recorded values → Download readings JSON**
+to save `capture-readings-v1`. The file includes source type, dimensions,
+recorded means, edge contrast and signed changes from reading 1. Single-pixel
+contrast and its change are null. No image, observation time, filename or
+device identity is included. Protect downloaded files. No camera quality
+limit, model inference or product decision follows from these numbers.
+
+**Six-shot check** guides a short comparison inside **Compare capture readings**.
+Use three shots of a fixed scene, two with one condition changed and a final
+shot after restoring the setup. Wait for exposure to settle each time.
+The guide never triggers a capture. At exactly six recorded readings, confirm
+their order to see the summary. Adding, undoing or resetting a reading clears
+that confirmation. Previews never enter the calculation automatically.
+
+The summary compares the mean of 4–5 and the value of 6 with the mean of
+1–3. The return is below, within or above the observed min–max of 1–3,
+using unrounded values with inclusive endpoints. The screen rounds to two
+decimals. The original chart and individual changes still use reading 1.
+**Download six-shot JSON** adds the assumed sequence and channel summaries
+to the numeric readings in a separate `capture-six-shot-v1` file. A missing
+edge channel has a null summary. Uploads are rehearsal only. The operator
+checks the actual setup. A return outside the initial range cannot by itself
+identify the cause or establish a camera fault.
+
+Open **Inspection recipe** with a valid preview. Copy the displayed JSON and
+paste it on another preview to compare the current shot with the saved setup.
+Version 1 checks category, source, dimensions and, when selected and available,
+the model ID and SHA-256 identities of its registered artifact and catalog.
+Preview-only codes have all three model fields set to null and can only be
+compared in preview-only mode. Matching setups show current minus saved mean
+brightness and edge contrast. Check camera identity, angle, focus, exposure and
+lighting yourself. Pasted codes are untrusted reference values, limited to 512
+characters. They cannot select models, change settings, grant permission or
+start inspection. No frame, filename, review, threshold or score is included.
+Clearing an inspection does not erase codes you copied outside the app.
+
+Choose **Pin current setup** to keep just the setup code for this Inspect
+session. Upload a replacement or retake a photo. When the setup fields match,
+the comparison appears automatically. A mismatch lists the incompatible fields
+and hides the differences in readings. During a retake the pin waits for a new
+valid preview. Pasting another code leaves the pin unchanged. Use **Unpin setup**
+to replace it. Clearing the inspection, stopping the camera or switching
+source, category or workspace releases it. Permission to run remains separate.
+
+In Inspect, **Image source** defaults to **Upload**. Selecting **Camera** opens
+the browser's still-photo control and requests access if needed. Take a photo
+to inspect its measurements. **Clear photo** returns to the live preview for a
+retake. **Clear image and results** (or its MetalParts equivalent) exits camera
+mode. Confirm permission for the chosen frame before selecting Run.
+
+If the browser reports **Camera access denied**, choose **Upload** to
+preview a permitted PNG or JPEG. To retry with the camera, select **Stop
+camera**, check camera access in the browser's site settings, then select
+**Restart camera**. A browser or system policy may prevent changes.
+**Waiting for camera access** means the app has no preview or confirmed
+denial yet. Some browsers cannot report camera permission. Check the browser
+prompt and site settings or choose **Upload** if no camera is available.
+
+Wait for **Live preview** and visually check the scene. The native **Take
+Photo** button is hidden until the browser presents a fresh video frame.
+Ending or removing the track blocks capture and shows **Camera signal lost**.
+Select **Stop camera**, reconnect the device and use **Restart camera**.
+A muted, paused or hidden preview, or two seconds without a frame, pauses
+capture. A fresh frame can clear a temporary pause. If frame callbacks are
+unavailable, use Upload. Repeated identical frames can still arrive on time.
+The indicator cannot establish that the scene, exposure or camera is correct.
+
+During **Live preview**, **Exposure** and **Focus** show the modes reported
+by the browser. **Manual exposure** shows whether the browser lists a manual
+option. **Available** can appear alongside **Continuous auto**. Inspect
+leaves the settings unchanged. **No control** means the browser reports
+the mode as `none`. **Not reported** means the information is missing or
+unrecognized. None of these labels proves exposure lock or image sharpness.
+These readings disappear when preview stops and stay out of JSON exports.
+
+**Stop camera** removes the browser capture control, clears the current
+photo, confirmation, review and results, and keeps recorded numbers available
+for review. Verify the browser indicator and dismiss any pending browser
+permission prompt. Stopping cannot revoke browser permissions. Save readings
+before **Restart camera**, which opens a fresh capture control with no reference.
+Switching sources clears the previous input, permission, review and results.
+Retaking a photo requires a fresh confirmation. Clear, changing workspace or
+changing category restores Upload. Captured frames use the same local decoder,
+protected-image exclusions and category limits as uploads.
+Category stays in the header. Preview validation does not load
 models or run inference. No weights means no anomaly output. Both categories keep
-the original limits, consent and explicit execution gates. Model selection,
-image/permission and Run/review have distinct section labels. Expected missing
+the original limits, consent and explicit execution gates. Changing files or retaking a photo resets
+confirmation. Expected missing
 artifacts use informational guidance in Inspect, with verification details and
 setup help available; actual input and execution failures remain errors. Compare
 uses the same setup and informational missing-artifact presentation. MetalParts also keeps
 its minimum image size and exploratory-only restrictions. Clear releases upload
 widget state, results, review state and consent through the existing cleanup helper.
 Invalid files show validation errors and cannot retain a previous preview.
-With no file selected, the empty viewer explains preview versus inference.
+With no file selected, the viewer prompts for a permitted input.
 An early native link goes to the existing Inspection setup heading in both Inspect
 and Compare, for both categories. Keyboard Tab continues into its controls. The
 narrow empty state is compact; loaded images retain their dominant, stable keyed
@@ -120,16 +952,14 @@ model prerequisite and links to Catalog without promising reports from Demo.
 Demo keeps its synthetic warning, shows replacement/loss warnings whenever content
 exists, and disables Clear only when empty. Generate and Clear retain their review
 reset semantics through native callbacks.
-The design prototype banner is not part of the application. Native widget spacing,
-navigation geometry and controls intentionally differ from the static design reference.
-
-The bounded density polish uses Streamlit 1.66 theme padding in both the source
-and packaged themes. Setup uses native container gaps;
-Run spans its column. Detailed input limits remain in native disclosures,
-with upload validation, consent and unavailable-model gates unchanged. Clear keeps
-its existing callback and precedes Run. Mobile Overview actions stack vertically;
-only the empty preview is shortened. Uploaded image geometry is preserved inside
-the viewer using contain sizing.
+Empty Demo also opens [Capture diagnostics](model-catalog-demo.md#capture-diagnostics)
+for generated patterns. Its request log persists separately. The screen reports
+integrity, busy sessions, earlier read-only logs and blocked recovery. Changing workspace
+or category requests cancellation and clears the active diagnostics view.
+Run spans the setup column and precedes Clear. File replacement and removal
+have separate keyboard actions. Preview, comparison and batch inputs require
+fresh confirmation after replacement. Inspection measurements remain visible
+without confirmation. The input viewer preserves aspect ratio.
 
 These are implementation rules, not a claim of complete accessibility acceptance.
 Prior spoken observations apply to their recorded UI state and do not certify a
@@ -144,12 +974,13 @@ heading opens or collapses it; Escape is not a close action.
 Tab enters the detail scroll area, arrow keys pan, and Shift+Tab returns to its
 heading. Secondary graphics have distinct role names and retain the original
 caption. Closed content is excluded by the native disclosure semantics.
-Display scaling adds no scientific resolution. Original image objects and the
-existing Streamlit encoding settings are preserved, including native thumbnail
-resizing and AUTO encoding; this is not a claim of lossless transport.
-The stock fullscreen toolbar is hidden within the shared image wrapper. No
-injected focus script, model execution, session-state image copy or export
-mutation is used. Demo image cards stack below 800px; compact secondary
+Display scaling adds no scientific resolution. Uploaded images retain native
+Streamlit thumbnail resizing and AUTO encoding. Only the two generated Overview
+examples use inline PNGs in the native viewer. Their 96 × 80 previews and
+384 × 320 original images stay available while navigating away, without
+depending on a temporary media URL. The cache holds only these fixed examples.
+The stock fullscreen toolbar is hidden inside the shared viewer. Expanding an
+image uses native disclosure and preserves the session and exports. Demo image cards stack below 800px; compact secondary
 disclosures and a narrow
 padding budget preserve useful detail width. Collapsed containers still render:
 the four image representations add encoding/DOM work even when hidden.
@@ -162,7 +993,7 @@ Compare presents complete method panels in selection order, at most two per row,
 stacking below 800px. Diagnostics adapt to their available panel width and retain
 complete numbers; the precision disclosure remains authoritative for raw values.
 Batch groups setup, validation and explicit execution, with a responsive thumbnail
-grid. Its interrupted-run and no-replay rules are unchanged. Reports place model
+grid. Interrupted runs require an explicit clear. Reports place model
 identity, outcome counts and provenance before exports. Empty Reports explains
 its completed-batch requirement and separate synthetic exports.
 
@@ -174,9 +1005,8 @@ Tables retain local horizontal scrolling and at least 14px mobile type. Scoped
 Streamlit caption and metric hooks prevent faded caveats and concealed numbers;
 these framework-specific hooks must be rechecked on a Streamlit upgrade.
 
-The content navigation replaces the prototype's collapsible menu to avoid hidden
-keyboard-actionable sidebar controls. Category and workspace selection remain
-native widgets, with a single authority and no injected script or custom router.
+The main header is part of the content region. There is no collapsible sidebar.
+The route change handler and style hooks should be checked when Streamlit changes.
 
 ## Image Viewer and Compare (UX-3)
 
@@ -199,10 +1029,10 @@ rank different methods; relative map colors are not a shared calibrated scale.
 Viewers contain the complete image without cropping or stretching its geometry.
 Input previews are reduced to at most 1024 pixels per side; result display pixels,
 per-map maximum normalization and the 45% overlay remain unchanged. Desktop result
-surfaces are 400 pixels high; Inspect and Compare inputs use a 360–520px
-responsive height. All adapt to 280 pixels on mobile.
-These display bounds do not alter numerical arrays, inference inputs or exports.
-No zoom/pan interaction or new inference capability is introduced.
+surfaces are 400 pixels high, or 280 on mobile. Input height responds to
+available space. The native complete-image disclosure keeps fitted and
+magnified views available. Display bounds do not alter inference inputs,
+arrays or exports.
 
 ## Batch Inspection and Reports (UX-4)
 
@@ -212,13 +1042,54 @@ consent, clear and explicit Run controls. Validation counts and ordered thumbnai
 are input status, not inspection progress. Progress uses actual completed-row
 callbacks from the existing sequential batch service.
 
+Batch checks only the chosen method. Catalog checks each registration once,
+while Demo, Reports and Research skip model readiness checks. A run still
+verifies the actual artifacts. Confirmation changes invalidate result bundles
+and retain the validated plan only when the ordered inputs, category, method
+and limit match. Reports opens with the independent hypothetical cost simulator.
+
+An unexpected interruption before a complete report leaves a short random
+attempt ID, a diagnostic code and the number of confirmed rows for that session.
+Changing permission cannot retry that attempt. Clear the batch to start again.
+The interface never shows the underlying exception text. This is in-memory
+recovery guidance. Interrupted attempts have no durable execution ledger.
+The optional history only records published results with scored inputs.
+
 A completed snapshot exposes three native tabs: **Summary & exports**, **Image
 evidence** and **Human review**. Summary distinguishes inspected, rejected, failed
 and skipped rows and keeps validated research CSV/JSON downloads near the status.
 Image evidence uses the accepted four-view viewer with compact retained previews;
-only successful predictions have evidence or a review form. Human Review exports
-remain separate and include pending records before any review is saved. Save is
-explicit; unsaved edits are not exported. No score, schema or history changes.
+only successful predictions have evidence or review controls. Human Review exports
+remain separate and include pending records before any review is saved.
+
+**Inspect individual result** and **Result to review** select the same successful
+input by image ID, including across Batch and Reports. A region filter retains
+the selection when possible and otherwise selects the first visible input.
+Choosing an image outside that filter in Human review clears the filter with
+a notice. Check the image ID in both tabs before saving.
+
+Each linked batch image keeps its own session draft once the field change
+reaches the app. Leave the text field to apply typing. A rejected note is
+not kept when switching. **Discard draft** restores the last saved decision
+and note for that image. Only **Save human review** changes review history.
+Exports, queue counts and visual saves use saved decisions. Finish or discard
+the current edit before saving a visual case. Drafts disappear with the batch.
+
+For multiple results, **Next pending** skips to another unreviewed item.
+**Next follow-up** finds one whose latest saved decision is
+`NEEDS_FURTHER_REVIEW`. Each count includes the current result. The buttons
+wrap at the end and are disabled when there is no other match. In Batch they
+also move the evidence viewer. Saving an unchanged record adds no revision
+or session count.
+
+Open **Review timeline** after saving a review in Inspect, Compare, Batch
+Inspection, Reports or Demo. The newest revisions of the current review bundle
+appear first in UTC. Filter by decision or use **Current decisions only** to
+show each reviewed record's latest revision. **Decision changes only** shows
+the previous and new decisions, excluding first saves and edits that only
+changed a note. Notes stay outside the timeline.
+Filters leave the history and its exports intact. Clearing the source results
+also clears this view. See [reporting](reporting.md) for peak counts and costs.
 
 A visible session notice explains that Batch Inspection and Reports retain the
 snapshot and saved reviews. Leaving that pair, changing category or clearing
@@ -246,4 +1117,4 @@ have an unavailable message. No research output is generated by this workspace.
 Native evidence tables and expanders retain keyboard access, with contained
 horizontal scrolling for long numeric values on mobile. Model Catalog continues
 to provide the frozen artifact/split/protocol identities and model-card downloads.
-The existing navigation, session lifecycle and all eight workspaces are unchanged.
+All eight workspaces share the same navigation and session lifecycle.

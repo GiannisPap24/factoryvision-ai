@@ -16,6 +16,7 @@ from torchvision.transforms import functional as TF
 from factoryvision.data.manifest import load_manifest, manifest_sha256
 from factoryvision.domain.contracts import Partition
 from factoryvision.evaluation.reconstruction import reconstruction_errors
+from factoryvision.inference import inspection_access as access
 from factoryvision.inference.uploads import decode_upload, readonly
 from factoryvision.models.feature_memory import FeatureMemory, load_extractor
 from factoryvision.models.spatial_mean import SpatialMean
@@ -144,23 +145,24 @@ class InspectionService:
                 "Required local Cashew artifacts are unavailable or incompatible."
             ) from exc
 
+    def status(self, key):
+        """Check one registration. No verification result survives a UI rerun."""
+        if key not in MODEL_IDS:
+            raise ModelUnavailable("Choose one of the four supported Cashew models.")
+        try:
+            self._verify(key)
+            reason, available = "Frozen artifact files verified", True
+        except ModelUnavailable as exc:
+            reason, available = str(exc), False
+        return {
+            "id": key,
+            "name": self.specs[key]["name"],
+            "available": available,
+            "reason": reason,
+        }
+
     def statuses(self):
-        result = []
-        for key in MODEL_IDS:
-            try:
-                self._verify(key)
-                reason, available = "Frozen artifact files verified", True
-            except ModelUnavailable as exc:
-                reason, available = str(exc), False
-            result.append(
-                {
-                    "id": key,
-                    "name": self.specs[key]["name"],
-                    "available": available,
-                    "reason": reason,
-                }
-            )
-        return result
+        return [self.status(key) for key in MODEL_IDS]
 
     def _load(self, model_id):
         spec, paths = self._verify(model_id)  # Also recheck files on every explicit run.
@@ -203,6 +205,7 @@ class InspectionService:
         return model, spec
 
     def inspect(self, payload: bytes, model_id: str) -> InspectionResult:
+        access.require(self.root, "run")
         start = time.perf_counter()
         image = decode_upload(payload)
         x = preprocess(image)

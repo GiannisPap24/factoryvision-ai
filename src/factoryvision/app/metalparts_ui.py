@@ -1,14 +1,15 @@
 """Experimental category presentation; no fitting, hidden inference or binary decisions."""
 
-import hashlib
 import json
 from importlib.resources import files
 
 import streamlit as st
 import torch
 
-from factoryvision.app import presentation, review_ui
+from factoryvision.app import activity, history_ui, presentation, review_ui, trace_ui
 from factoryvision.data.metalparts import MetalPartsSource
+from factoryvision.inference import inspection_access as access
+from factoryvision.inference import inspection_history
 from factoryvision.inference.metalparts import DIAGNOSTIC_LABEL, MetalPartsService
 from factoryvision.inference.metalparts_feature import MetalPartsFeatureService
 from factoryvision.inference.service import ModelUnavailable, verified_asset
@@ -68,21 +69,14 @@ def show_result(result, display=None):
 
 def inspect(engine, compare=False):
     readiness = st.empty()
-    controls, output, preview_slot = presentation.inspection_layout(compare)
+    controls, output, preview_slot, tools = presentation.inspection_layout(compare)
     image = None
     with controls:
         st.subheader("Inspection setup", anchor="inspection-setup")
-        st.caption("Category: MetalParts (experimental) · Change category in navigation")
-        st.caption(
-            "Experimental source-domain models. Autoencoder trained; feature memory fitted with "
-            "a frozen backbone. Independent defect performance is unestablished; "
-            "no binary threshold."
-        )
         options = {
             "Convolutional Autoencoder": engine,
             "Feature-Memory Detector": feature_service(engine.root),
         }
-        st.markdown("**01 · Model selection**")
         selected = st.multiselect(
             "MetalParts models",
             list(options),
@@ -90,25 +84,12 @@ def inspect(engine, compare=False):
             key="metal_models" if compare else "metal_single_model",
             max_selections=None if compare else 1,
         )
-        st.caption(
-            "Compare compatible methods using separately labelled map scales."
-            if compare
-            else "Select one model, upload a permitted image and run inspection."
+        upload = presentation.inspection_input("MetalParts", compare=compare)
+        payload, digest, acknowledge = presentation.permitted_input(
+            upload, "MetalParts", "metal_ack"
         )
-        st.markdown("**02 · Image and permission**")
-        upload = st.file_uploader(
-            "Choose a MetalParts image",
-            type=["png", "jpg", "jpeg"],
-            max_upload_size=8,
-            key=f"metal_upload_{st.session_state.get('metal_upload_generation', 0)}",
-        )
-        acknowledge = st.checkbox(
-            "I confirm this is a permitted MetalParts image, not an official test image.",
-            key="metal_ack",
-        )
-        payload = upload.getvalue() if upload is not None else None
         identity = (
-            hashlib.sha256(payload).hexdigest() if payload else None,
+            digest,
             acknowledge,
             tuple(selected),
             compare,
@@ -126,25 +107,25 @@ def inspect(engine, compare=False):
                         "MetalParts requires at least 256 pixels on each side; "
                         "no automatic upscaling."
                     )
-                image.thumbnail((1024, 1024))
                 valid = True
             except InputRejected as exc:
                 st.error(str(exc))
         statuses = [options[name].status() for name in selected]
         if any(not status["available"] for status in statuses):
-            readiness.caption(
-                "Inference unavailable · A selected model is unavailable; "
-                "preview remains available."
-            )
-        st.markdown("**03 · Run and review**")
-        st.button("Clear MetalParts image and results", on_click=presentation.clear_inspection)
+            readiness.caption("Inference unavailable · Selected model files missing or unverified.")
+        production = trace_ui.capture("single", saving=history_ui.saving()) if valid else {}
         rerun_notice = st.empty()
         if st.button(
             "Run MetalParts inspection",
             type="primary",
+            icon=":material/center_focus_strong:",
             width="stretch",
             disabled=not (
-                valid and acknowledge and selected and all(s["available"] for s in statuses)
+                production is not None
+                and valid
+                and acknowledge
+                and selected
+                and all(s["available"] for s in statuses)
             ),
         ):
             st.session_state.pop("metal_result", None)
@@ -154,12 +135,23 @@ def inspect(engine, compare=False):
                     "Verifying frozen MetalParts artifacts and scoring native patches…"
                 ):
                     results = tuple(options[name].inspect(payload) for name in selected)
+                    access.recheck(engine.root)
                     st.session_state["metal_results"] = results
                     st.session_state["metal_result"] = results[0]
+                    activity.record_inspection(results)
+                    history_ui.publish(
+                        engine.root,
+                        inspection_history.from_inspection,
+                        "metalparts",
+                        results,
+                        compare=compare,
+                        production=production,
+                    )
             except (InputRejected, ModelUnavailable) as exc:
                 st.error(str(exc))
-            except (RuntimeError, MemoryError):
-                presentation.inference_failure()
+            except (RuntimeError, MemoryError) as exc:
+                presentation.inference_failure(exc)
+        st.button("Clear MetalParts image and results", on_click=presentation.clear_inspection)
         if compare and st.session_state.get("metal_results"):
             st.markdown("[View comparison results](#comparison-results)")
         if any(not status["available"] for status in statuses):
@@ -170,8 +162,8 @@ def inspect(engine, compare=False):
                 for status in statuses:
                     if not status["available"]:
                         st.write(status["reason"])
-        if any(not status["available"] for status in statuses):
             presentation.setup_help()
+        st.caption("Experimental · Accuracy unverified · no binary threshold.")
         with st.expander("Permitted inputs and limits"):
             st.caption(
                 "JPEG / PNG · ≤8 MiB · 256–4096 pixels per side · ≤16M pixels · "
@@ -184,12 +176,24 @@ def inspect(engine, compare=False):
     results = st.session_state.get("metal_results", ())
     # The slot precedes Run, including on the render that creates the first result.
     if results:
-        rerun_notice.warning(review_ui.RERUN_NOTICE)
+        rerun_notice.warning(review_ui.rerun_message())
     with preview_slot.container():
         if results and not compare:
             show_result(results[0])
         else:
-            presentation.input_viewer(image if valid else None, refined=True)
+            model_id = None
+            if not compare and selected and statuses[0]["available"]:
+                model_id = {
+                    "Convolutional Autoencoder": "metalparts_autoencoder",
+                    "Feature-Memory Detector": "metalparts_feature_memory",
+                }[selected[0]]
+            presentation.input_viewer(
+                image if valid else None,
+                compare=compare,
+                tools=tools,
+                category="metalparts",
+                model_id=model_id,
+            )
     with output:
         if compare:
             if results:
@@ -198,7 +202,7 @@ def inspect(engine, compare=False):
                 st.info(
                     "No model output yet. Upload a permitted image and explicitly run inspection."
                 )
-        review_ui.render("single", results or None, "metalparts")
+        review_ui.render("single", results or None, "metalparts", root=engine.root)
 
 
 def research(root):

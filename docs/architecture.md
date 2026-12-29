@@ -5,23 +5,531 @@
 ```mermaid
 flowchart TD
     UI[Streamlit workspace] --> Upload[Bounded image validation]
+    Upload -->|Manual mode| Region[Select region and record observation]
+    Region -->|Explicit permission| Manual[Manual cases in Reports]
+    Manual -->|Requested on a protected station| Second[Different supervisor reviews crop]
     Upload --> Gate[Artifact hash and provenance checks]
     Gate --> CPU[Frozen CPU inference services]
     CPU --> Review[Scores and spatial evidence]
     CPU --> Batch[Completed batch snapshot]
     Batch --> Report[Validated research CSV and JSON]
+    Review --> Save{Session saving enabled?}
+    Batch --> Save
+    Save -->|Yes, with scored inputs| History[Local SQLite scalars]
+    History --> Browse[Reports and saved week in Overview]
+    Review --> Decision[Human review]
+    Batch --> Decision
+    Decision -->|Explicit region and retention confirmation| Cases[Local visual memory]
+    Cases --> Manage[Reports expiry and case controls]
+    Manage -->|Selected grids and confirmed pose| Retrieval[Fixed-frame weighted overlap]
+    Review -->|Opt-in transient query in Inspect| Retrieval
+    Demo --> Study[Generated retrieval evaluation]
     UI --> Catalog[Metadata and model cards]
     UI --> Demo[Original synthetic geometry]
+    Demo --> Patterns[Generated mask and fixed-frame map exercises]
     Demo --> Validate[Validation only]
     Validate --> Export[Separate synthetic CSV and JSON]
 ```
 
 Real inference requires verified local model files. The synthetic branch never
-calls a model and cannot populate a research report. UI state is session-local;
-there is no database, cloud inference or background training. The component
+calls a model and cannot populate a research report. Full images, notes and
+editable reviews stay in the session. Saving scalar history and retaining a
+visual case require separate actions.
+There is no cloud inference or background training. The component
 sections below include historical implementation context; current setup is in
 the [local guide](local-demo.md), with research prerequisites in
 [reproduction](reproduction.md).
+
+## Generated pattern comparisons (5G)
+
+`pattern_demo.py` creates the masks and ranks eligible examples in memory.
+`app/pattern_ui.py` renders three views, numeric differences and the exclusion
+list. The exercise keeps only control values and flagged example IDs in
+session state. `app/demo_ui.py` clears the exercise together with the demo.
+It reads neither the inspection history nor the Human Review bundle.
+See [Defect Memory practice](model-catalog-demo.md#defect-memory-practice).
+
+## Local synthetic request path (6A)
+
+For [shared workbench access](protocols/local-probe-api-v1.md#local-diagnostics-accounts),
+`app/probe_login.py` keeps an opaque session in server-side Streamlit state.
+`inference/probe_accounts.py` checks the current account against a local SQLite
+store and a process-local grant bound to the workspace, ID, role, credential
+generation and fixed deadline. A role supplied by the browser grants no access.
+The workbench client checks the operator before touching the request log.
+The service rechecks before opening it, on each operation and before dispatch.
+Read-only review takes a separate supervisor path without starting a listener.
+The administrator manages accounts, log preparation and activity archives.
+HTTP grants and Windows caller verification still apply independently.
+The independent activity log and its retained copies contain no new identity fields.
+
+For [account activity](protocols/local-probe-api-v1.md#account-activity),
+`inference/probe_activity.py` records workbench state transitions under
+the service lock and writes a separate review entry for a supervisor check.
+The write order is request owner, then account transaction. The account
+transaction commits after the request save. An interrupted pair of commits
+can leave a mismatch that blocks further runs. The timeline compares
+the saved fingerprint with the validated workbench state. It resolves
+opaque actor references only after supervisor authorization. System
+outcomes remain separate from the named requests that led to them.
+
+For [activity archives](protocols/local-probe-api-v1.md#activity-retention-and-archives),
+`probe_client.py` holds the workbench capacity guard while checking the
+current journal. `probe_activity.py` binds a preview to the live head,
+journal fingerprint and destination. On confirmation, `probe_archive.py`
+creates a Windows user-protected file, flushes it, verifies it on readback
+and holds the verified file against writes and removal through commit.
+A single account transaction records the receipt and removes the covered
+live rows only after file verification. It replays the full sequence and
+checks the administrator again before commit. File creation and SQLite
+commit are separate. A failed operation can leave an unclaimed file.
+Every later timeline read or append needs all committed files.
+
+[Offline station recovery](protocols/local-probe-api-v1.md#offline-backup-and-station-replacement)
+uses the separate `factoryvision.probe_backup` console. The service reads
+the original journal under a shared SQLite transaction, then opens the
+private account snapshot in the established lock order. It validates the
+seals, archived segments, digest chain and attribution before producing a
+bounded logical snapshot. `inference/probe_backup_cipher.py` calls Windows
+CNG for authenticated encryption. Restore never opens a supplied SQLite
+database or extracts a path from a payload.
+
+On an unused path the service provisions new journal and file identities.
+It rebuilds request states through the storage layer and rebinds the current
+activity fingerprint. New archive files use the replacement Windows user's
+DPAPI. The original source evidence remains separate. It reads back the
+committed rows, independent events, grants and archives before publishing
+the account marker by a non-replacing rename. The marker includes the
+snapshot fingerprint, recovery time and imported count. An unconfirmed
+operation may leave a locked workspace and external files. Earlier
+versions reject the extended sign-in marker.
+
+`probe_api.py` opens up to two loopback listeners per process, each inside
+an explicit context. `inference/probe_service.py` shares a single nonblocking
+[worker permit](protocols/local-probe-api-v1.md#resource-limits) across journals.
+It serializes cancellation with dispatch and completion, and holds the permit
+through cleanup and the final write. `inference/probe_store.py` holds the exclusive SQLite
+journal and its companion digest. `inference/probe_worker.py` measures a
+fixed frame in a separate Windows job. It reuses the bounded Windows handle
+and cleanup helpers. The API has no path to a real inference adapter.
+
+`inference/probe_access.py` issues [separate credentials](protocols/local-probe-api-v1.md#caller-permissions)
+for reading, submitting and cancelling. The HTTP handler compares the supplied
+credential against in-memory digests and checks the requested operation.
+The supervisor still enforces the journal, slot, plan, order and frame rules.
+The default listener, stale plans and unresolved execution or cleanup at
+launch receive only the status credential. `inference/probe_caller.py`
+[checks the Windows caller](protocols/local-probe-api-v1.md#windows-caller-verification)
+using the client socket's owning PID and the listener process's original
+primary token, logon and session. A failed check blocks service access.
+A separate executable cannot call this API with a copied credential.
+
+`app/probe_ui.py` renders the diagnostics inside Demo. Its Streamlit fragment
+reads immutable snapshots from `inference/probe_client.py`. Only the client
+thread talks to the authenticated API. A run owns one listener for up to five
+sequential requests. Opening or refreshing an existing log reads a snapshot
+without submitting work. UI reruns never repeat a submission.
+
+For [lost replies](protocols/local-probe-api-v1.md#review-a-lost-reply),
+the client keeps a session-only review target with the attempted slot,
+pattern and any record witnessed under that listener's exclusive ownership.
+The client can read status once before closing a listener whose submit
+response failed. A later manual refresh validates the original binding,
+acknowledged prefix and observed transition. The review neither writes
+a second journal nor restores timings. The board keeps unlinked readings
+out of the affected condition. The log still shows the verified records.
+
+One process-wide permit bounds concurrent Demo actions. A scoped supervisor
+allows reads on open and refresh. Run grants only the next selected slot or
+the ordered five-condition sequence. New workbench logs bind a guard, a
+separate workspace digest and a [Windows profile receipt](protocols/local-probe-api-v1.md#continuity-after-restart).
+Every transition verifies all three and flushes the profile receipt,
+workspace digest and guard in order before committing SQLite. Legacy Demo
+logs use a read-only connection without a listener or worker. See [recovery](protocols/local-probe-api-v1.md#workbench-recovery).
+
+When the owner opts into the [independent activity log](protocols/local-probe-api-v1.md#independent-activity-log),
+`inference/probe_audit.py` appends the intended transition and state digest
+before those three writes. The local digests store the resulting chain head.
+The process keeps its original prefix check on the logical state. The outer
+`probe_audit.py` command prepares or inspects the external file. Its
+[verify action](protocols/local-probe-api-v1.md#verify-the-original-workspace)
+holds a SQLite read transaction while the store checks the binding,
+all intermediate state digests, the current rows and all three local seals.
+Only successful terminal slots contribute scalar readings to reconstruction.
+The CLI and [Demo](model-catalog-demo.md#verify-history) share
+`probe_client.verify_history`. It takes the Demo client's nonblocking slot,
+uses the application root or CLI launch directory, and checks the existing
+identity when available. It returns counts and the latest event on agreement
+without invoking recovery or registering a new process observation.
+Streamlit keeps the result separate from the loaded readings and lost-reply
+state. Only an explicit click runs verification. No API route accepts
+a location, exposes the event history or enrolls an existing log.
+
+The optional [owner-held copy comparison](protocols/local-probe-api-v1.md#compare-with-a-retained-copy)
+runs inside that same read transaction. After verifying the live evidence,
+the store checks the bounded, separately opened copy against the exact
+bytes already validated. Its original header and every saved transition
+must match the start of the live file. The client receives the event count
+covered by the copy. Raw bytes remain inside the store and audit modules.
+Demo's review mode has no request submission or log-open control.
+
+For [continuity across sessions](protocols/local-probe-api-v1.md#continuity-across-sessions),
+the workbench store checks a process-local digest of the previously observed
+ordered prefix under the exclusive database lock, before supervisor recovery.
+Each successful transition advances the remembered digest before replying.
+Only hashed locations, counts and digests survive between actions. This
+memory is bounded and disappears when the process exits.
+
+The [frame route](protocols/local-probe-api-v1.md#built-in-frame-transfer)
+accepts only fixed synthetic PNGs. The supervisor checks the selected
+pattern before reservation. The worker checks its bounded stdin payload
+before decoding. `inference/probe_report.py` projects only confirmed
+observations and client timings for an explicit JSON download.
+
+The [local protocol](protocols/local-probe-api-v1.md) describes the single
+owner, access token, request and resource limits, terminal states and recovery
+limits. The older CLI journal, workbench history and model execution ledgers
+remain separate. No saved inspection grants execution rights.
+
+## Inspection authorization (5G.7)
+
+`app/inspection_login.py` gates the workbench, clears state at handover
+and rechecks the grant on a ten-second fragment while the page is active.
+`inference/inspection_access.py` binds a server-only session to the current
+rerun. The registry checks station identity, absolute directory, active
+account, credential generation, role and a monotonic deadline. Render hints
+never authorize a backend request. A deferred inspection download carries
+the original handle into its worker and returns no bytes after revocation.
+Inspect, Compare and Batch recheck access before publishing late results.
+No application role grants filesystem or model distribution rights.
+
+`inference/inspection_vault.py` keeps three logical SQLite databases inside
+one profile-protected station file. Reads and writes share the authorization
+transaction with the recent event log. The selected database is deserialized
+in memory, using the existing schema, validation, expiry and confirmation
+contracts. A change reseals the database in chunks bound to the station,
+store, generation and position. The protected control record contains
+the expected count and digest. Temporary tables stay in memory. Reads
+of a protected store can write audit or expiry data. Logical page totals
+exclude encryption, log and container overhead. Each database is capped
+at 128 MiB. A read may materialize that whole database in memory.
+
+The owner paths described below remain available only in an unenrolled
+workspace. See [operator roles](interface.md#inspection-accounts-5g7)
+and [recovery limits](../SECURITY.md#inspection-station-recovery).
+
+## Operations dashboard (V3.1)
+
+`app/dashboard_ui.py` projects the current role in Overview. Readers and
+administrators keep their dedicated routes. The researcher route can read
+the pinned experiment index only. It bypasses model readiness, inspection
+housekeeping and the multi-workspace router. The owner view selector is
+local to unenrolled workspaces. No account role is supplied by the browser.
+
+`inference/operations.py` requires the live operations permission before
+reading workload or trends. It constructs separate visual and manual
+summaries from bounded inventories. Work links carry a source, stable ID
+and version. Reports rechecks the live queue, then the destination checks
+the version against its own read. No dashboard link changes a case.
+Optional trends read one history transaction, sampling the latest 500 runs
+and one extra for truncation in each half-open interval. Links and counts
+use the validated source rows. There is no new history table or telemetry.
+
+The camera summary is opt-in numeric session state. Disk space uses the
+workspace filesystem. Administrator backup comparison checks a separate
+pair against the locked, pre-login files. A successful comparison records
+the UTC time in sealed station state. Later changes to inspection store
+generations and managed accounts mark it outdated. This state can roll
+back with a restored station and cannot prove an independent recovery point.
+
+## Manual inspection (5G.8)
+
+The Inspect router dispatches manual mode before model availability checks.
+`app/manual_ui.py` uses the existing upload and still-camera guards.
+`app/manual_region.mjs` draws a rectangle on a resized RGB preview.
+The server converts integer percentages into half-open pixel bounds on
+the validated original. The keyboard sliders and pointer share one region.
+Changing the frame replaces the draft ID. Changing the region, source,
+group, review request or observation invalidates the retention confirmation.
+
+`inference/manual_store.py` revalidates the input and computes the retained
+crop on save. A random case ID rejects duplicate submission of a draft.
+A version identifies the reviewed state for crop access, second review and
+deletion. Review requires a pending request, a live crop and a different
+supervisor ID from the bound session. First observations remain intact.
+Expiry invalidates stale versions. Protected stations use the manual store
+in the station file. Each protected crop has its own sealed payload and
+random handle. Expiry and listing check the handle index without opening
+every image. Viewing a crop and submitting a second observation each
+verify the selected payload. The station transaction removes expired
+or deleted regions with their references. Owner mode stores the crop
+inline in a separate database. Both modes exclude manual observations
+from model results, model history, map retrieval and training.
+
+## Production identity (5G.9)
+
+`inference/traceability.py` validates seven case-sensitive fields and the
+declared entry method. The item key is (product, lot, serial). The other
+fields describe each observation. `app/trace_ui.py` binds confirmation to
+the input IDs, values and save mode. Source replacement clears the draft.
+Review holds the published mapping by image ID, so a later save of a
+visual case uses the original mapping. The inspection and model contracts
+remain unchanged.
+
+History, visual and manual stores each own an optional strict `fv_trace`
+table. The primary key is (parent, image). The parent foreign key cascades
+on deletion. Each store writes links and parent in one transaction using
+the current inspection account. A traced history append covers exactly
+the scored input IDs. A retry must match the original run, mapping and
+actor. One visual case links to its evidence image ID. A manual case
+links to its single input.
+
+The first traced write adds 10 to the store schema version. History accepts
+versions 1 and 11. Manual cases also support version 21 for repairs.
+Visual versions 1, 11 and 21 support adding follow-up as versions 2,
+12 and 22 respectively. For cases with assessments add 100 to these
+versions. Opening a legacy store does not add trace tables. No backfill runs. Older applications
+reject the upgraded schema.
+
+`inference/trace_lookup.py` merges filtered history rows with matches in
+the bounded case inventories under existing read permissions. It orders
+by UTC save time and returns up to 100 records with a truncation flag.
+The search keeps no independent persistent index or copy of expired data.
+Production links are outside the research snapshots and exports.
+
+## Before and after reinspection (5G.10)
+
+`app/reinspection_ui.py` scopes the draft to the selected case and its
+version or visual inventory token. A fresh scan or manual entry supplies
+the second identity. The upload, codes and selected action bind confirmation.
+The original frame dimensions and percentage rectangle determine the second
+crop. Batch first applies its original preview reduction. A 50% blend is a
+visual aid for human alignment. No registration or change classifier runs.
+
+`inference/reinspection.py` shares validation and storage for the two case
+types. Under the existing write lock each save rechecks the grant, live case
+version, production link, both confirmations about setup and alignment,
+permission, corrective action and structured conclusion. It decodes the upload
+again and repeats the projection from the stored reference. A successful save
+rotates the case version. The baseline, follow-up, manual second review,
+anomaly map, saved run count and scientific exports are unchanged.
+
+The optional strict `fv_reinspection` table references one parent per row.
+The first save adds 10 to an already traced version (11 to 21, 12 to 22).
+Adding follow-up to 21 advances it to 22. Manual and visual databases remain
+independent. The database enforces one record per case and cascading deletion.
+On enrolled stations the manual store seals both regions using distinct
+handles. Visual repair crops use a separate sealed namespace alongside the
+original visual payload. Expiry checks sealed references and removes both
+crops at the original 30-day deadline. Search projects the conclusion from
+the parent without giving a repair its own run, identity or retention clock.
+
+## Offline proposals
+
+`app/dataset_ui.py` holds a bounded proposal in a single Reports session.
+`inference/dataset_builder.py` reads new uploads through the existing
+input exclusions and validates the optional previous cumulative ledger.
+Every export revalidates the image records, checks split conflicts and
+re-encodes RGB pixels. Only a fixed manifest name and digest-derived PNG
+names enter the archive. There is no ZIP import. The station checks export
+access before preparing a version and again on delivery. The ledger records
+the authenticated supervisor or null for a local owner. Declarations and
+limits are documented in the [dataset builder guide](dataset-builder.md).
+
+## Restricted review sessions
+
+Inspection login seals the blind choice into the server session. Only
+three visual actions are granted in that session. The workbench is bypassed.
+The first request adds 1000 to the visual schema version. The strictly
+typed `fv_blind` rows cascade with the original case. Position zero holds
+the supervisor request, positions one and two hold time-stamped readings.
+A random request identifier supports session skips. A separate random
+receipt identifies each answer. Neither identifier grants access.
+
+`inference/blind_review.py` checks current membership and crop lifetime
+inside each transaction. It rotates the case version on each append so
+competing submissions fail closed. Commit binds the displayed version,
+observation and attestations. Reveal requires the caller's own receipt
+and a complete request. Supervisor reports suppress partial answers.
+No crop copy or outcome is added to the inspection, model or review history.
+
+## Root cause analysis (5G.11)
+
+`inference/root_cause.py` validates a fixed defect vocabulary, status, optional
+cause and evidence category or reason. Confirmed findings require an explicit
+human acknowledgement and evidence beyond visual observation. A recorded
+basis is an attestation. The application cannot verify the underlying event.
+Author and role come from the active station session. The owner workspace
+records an owner role without an account. The store rechecks the grant and
+current case version or visual inventory token under the same lock as the write.
+The station audits the investigate and confirm actions separately.
+
+The first assessment adds 100 to the case schema version. For example, 1
+can become 101 before any production codes are present, and a visual store
+with trace, repair and follow-up can become 122. The tens and units keep
+their existing meanings. Schema checks require the matching tables and reject
+unsupported combinations. Run history is unaffected. The strict `fv_causes`
+table has a parent foreign key with cascading deletion and contiguous revision
+numbers. Up to 32 entries per case are retained. The final slot requires
+supervisor or owner access. A successful append rotates the parent version
+without changing capture details, observations, repair or expiry.
+
+`inference/cause_analysis.py` reads each requested case inventory in turn.
+These are live reads, without an atomic snapshot across stores. Only a
+supervisor or owner can request the report. An unavailable source prevents
+partial totals. The report uses metadata and the latest entry per eligible
+case. It builds no separate index and loads no crops or models. Case links
+use stable source and case IDs, with a version check on open. The
+[operator guide](interface.md#root-cause-analysis-5g11) defines the ranking,
+group denominators and missing-data rules.
+
+## Local inspection history (5L)
+
+`app/history_ui.py` opens history and controls the session's opt-in. The explicit
+run handlers call `inference/inspection_history.py` once after publishing results.
+The module validates measurements against the existing evidence and reporting
+contracts. A transaction writes one event per random run ID. A repeat with the
+same ID must match the complete row. A new explicit run receives a new ID even
+when inputs match. No input digest is needed.
+
+Reads open an existing database in read-only mode. An application ID, schema
+version, exact table and date index identify the expected layout. Queries use
+UTC calendar dates. Reports pages show ten runs. Explicit group actions can
+read up to 100 matching runs in a checked snapshot. Overview uses grouped
+counts without loading result details. Deletion checks the count and digest
+of all IDs in insertion order under a write lock. This assumes trusted local
+storage and application-controlled inserts and deletes. The history cannot
+establish whether an interrupted request ran or authorize retries.
+See [controls and retention](interface.md#local-inspection-history-5l).
+
+## Score comparisons in Defect Memory (5G)
+
+`app/memory_ui.py` presents two separate evidence sources. For saved runs,
+the Reports view reuses the filtered export transaction without generating
+files. An open history also lets the current Human Review bundle consume
+a one-use lookup context from the run handler. This binds the local root
+and UTC cutoff to that result before a possible write. An explicit search
+reads the most recent earlier category records in one read-only transaction.
+Changing the input or clearing the result drops the context.
+
+For review exports, `inference/defect_memory.py` checks size limits and
+unique keys, rebuilds evidence, decisions and revisions under the V1
+contracts and compares the entire document with the canonical projection.
+Duplicate inspection IDs invalidate the group. The ranking projection
+retains no notes or input bytes. There is no shared cache, data migration,
+automatic join or persistent index. See [ranking and limits](reporting.md#comparing-earlier-scores).
+
+## Batch selection and retention reminders (5G.6.1)
+
+`app/batch_ui.py` projects eligible image IDs from the validated batch.
+`app/review_ui.py` maps the visible ID to the review record. A review
+selector or queue callback requests the image on the next rerun. The
+evidence selector clears an incompatible region filter before rendering.
+The two tabs share one selection across Batch and Reports. Drafts belong
+to the current session and review generation, keyed by successful record.
+They are outside the saved bundle, counters, visual snapshots and exports.
+
+`inference/visual_store.py` returns the housekeeping instant with inventory
+metadata. `app/case_library.py` evaluates [expiry windows](interface.md#expiry-warnings-5g61)
+against that instant without loading images. The filtered queue binds its
+visible keys to widget identity because time alone can move a case into it.
+The database schema and retention deadlines are unchanged.
+
+## Visual case storage (5G.1)
+
+`app/visual_memory_ui.py` projects a single selected observation from the
+live review bundle. `inference/visual_case.py` binds the result to the review,
+checks geometry and limits the RGB region to 256 pixels on the longest side.
+Batch uses the existing 384-pixel maximum preview for the crop. Brightness
+is the mean luma of the retained thumbnail. No surrounding image is stored.
+The full-frame map is sampled on a normalized 64 × 64 grid and quantized
+relative to the raw map maximum. A zero maximum yields a zero grid. The
+viewer restores the original aspect ratio. Batch projects 4096 bytes per
+successful result in session before releasing its raw map. This display
+grid has no registration or descriptor compatibility guarantee.
+
+`inference/visual_store.py` owns the separate visual database. The result
+key covers the opaque review ID, input ordinal and model. Each save or pin
+gets a new version. Membership, versions and thumbnail availability bind
+confirmation to the displayed inventory. Each operation takes a SQLite
+write lock and checks application ID, schema version and table definition.
+Expiry precedes the requested action, including stale confirmations.
+The visual store has no effect on existing export schemas, run ledgers,
+training or inference. See [operator controls](interface.md#visual-memory-5g1).
+
+## Fixed-frame retrieval (5G.2)
+
+`app/retrieval_ui.py` projects validated entries into profiles without scores,
+observations, pin state or photos. The operator confirms pose for the current
+inventory, query and selected IDs. `visual_store.load_grids` checks expiry and
+that same inventory inside one transaction before reading only the requested
+grids. No new database fields, cached descriptors or retrieval exports exist.
+`retrieval_demo.py` supplies separate generated profiles and grids.
+
+`inference/visual_retrieval.py` applies the [eligibility checks](interface.md#visual-retrieval-5g2)
+before ranking. For **fv-grid-v1**, neither the setup number nor region overlap
+establishes alignment. The engine never translates, rotates or rescales a mark
+to improve its score. It rejects identical grids spanning physical groups
+among the query and eligible selected views.
+
+1. Use cell centres inside the selected percentage rectangle, left and top
+   inclusive. Require at least four cells per axis and a positive raw maximum.
+2. Let M be the integer floor of the whole-grid median and C the region peak
+   minus M. Require C and the region's intensity range to each reach 32 on
+   the 0–255 scale. Inside the rectangle use
+   `max(0, intensity − M − floor(C / 5))`, elsewhere zero. Require four
+   positive cells. Keep the 64 × 64 weights in place.
+3. Divide the sum of cellwise minima by the sum of maxima. Exclude zero
+   overlap. Rank by exact fractions. Keep the largest overlap per part,
+   breaking within-part ties by newest save then case ID. If multiple parts
+   lie within 0.02 of the highest value, group them by ID without preselection.
+
+These are exploratory retrieval rules. They leave all inspection thresholds
+and decisions untouched. See [generated scenarios](model-catalog-demo.md#generated-map-retrieval)
+and the [evaluation plan](roadmap.md).
+
+## Live comparison and case scope (5G.3–5G.4)
+
+`visual_case.project` checks the same evidence and geometry for a transient
+region and for the explicit save preview. Only `prepare` builds an archive
+record. `app/retrieval_ui.py` anchors the current query to the first review
+bundle timestamp in integer UTC microseconds. The session widget scope
+binds its generation, profile, map, inventory and selected IDs. Comparison
+reads metadata and explicitly selected grids. Displaying an earlier photo
+requires another action and a fresh token check. No automatic archive,
+result rerun or dependency on scalar recording is involved.
+
+`app/case_library.py` applies combined metadata filters before selection
+and saved-map retrieval. Its filter scope also separates widget identities
+for viewing, retention and deletion. The transaction always uses the
+complete inventory token. A filtered view never offers whole-store deletion.
+
+## Case follow-up (5G.6)
+
+`inference/follow_up.py` validates transitions, timestamps expressed as UTC
+days, assignments and outcomes. `inference/visual_store.py` checks the same
+rules on replay with consecutive revisions and nondecreasing timestamps.
+The first confirmed change adds the strict `fv_follow_up` child table to
+the v1 store and advances its schema to v2 in the write transaction.
+Initial reads leave v1 intact. Both schemas are checked before expiry.
+Foreign keys cascade case deletion to all changes. The crop has its own clock.
+
+Every change checks the entire inventory, appends one revision and rotates
+the case version under the same lock. `app/case_library.py` scopes both
+selection and retrieval. `app/follow_up_ui.py` binds confirmation to the
+view, case, UTC day and proposed fields. Human Review, immutable visual
+details, comparison inputs, exports and scalar records stay separate.
+See [case follow-up](interface.md#case-follow-up-5g6).
+
+## Retrieval evaluation (5G.5)
+
+`retrieval_study.py` supplies fixed generated partitions and a separate
+label mapping. `inference/retrieval_evaluation.py` rejects repeated keys,
+inspections, part or acquisition groups, identical grids, inconsistent
+source geometry, time order and missing labels. The evaluator calls the
+same search on each held-out item without passing labels. `app/study_ui.py`
+shows denominators and lets the operator inspect failure examples.
+See the [protocol and remaining evidence](retrieval-evaluation.md).
 
 ## Milestone 5B registry and experiment evidence
 
@@ -117,7 +625,7 @@ Filesystem resolution is optional and separate from pure validation. It rejects 
 
 ## Technology decisions
 
-Windows AMD64 / Python 3.14.10, local uv 0.13.5, pytest, pytest-cov and Ruff. Hatchling builds wheels and source distributions. Runtime dependencies are torch 2.13.0+cpu, torchvision 0.28.0+cpu, NumPy, Pillow and scikit-learn 1.9.1. The explicit CPU package index and Windows AMD64 lock prevent accidental GPU selection. The optional Streamlit frontend calls reusable in-process inference services. There is no database, remote inference service or experiment tracker. The sections below retain the sequence of research boundaries; the application and reporting sections describe the current implementation.
+Windows AMD64 / Python 3.14.10, local uv 0.13.5, pytest, pytest-cov and Ruff. Hatchling builds wheels and source distributions. Runtime dependencies are [torch 2.14.1+cpu and torchvision 0.29.1+cpu](local-demo.md#windows-application-dependency-compatibility), NumPy, Pillow and scikit-learn 1.9.1. The explicit CPU package index and Windows AMD64 lock prevent accidental GPU selection. The optional Streamlit frontend calls reusable in-process inference services. Optional scalar history uses Python's SQLite module. There is no remote inference service or experiment tracker. The sections below retain the sequence of research boundaries; the application and reporting sections describe the current implementation.
 
 The domain remains standard-library only. Acquisition is an explicit script, separate from package imports and default tests. Archive preflight examines all members before writing only Cashew and necessary metadata into a new directory. VisA ingestion reconciles the one-class CSV with category annotations, hashes bytes/decoded RGB pixels and enriches the immutable manifest before splitting. Image loading decodes one sample on demand; zero-worker DataLoaders keep ordering and memory predictable. See dataset-preparation.md for resource limits, interfaces and caveats.
 

@@ -41,6 +41,50 @@ def single_open(app, monkeypatch):
     return at, engine
 
 
+def test_unchanged_review_never_inflates_session_counters(app, monkeypatch):
+    at, _ = single_open(app, monkeypatch)
+    save(at, decision=rv.Decision.NOT_REVIEWED, note="")
+    assert at.session_state["fv_activity"].review_saves == 0
+    initial = save(at)
+    assert save(at) is initial
+    assert any("No changes to save" in c.value for c in at.caption)
+    assert at.session_state["fv_activity"].review_saves == 1
+    save(at, note="Changed note")
+    assert at.session_state["fv_activity"].review_saves == 2
+
+
+def test_queue_visits_only_other_pending_or_follow_up_without_writing(app):
+    at, _ = app
+    at.run().selectbox("workspace_page").set_value("Synthetic demo").run()
+    button(at, "Generate synthetic demo").click().run()
+    assert button(at, "Next follow-up · 0").disabled
+    saved = save(at, "demo")
+    assert button(at, "Next follow-up · 1").disabled
+    button(at, "Next pending · 1").click().run()
+    assert not at.exception and review_widget(at, "selectbox", "Result to review").value == 1
+    assert at.session_state["fv_review_demo_bundle"] is saved
+    assert button(at, "Next pending · 1").disabled
+    button(at, "Next follow-up · 1").click().run()
+    assert review_widget(at, "selectbox", "Result to review").value == 0
+    assert review_widget(at, "text_area", "Review note (optional)").value == "Check edge"
+    save(at, "demo", note="Text edit")
+    save(at, "demo", decision=rv.Decision.AGREES_WITH_RESULT, note="Revised")
+    reopened = save(at, "demo", decision=rv.Decision.NOT_REVIEWED, note="")
+    payload = rv.json_bytes(reopened.records)
+    review_widget(at, "checkbox", "Decision changes only").check().run()
+    changes = at.table[-1].value
+    assert list(changes["Revision"]) == [4, 3] and "Text edit" not in changes.to_string()
+    assert list(changes["Previous"]) == ["AGREES_WITH_RESULT", "NEEDS_FURTHER_REVIEW"]
+    review_widget(at, "checkbox", "Current decisions only").check().run()
+    assert list(at.table[-1].value["Revision"]) == [4]
+    for wanted in (1, 0):
+        button(at, "Next pending · 2").click().run()
+        assert review_widget(at, "selectbox", "Result to review").value == wanted
+        assert rv.json_bytes(at.session_state["fv_review_demo_bundle"].records) == payload
+    button(at, "Clear synthetic demo").click().run()
+    assert not at.exception and "fv_review_demo_bundle" not in at.session_state
+
+
 def test_single_edit_export_and_explicit_rerun(app, monkeypatch):
     at, engine = single_open(app, monkeypatch)
     evidence = at.session_state["results"]

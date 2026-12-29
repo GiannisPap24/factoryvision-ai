@@ -12,6 +12,8 @@ from dataclasses import asdict, dataclass
 from importlib.resources import files
 from typing import TYPE_CHECKING
 
+from factoryvision.inference import inspection_access as access
+
 if TYPE_CHECKING:
     from factoryvision.inference.batch import BatchReport
 
@@ -323,6 +325,7 @@ def _json(document):
 
 
 def json_bytes(report: ResearchReport) -> bytes:
+    access.session_action("export", report.report_id)
     document = report._document()
     return _json({"report_id": report.report_id, **document})
 
@@ -374,6 +377,7 @@ def spreadsheet_cell(value: str) -> str:
 
 
 def csv_bytes(report: ResearchReport) -> bytes:
+    access.session_action("export", report.report_id)
     document = report._document()
     report_id = report.report_id
     model, summary = document["model"], document["summary"]

@@ -10,8 +10,11 @@ from dataclasses import dataclass, field
 
 from PIL import Image
 
+from factoryvision.inference import inspection_access as access
+from factoryvision.inference.recurrence import FramePeak, summarize_frame
 from factoryvision.inference.service import MODEL_IDS, ModelUnavailable
 from factoryvision.inference.uploads import MAX_BYTES, InputRejected, decode_upload
+from factoryvision.inference.visual_case import InvalidCase, compact_map
 from factoryvision.inference.visualization import panels
 
 MAX_IMAGES = 20
@@ -111,6 +114,8 @@ class Detail:
     ceiling: float
     reconstruction: bytes | None = field(default=None, repr=False)
     reference: bytes | None = field(default=None, repr=False)
+    frame_peak: FramePeak | None = field(default=None, repr=False)
+    grid: bytes | None = field(default=None, repr=False)
 
 
 @dataclass(frozen=True)
@@ -174,6 +179,11 @@ def compact(item, result, category, model_id):
         name: None if view[name] is None else png(view[name], DISPLAY_SIDE)
         for name in ("original", "heatmap", "overlay", "reconstruction", "reference")
     }
+    try:
+        grid = compact_map(result.spatial)
+    except (InvalidCase, MemoryError):
+        # Optional case retention cannot turn a completed inspection into a failure.
+        grid = None
     return BatchRow(
         item.image_id,
         item.sha256,
@@ -186,7 +196,12 @@ def compact(item, result, category, model_id):
         inference_ms=result.inference_ms,
         total_ms=result.total_ms,
         artifact_sha256=result.artifact_sha256,
-        detail=Detail(ceiling=view["ceiling"], **images),
+        detail=Detail(
+            ceiling=view["ceiling"],
+            frame_peak=summarize_frame(result.original, result.spatial),
+            grid=grid,
+            **images,
+        ),
     )
 
 
@@ -200,10 +215,7 @@ class BatchService:
         if model_id not in models(category):
             raise InputRejected("The selected model does not support this category.")
         if category == "cashew":
-            return next(
-                (s for s in self.cashew.statuses() if s["id"] == model_id),
-                {"available": False, "reason": "Model not registered."},
-            )
+            return self.cashew.status(model_id)
         return (self.metal if model_id == METAL_MODELS[0] else self.feature).status()
 
     def _one(self, item, category, model_id):
@@ -216,6 +228,8 @@ class BatchService:
         return compact(item, result, category, model_id)
 
     def run(self, plan, progress=None):
+        if hasattr(self.cashew, "root"):
+            access.require(self.cashew.root, "run", plan.batch_id)
         expected = identity(
             plan.category, plan.model_id, [i.payload for i in plan.items], plan.limit
         )

@@ -17,7 +17,7 @@ Try the interface and synthetic workflow after installation—no dataset or mode
 
 ### Explore the interface
 
-Real captures from the source-only application. Click a preview to inspect it at full size.
+These reviewed captures show the previous V2 interface. See the [V3 workbench guide](docs/interface.md) for the current navigation and preview controls.
 
 | Synthetic Demo | Model Catalog |
 |---|---|
@@ -80,17 +80,37 @@ Verified platform: **Windows AMD64 · Python 3.14.10 · uv 0.13.5**. Git and an 
    .venv-31410/Scripts/python.exe -m factoryvision.app
    ```
 
-   Open **http://127.0.0.1:8501**, choose **Open synthetic demo → Generate synthetic demo** (or **Demo** in the sidebar), then download the synthetic CSV or JSON. Stop the server with **Ctrl+C**. For later sessions, repeat only this launch command from the repository root.
+   Open **http://127.0.0.1:8501**, choose **Open synthetic demo → Generate synthetic demo** (or **Demo** in the header), then download the synthetic CSV or JSON. Stop the server with **Ctrl+C**. For later sessions, repeat only this launch command from the repository root.
 
 If a model is unavailable, that is expected in a fresh checkout. There is currently no public weight bundle. See [missing-model guidance](docs/local-demo.md#missing-or-damaged-model-files) and [troubleshooting](docs/local-demo.md#troubleshooting) before changing local settings.
 
 ## Architecture and local privacy
 
+The [offline input check](docs/local-demo.md#check-input-brightness-offline)
+measures the brightness range of an accepted image without loading model weights.
+
+On Windows, open **Demo → [Capture diagnostics](docs/model-catalog-demo.md#capture-diagnostics)** to compare brightness and edge contrast on five generated patterns. **Run checks** saves scalar results in a 64-slot log. First use creates two workspace folders and a 32-byte [integrity record in your Windows profile](docs/protocols/local-probe-api-v1.md#continuity-after-restart). Keep all three locations intact. You can cancel or refresh without resubmitting. No camera or model is required.
+
+The optional [synthetic API self-check](docs/protocols/local-probe-api-v1.md) exercises local request handling, cancellation support and restart accounting with built-in patterns. It runs separately from Streamlit. The workbench does not expose a model API.
+
 One Streamlit frontend calls reusable inference services. Immutable registries verify artifact size, SHA-256 and provenance before CPU loading with `weights_only=True`. The launcher binds to localhost, disables usage telemetry and retains CORS/XSRF protection. Use one trusted local session; do not expose it publicly.
 
-Uploads stay in process memory and are not saved by the app. Clear them when finished; secure memory erasure is not claimed. Only upload permitted images. Input limits, session lifecycle and the limits of protected-test detection are documented in [architecture](docs/architecture.md), [inference](docs/inference.md) and [reporting](docs/reporting.md).
+Full uploads stay in process memory. Clear them when finished. Only upload permitted images. Input limits, session lifecycle and the limits of protected-test detection are documented in [architecture](docs/architecture.md), [inference](docs/inference.md) and [reporting](docs/reporting.md).
 
-Human reviews and notes also stay in the current session. Save a decision explicitly, then download its JSON/CSV if needed. Exports include all saved revisions and notes, so enter no private information. Changing inputs, models or categories clears associated reviews. Workspace navigation also clears current work, except a completed batch and its saved reviews between Batch Inspection and Reports. A contextual sidebar notice explains the loss before navigation; it does not block the change or save unsaved edits. No database, feedback upload or automatic training is involved. [Review lifecycle and privacy limits](docs/milestone-5a-human-review.md).
+**[Visual memory](docs/interface.md#visual-memory-5g1)** is optional. Choose a reviewed region and confirm local retention explicitly. The crop expires after 30 days. The relative map and review snapshot last 90 days or 180 days from a confirmed reference action. Manage cases in Reports. Read the [local storage precautions](SECURITY.md) before saving.
+
+Use **[Find earlier maps](docs/interface.md#visual-retrieval-5g2)** in Reports for selected earlier cases with independently checked positioning. Try **[Generated maps](docs/model-catalog-demo.md#generated-map-retrieval)** in Demo without weights or saved cases. Overlap describes the maps only.
+
+In Inspect, [compare a current map](docs/interface.md#current-map-in-inspect-5g3)
+without saving it. In Reports, [filter the library](docs/interface.md#case-library-5g4),
+[vary hypothetical rates](docs/reporting.md#rate-ranges-5i) or
+[check review capacity](docs/reporting.md#review-capacity-5i). Demo shows
+[retrieval failures](docs/retrieval-evaluation.md) and
+[regional intensity](docs/reporting.md#regional-intensity-5h) on generated inputs.
+
+Editable human reviews and notes stay in the current session. Save a decision explicitly, then download its JSON/CSV if needed. Exports include all saved revisions and notes, so enter no private information. Changing inputs, models or categories clears associated session reviews. Workspace navigation also clears current work, except a completed batch and its saved reviews between Batch Inspection and Reports. A notice in the header explains which work will be cleared. Use **Lock navigation** while reviewing, then export saved reviews before leaving. Overview keeps daily counters in memory. Reviews are never sent to a cloud service or used for automatic training. [Review lifecycle and privacy limits](docs/milestone-5a-human-review.md).
+
+**[Local inspection history](docs/interface.md#local-inspection-history-5l)** starts off. Open **Overview → Inspection history** to browse the current workspace. Select **Enable saving this session** to keep future scores, method identities, counts and timings in local SQLite. Images, filenames and notes stay out of history. Use Reports to filter by run ID, date or processing outcome, export selected readings as CSV or JSON and delete saved records. Records have no automatic expiry.
 
 ## Tests and CI
 

@@ -201,6 +201,7 @@ def test_interrupted_terminal_state_is_immediate_and_clear_allows_one_new_run(
     def execute(self, plan, progress=None):
         calls.append(plan.batch_id)
         if interrupt:
+            progress(1, len(plan.items), "inspected")
             raise ValueError("Synthetic backend detail must not be displayed")
         return original(self, plan, progress)
 
@@ -208,13 +209,16 @@ def test_interrupted_terminal_state_is_immediate_and_clear_allows_one_new_run(
     button(at, "Run batch inspection").click().run()
     assert not at.exception and len(calls) == 1
     assert button(at, "Run batch inspection").disabled
+    assert at.session_state["fv_activity"].inputs == 0
     assert "batch_report" not in at.session_state and "batch_exports" not in at.session_state
     marker = at.session_state["batch_started"]
     errors = [e.value for e in at.error]
     assert any("previous run" in e for e in errors)
     assert all("Synthetic backend detail" not in e for e in errors)
-    for _ in range(2):
-        at.run()
+    assert any("EXECUTION_ERROR" in e and "1 row confirmed" in e for e in errors)
+    assert any(at.session_state["batch_attempt"] in e for e in errors)
+    for permission in (False, True):
+        at.checkbox(key="batch_ack").set_value(permission).run()
         assert button(at, "Run batch inspection").disabled and len(calls) == 1
         assert at.session_state["batch_started"] == marker
         assert [e.value for e in at.error] == errors
@@ -231,4 +235,5 @@ def test_interrupted_terminal_state_is_immediate_and_clear_allows_one_new_run(
     at.selectbox("workspace_page").set_value("Reports").run()
     at.selectbox("workspace_page").set_value("Batch inspection").run()
     assert len(calls) == 2 and at.session_state["batch_report"] is report
+    assert at.session_state["fv_activity"].inputs == 3
     assert at.session_state["fv_review_batch_bundle"] is saved

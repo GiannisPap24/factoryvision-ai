@@ -12,6 +12,15 @@ FIXTURE = Path(__file__).parent / "fixtures" / "synthetic-manifest.json"
 
 
 @pytest.fixture(autouse=True)
+def isolate_probe_audit(monkeypatch):
+    # A developer's opt-in directory must never become the test application's log.
+    monkeypatch.delenv("FACTORYVISION_PROBE_AUDIT_DIR", raising=False)
+    monkeypatch.delenv("FACTORYVISION_PROBE_REFERENCE_DIR", raising=False)
+    monkeypatch.delenv("FACTORYVISION_PROBE_REQUIRE_LOGIN", raising=False)
+    monkeypatch.delenv("FACTORYVISION_PROBE_ARCHIVE_DIR", raising=False)
+
+
+@pytest.fixture(autouse=True)
 def no_network(monkeypatch):
     def forbidden(*args, **kwargs):
         raise AssertionError("Network access is forbidden in the default test suite.")
