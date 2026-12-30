@@ -113,7 +113,19 @@ $env:UV_PROJECT_ENVIRONMENT = Join-Path (Get-Location) '.venv-31410'
 ## Workflow
 
 `.github/workflows/verify.yml` uses normal push and pull-request triggers,
-`windows-2025`, a 30-minute timeout and cancellation of superseded runs.
+`windows-2025` and cancellation of superseded runs. The **45-minute job timeout**
+covers setup, the entire test suite selected by CI, packaging and the fresh
+installation check. It leaves individual test and worker deadlines unchanged.
+
+On the [PR #20 merge](https://github.com/GiannisPap24/factoryvision-ai/actions/runs/52795337319),
+the [first](https://github.com/GiannisPap24/factoryvision-ai/actions/runs/52795337319/job/163418871921)
+and [second](https://github.com/GiannisPap24/factoryvision-ai/actions/runs/52795337319/job/163437924154)
+attempts reached 99% of pytest cases before the 30-minute limit expired.
+The [third attempt](https://github.com/GiannisPap24/factoryvision-ai/actions/runs/52795337319/job/163456606270)
+passed on the same commit. The extra 15 minutes allow for runner speed
+variation and the checks that follow pytest. For a cancelled job, check the
+Actions annotation for a timeout or a superseding run before retrying.
+
 Permissions are `contents: read`; checkout does not persist credentials.
 No privileged PR trigger, secret inputs, deployment, upload steps or shared cache
 are configured. uv's local download cache is confined to the disposable checkout;
