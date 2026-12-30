@@ -11,7 +11,17 @@ const modeNames = new Map([
 const UNKNOWN = "Not reported";
 
 // Keep only known labels. A capability is separate from the current setting.
-function showModes(panel, track) {
+const greekModes = new Map([
+    ["Continuous auto", "Συνεχής αυτόματη"],
+    ["Single-shot auto", "Αυτόματη ανά λήψη"],
+    ["Manual", "Χειροκίνητη"],
+    ["No control", "Χωρίς ρύθμιση"],
+    ["Not reported", "Δεν αναφέρεται"],
+    ["Available", "Διαθέσιμη"],
+    ["Not listed", "Δεν περιλαμβάνεται"],
+]);
+
+function showModes(panel, track, greek = false) {
     let exposure = UNKNOWN, focus = UNKNOWN, manual = UNKNOWN;
     if (track) {
         try {
@@ -28,13 +38,13 @@ function showModes(panel, track) {
     }
     for (const [key, label] of [["exposure", exposure], ["manual", manual], ["focus", focus]]) {
         const field = panel.querySelector(`[data-mode="${key}"]`);
-        const text = track ? label : "";
+        const text = track ? (greek ? greekModes.get(label) : label) : "";
         if (field.textContent !== text) field.textContent = text;
     }
     panel.hidden = !track;
 }
 
-const messages = {
+const englishMessages = {
     waiting: "Waiting for camera access. Check site permissions or select Upload.",
     denied: "Camera access denied\nSelect Upload to use a file. To retry, select Stop camera, "
         + "allow camera access in site settings, then select Restart camera.",
@@ -46,9 +56,29 @@ const messages = {
     still: "",
 };
 
-export default function cameraSignal({ parentElement }) {
+const greekMessages = {
+    waiting: "Αναμονή άδειας κάμερας. Έλεγξε τις άδειες ή επίλεξε Μεταφόρτωση.",
+    denied: "Άρνηση πρόσβασης στην κάμερα\nΕπίλεξε Μεταφόρτωση για αρχείο. Για νέα προσπάθεια, "
+        + "πάτησε Διακοπή κάμερας, επίτρεψε τη χρήση στις ρυθμίσεις του ιστοτόπου "
+        + "και πάτησε Επανεκκίνηση κάμερας.",
+    starting: "Αναμονή νέου καρέ. Διατήρησε ορατή την προεπισκόπηση.",
+    live: "Ζωντανή προεπισκόπηση",
+    paused: "Διακοπή προεπισκόπησης. Παύση λήψης μέχρι να φτάσει νέο καρέ.",
+    lost: "Απώλεια σήματος κάμερας. Σταμάτησε την κάμερα, σύνδεσέ την ξανά και επίλεξε Επανεκκίνηση κάμερας.",
+    unsupported: "Αδυναμία παρακολούθησης. Επίλεξε Μεταφόρτωση ή συμβατό πρόγραμμα περιήγησης.",
+    still: "",
+};
+
+export default function cameraSignal({ parentElement, data }) {
+    const greek = data?.greek === true;
+    const messages = greek ? greekMessages : englishMessages;
     const status = parentElement.querySelector('[role="status"]');
     const modes = parentElement.querySelector(".fv-camera-modes");
+    const headings = greek ? ["Έκθεση", "Χειροκίνητη έκθεση", "Εστίαση"]
+        : ["Exposure", "Manual exposure", "Focus"];
+    modes.querySelectorAll?.("dt").forEach((el, index) => { el.textContent = headings[index]; });
+    modes.setAttribute?.("aria-label", greek ? "Ρυθμίσεις κάμερας από τον περιηγητή"
+        : "Browser-reported camera modes");
     const root = parentElement.closest(".st-key-fv-live-camera");
     if (!root) {
         status.textContent = messages.unsupported;
@@ -157,7 +187,7 @@ export default function cameraSignal({ parentElement }) {
         const state = signal();
         const live = state === "live";
         preview?.toggleAttribute("data-fv-live", live);
-        if (status.dataset.signal !== state) {
+        if (status.dataset.signal !== state || status.textContent !== messages[state]) {
             status.dataset.signal = state;
             status.textContent = messages[state];
         }
@@ -166,7 +196,7 @@ export default function cameraSignal({ parentElement }) {
             lastModeCheck = null;
         } else if (live && (lastModeCheck === null || performance.now() - lastModeCheck >= 1000)) {
             lastModeCheck = performance.now();
-            showModes(modes, track);
+            showModes(modes, track, greek);
         }
         return live;
     }

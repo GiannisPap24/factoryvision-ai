@@ -2,10 +2,10 @@
 
 from hashlib import sha256
 
-import streamlit as st
 from PIL import Image, ImageStat
 
-from factoryvision.app import trace_ui
+from factoryvision.app import language, trace_ui
+from factoryvision.app.localized import st
 from factoryvision.inference import inspection_access as access
 from factoryvision.inference import manual_store, reinspection, traceability, uploads, visual_store
 
@@ -181,12 +181,18 @@ def render(root, entry, *, image=None, token=None):
             _receipt()
         st.write(f"{record.action} · {record.conclusion}")
         st.caption(
-            f"Human conclusion · {record.author or 'Local owner'} · "
-            f"{visual_store.utc(record.saved)}"
+            language.message(
+                "Human conclusion · {} · {}",
+                record.author or language.label("Local owner"),
+                visual_store.utc(record.saved),
+            )
         )
         st.caption(
-            f"After · Shift {record.production.shift} · {record.production.method} · "
-            "Capture and alignment confirmed by reviewer."
+            language.message(
+                "After · Shift {} · {} · Capture and alignment confirmed by reviewer.",
+                record.production.shift,
+                language.label(record.production.method),
+            )
         )
     if not entry.has_crop:
         st.caption("The original crop window has closed. No comparison is available.")

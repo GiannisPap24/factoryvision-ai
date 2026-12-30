@@ -5,8 +5,7 @@ from collections import Counter
 from dataclasses import dataclass, replace
 from pathlib import Path
 
-import streamlit as st
-
+from factoryvision.app.localized import st
 from factoryvision.inference import defect_memory as memory
 from factoryvision.inference import inspection_history as history
 from factoryvision.inference import review

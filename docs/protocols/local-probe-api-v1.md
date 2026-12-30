@@ -7,6 +7,10 @@ of the five built-in PNGs. No endpoint accepts user images, filenames, URLs,
 weights, Python code, model selections or device commands. The worker returns
 scalar readings only. Success measures software behavior only.
 
+The separate [6A.20 rehearsal](inference-rehearsal-v1.md) restricts requests
+to one generated reference, checks two diagnostic roles and measures CPU and
+memory. Its routes and recovery records are separate from this protocol.
+
 ## Run the self-check
 
 From the [activated Windows environment](../development.md), run

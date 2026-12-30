@@ -166,9 +166,12 @@ def _decode(row, now, production=None, repair=None, causes=()):
     left, top, right, bottom = coordinates((w, h), box)
     _check(0 < cw <= min(right - left, MAX_CROP) and 0 < ch <= min(bottom - top, MAX_CROP))
     # Protected cases reference individually sealed crops by a random 16-byte handle.
-    stored_size = 16 if access.actor() else cw * ch * 3
+    stored_size = 16 if access.attributed_rows() else cw * ch * 3
     _check(size == (stored_size if now < saved + PHOTO else None))
-    _check((valid_alias(author) if access.actor() else author is None) and requested in (0, 1))
+    _check(
+        (valid_alias(author) if access.attributed_rows() else author is None)
+        and requested in (0, 1)
+    )
     _check(not requested or author)
     _check(production is None or production.operator == author)
     first = Observation(defect, severity)

@@ -141,7 +141,7 @@ def attach(db, kind, key, links):
 
 def _link(values):
     *parts, operator = values
-    if not (valid_alias(operator) if access.actor() else operator is None):
+    if not (valid_alias(operator) if access.attributed_rows() else operator is None):
         raise InvalidTrace("Invalid production record.")
     return Link(Trace(*parts), operator)
 

@@ -6,6 +6,91 @@ dependencies (the default sync includes them) and select `.venv-31410` in VS Cod
 Workspace settings recommend the official OpenAI Codex extension, Python and Ruff.
 Tasks and debugging are explicit; opening the folder starts no application or experiment.
 
+## FactoryVision Development Toolkit
+
+Use the approved public checkout and its editable development environment.
+The application and full CI run without npm, axe-core or NVDA. The optional
+accessibility tools live in ignored `.tools/`. Do not copy their binaries
+into the app, source package or release evidence.
+
+### Accessibility preview
+
+Use the pinned npm package from the [axe-core registry entry](https://www.npmjs.com/package/axe-core/v/4.14.1).
+Run the install step once in a new tool directory on the development PC.
+
+```powershell
+npm.cmd install --prefix .tools/axe-core-4.14.1 --ignore-scripts --no-audit --no-fund --save-exact axe-core@4.14.1
+.venv-31410/Scripts/python.exe -I -B scripts/accessibility.py --port 8564
+```
+
+Open `http://127.0.0.1:8564`. The launcher verifies the local JavaScript
+digest, binds to loopback and runs the editable workbench with an empty
+temporary station. Use only generated images. Keep Camera off and leave
+personal files, real models and records out of the preview. Stop with Ctrl+C.
+An interrupted session can leave an ignored temporary directory.
+
+1. In Overview and Inspect, try EN and ΕΛ, light and dark, 1440 × 900 and
+   390 × 844 CSS pixels. Navigate by keyboard. Upload a generated frame,
+   verify that Run stays disabled and clear the frame.
+2. Read **Developer check** below the workspace. After each full render the checker
+   waits for workbench updates to settle and starts an [axe scan](https://github.com/dequelabs/axe-core/blob/develop/doc/API.md)
+   of the main document using WCAG A/AA tags through 2.2. The developer panel,
+   embedded frames and external asset preloading are excluded. Results stay
+   in the browser. **Locate** cycles through affected elements. Record the
+   screen, language, theme, dimensions, rule IDs and counts without copying
+   raw page content. Separate violations from rules requiring manual review.
+3. After resizing, scrolling, opening a dialog or changing a widget without
+   a full render, use **Scan this view again**. Wait for the new dimensions and
+   counts. An unavailable scan supplies no evidence. Check focus order,
+   keyboard traps, real zoom, speech and physical touch separately.
+
+For attended speech testing use the [official NVDA download](https://www.nvaccess.org/download/)
+and the [portable copy instructions](https://download.nvaccess.org/documentation/userGuide.html).
+On this development setup the verified installer was version 2026.3.3,
+signed by NV Access Limited, SHA-256
+`30825468ff67afa161c7be0ba28560faa5a93a16a99f7e374a0f966612aeeb8e`.
+Check the signature and digest for the selected release before setup. Use
+`--create-portable-silent` with `--portable-path` pointing to a **new**
+directory such as `.tools/nvda-2026.3.3`. Never reuse a populated target.
+Start the portable reader only during an attended check on the ordinary
+workbench. Check language changes, headings, upload names, model availability,
+errors and focus after clearing. Record what was actually announced.
+
+### Milestone reports and skills
+
+Set an optional short, public milestone code and load the reporting plugin
+on the selected pytest command. The full command under Offline acceptance
+already writes its own report and app SBOM.
+
+```powershell
+$env:FV_MILESTONE = 'TOOLKIT'
+.venv-31410/Scripts/python.exe -B -m pytest -p scripts.milestone -q tests/test_ci_contracts.py tests/test_development_toolkit.py
+```
+
+Use a code of up to 24 uppercase letters, digits, dots and hyphens starting
+with a letter or digit. The printed `.tmp/focused-<id>/` directory has
+its own `milestone.md`. A focused pass covers the selected tests only. All-skipped and collection-only results cannot establish a pass.
+See [CI evidence](ci.md#local-evidence-per-run) for the full check.
+Keep each run separate. Include the revision, local edits, verified results,
+unattended limits and next owner decision in the handoff.
+
+In a Codex session rooted at the checkout, use `$factoryvision-milestone` for
+implementation. The six companions in `.agents/skills/` cover separate tasks.
+
+| Skill | Outcome |
+|---|---|
+| `$factoryvision-roadmap` | Select the next feasible step and identify attended gates. |
+| `$factoryvision-ui-review` | Check the bilingual workbench, keyboard path and scan findings. |
+| `$factoryvision-release` | Verify source-only distributions, local CI and the dependency inventory. |
+| `$factoryvision-ai-validation` | Assess evidence and independence without exposing protected samples. |
+| `$factoryvision-industrial` | Rehearse offline station handoffs and recovery boundaries. |
+| `$factoryvision-handoff` | Summarize the matching run, scope, limitations and next decision. |
+
+Start a fresh session in the checkout if the new names are absent. The
+skills are repository instructions and stay outside distribution archives.
+See the [toolkit roadmap](roadmap.md#factoryvision-development-toolkit)
+for outstanding work.
+
 ## Offline acceptance
 
 ```powershell
@@ -19,6 +104,32 @@ subsequent checks use the populated cache. The command tests fabricated inputs,
 coverage, lint, format, lock, dependency compatibility, source-only distributions
 and an installed-wheel application from an empty directory. It writes only local
 ignored verification environments and builds. Review those before deleting them.
+
+## Offline evidence, integration and station checks
+
+```powershell
+.venv-31410/Scripts/python.exe -B -m pytest -q tests/test_offline_readiness.py tests/test_handoff_simulation.py tests/test_station_check.py
+```
+
+See the [three offline commands and their limits](protocols/offline-readiness.md).
+The full acceptance script exercises them again in the freshly installed
+wheel. An editable checkout is expected to fail the installed record check.
+Review the station profile alongside any lock or Python version change.
+
+### Station maintenance
+
+Review the [offline runbook](protocols/station-maintenance.md). For focused
+checks use only the generated proposals and temporary package fixtures.
+
+```powershell
+.venv-31410/Scripts/python.exe -B -m pytest -q tests/test_update_drill.py tests/test_station_health.py tests/test_proposal_check.py tests/test_handoff_restart.py tests/test_supervisor_drill.py tests/test_runtime_notices.py tests/test_station_center.py tests/test_station_check.py tests/test_handoff_simulation.py tests/test_offline_readiness.py tests/test_dataset_builder.py
+```
+
+The fresh installed check starts the synthetic sender and the supervisor
+exercise from separate Python entry points. It also checks the [runtime
+reference](licensing.md#runtime-inventory-reference) against the isolated
+app environment. Keep release comparisons out of the active installation.
+Compare only independently identified builds in a private local folder.
 
 ## Camera signal checks
 
@@ -84,6 +195,14 @@ exercises the same routes. Expect `"other_process_denials": 8` and
 Both commands open ephemeral loopback sockets and close them on exit.
 Run them separately from offline acceptance. Handler tests use in-memory requests. The
 installed smoke check exercises worker and journal recovery without HTTP calls.
+
+For [6A.20](protocols/inference-rehearsal-v1.md), run
+`python -I -m factoryvision.inference_rehearsal` separately on Windows in
+the activated installation. It opens temporary loopback listeners and uses
+disposable accounts. Check for `"duplicate_preserved": true`,
+`"reopened_status_only": true` and `"inference_executed": false`. The offline
+tests use the production handler in memory and inject owner process exits
+after reservation, dispatch, cancellation request and success.
 It checks that a fresh process refuses a joint workspace rollback. The smoke
 check, restart tests and session script point `LOCALAPPDATA` at temporary
 storage outside their disposable workspaces. Keep that isolation in place
@@ -135,6 +254,23 @@ full review capacity, unavailable files, interrupted writes, and replay
 across the last allowed segment. Compare the request evidence before
 and after a move. Test both a populated version 1 database and a fresh
 installation. Never point tests at operator storage.
+
+For [inspection recovery](protocols/inspection-backup-v1.md), run
+`tests/test_inspection_backup.py`, `tests/test_inspection_access.py` and
+`tests/test_distribution_privacy.py` on Windows. Use temporary enrolled
+stations, fabricated records and disposable keys. Compare source bytes
+after authentication, history order, all retained regions, links and
+attribution. Exercise expiry before publication, tampering, revoked roles,
+interruption, locked accounts and a new reader after durable readback.
+Keep a file verification distinct from an isolated restore.
+
+For the [two-PC rehearsal](protocols/station-migration-v1.md), run
+`tests/test_station_migration.py` with the inspection recovery checks.
+Use independent disposable folders and generated accounts only. Exercise
+locked receipt, scoped trial grants, cross-target mix-ups, rejected build
+or audit changes, expiry, full logs, interruption before activation and
+repeat handover. Check the installed command in fresh processes. Record
+a separate result for physical transfer and reboot.
 
 For [offline station replacement](protocols/local-probe-api-v1.md#offline-backup-and-station-replacement),
 use only synthetic diagnostics, throwaway keys and distinct temporary

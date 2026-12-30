@@ -1,7 +1,5 @@
 """Explicit synthetic validation demonstration with separate state and export namespace."""
 
-import streamlit as st
-
 from factoryvision import two_view_demo
 from factoryvision.app import (
     activity,
@@ -13,6 +11,7 @@ from factoryvision.app import (
     review_ui,
     study_ui,
 )
+from factoryvision.app.localized import st
 from factoryvision.demo import NOTICE, build_demo, csv_bytes, json_bytes
 
 

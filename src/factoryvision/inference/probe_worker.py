@@ -20,6 +20,8 @@ from factoryvision.robustness.cashew_isolated_ipc import _IpcWin32, _StartupEx
 _LIMITS = wi.Limits(process_mib=256, job_mib=256, deadline_seconds=5.0)
 _HANDLE_LIST = 0x20002
 _JOB_LIST = 0x2000D
+REHEARSAL_CPU_MS = 2000
+_PROCESS_TIME = 0x2
 _REPLY = struct.Struct("<dd")
 # The only variable argument is a validated condition. No client code, path or payload.
 _CHILD = """
@@ -36,10 +38,17 @@ except BaseException:
 
 
 @dataclass(frozen=True)
+class Usage:
+    user_cpu_ms: int
+    peak_job_bytes: int
+
+
+@dataclass(frozen=True)
 class Outcome:
     state: str
     readings: tuple[float, float] | None = None
     cleanup_confirmed: bool = True
+    usage: Usage | None = None
 
 
 def execution_deadline():
@@ -129,6 +138,44 @@ class _CaptureProcess(_IpcWin32):
         return Outcome("succeeded", readings)
 
 
+class _RehearsalProcess(_CaptureProcess):
+    """Add and read back a per-process user-time cap before creating the child."""
+
+    def configure(self, job, limits):
+        super().configure(job, limits)
+        info = wi._Extended()
+        info.basic.flags = wi._FLAGS | _PROCESS_TIME
+        info.basic.active = 1
+        info.basic.process_time = REHEARSAL_CPU_MS * 10_000
+        info.process_memory = limits.process_mib * wi.MIB
+        info.job_memory = limits.job_mib * wi.MIB
+        self.check(self.k.SetInformationJobObject(job, 9, c.byref(info), c.sizeof(info)), "set_cpu")
+        actual = self.query(job, 9, wi._Extended)
+        if (
+            actual.basic.flags != info.basic.flags
+            or actual.basic.active != 1
+            or actual.basic.process_time != info.basic.process_time
+            or actual.basic.job_time
+            or actual.process_memory != info.process_memory
+            or actual.job_memory != info.job_memory
+        ):
+            raise wi._Failure("cpu_verification")
+        self.job = job
+
+    def result(self):
+        # Windows enforces the time cap periodically. Also reject an over-budget reply.
+        ticks = self.query(self.job, 1, wi._Accounting).times[0]
+        peak = self.query(self.job, 9, wi._Extended).peak_job
+        if ticks < 0 or not 0 < peak <= _LIMITS.job_mib * wi.MIB:
+            return Outcome("failed")
+        if ticks >= REHEARSAL_CPU_MS * 10_000:
+            return Outcome("timed_out")
+        result = super().result()
+        if result.state != "succeeded":
+            return result
+        return Outcome("succeeded", result.readings, usage=Usage((ticks + 9999) // 10_000, peak))
+
+
 def _execute(api, job, condition, cancel, charge, deadline, frame):
     api.configure(job, _LIMITS)
     if cancel.is_set():
@@ -170,7 +217,7 @@ def _execute(api, job, condition, cancel, charge, deadline, frame):
     return Outcome("cancelled")
 
 
-def run(condition, cancel, charge, frame=None, *, deadline=None):
+def run(condition, cancel, charge, frame=None, *, deadline=None, rehearsal=False):
     """Only the supervisor can commit dispatch. Never publish before confirmed cleanup."""
     limit = execution_deadline()
     deadline = limit if deadline is None else min(limit, deadline)
@@ -181,7 +228,7 @@ def run(condition, cancel, charge, frame=None, *, deadline=None):
     require_pattern(condition, frame)
     if expired(deadline):
         return Outcome("timed_out")
-    api = _CaptureProcess()
+    api = _RehearsalProcess() if rehearsal else _CaptureProcess()
     job = None
     outcome = Outcome("unknown")
     try:

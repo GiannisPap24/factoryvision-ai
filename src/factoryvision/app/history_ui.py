@@ -4,9 +4,8 @@ import hashlib
 import re
 from datetime import UTC, datetime, timedelta
 
-import streamlit as st
-
 from factoryvision.app import memory_ui, trace_ui
+from factoryvision.app.localized import st
 from factoryvision.inference import history_export, history_summary
 from factoryvision.inference import inspection_access as access
 from factoryvision.inference import inspection_history as history

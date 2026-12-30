@@ -2,9 +2,8 @@
 
 from dataclasses import dataclass, field
 
-import streamlit as st
-
 from factoryvision.app import presentation
+from factoryvision.app.localized import st
 from factoryvision.inference import inspection_access as access
 from factoryvision.inference.batch import BatchReport
 from factoryvision.inference.reporting import (

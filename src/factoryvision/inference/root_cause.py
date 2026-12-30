@@ -143,7 +143,7 @@ def histories(db, now, limit, *, key=None):
         prior = rows.setdefault(parent, [])
         _check(len(rows) <= limit and index == len(prior) + 1)
         _check(0 < stamp <= now and (not prior or stamp >= prior[-1].stamp))
-        if access.actor():
+        if access.attributed_rows():
             _check(valid_alias(actor) and role in ("operator", "supervisor"))
         else:
             _check(actor is None and role == "owner")

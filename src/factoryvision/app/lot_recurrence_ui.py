@@ -4,8 +4,8 @@ from collections import Counter
 from hashlib import sha256
 from html import escape
 
-import streamlit as st
-
+from factoryvision.app import language
+from factoryvision.app.localized import st
 from factoryvision.inference import inspection_access as access
 from factoryvision.inference import lot_recurrence as lot
 from factoryvision.inference import visual_store
@@ -22,10 +22,19 @@ def _token(*values):
 
 
 def _label(s):
-    return (
-        f"{s.product} · {s.line} / {s.station} · {s.view} · Setup {s.setup} · "
-        f"{s.source} · {s.category} / {s.model} · {s.frame[0]} × {s.frame[1]} · "
-        f"Map {s.size[0]} × {s.size[1]} · {s.artifact[:12]}"
+    return language.message(
+        "{} · {} / {} · {} · Setup {} · {} · {} / {} · {} × {} · Map {} × {} · {}",
+        s.product,
+        s.line,
+        s.station,
+        s.view,
+        s.setup,
+        language.label(s.source),
+        s.category,
+        s.model,
+        *s.frame,
+        *s.size,
+        s.artifact[:12],
     )
 
 
@@ -43,13 +52,13 @@ def _register(rows, marks, scope):
     key = st.selectbox(
         "View to register",
         list(choices),
-        format_func=lambda k: (
-            f"{choices[k].lot} / {choices[k].serial} · Part {choices[k].part} · {k[:12]}"
+        format_func=lambda k: language.message(
+            "{} / {} · Part {} · {}", choices[k].lot, choices[k].serial, choices[k].part, k[:12]
         ),
         key=scope + "case",
     )
     row = choices[key]
-    st.text(f"{row.lot} / {row.serial} · Part {row.part} · {key[:12]}")
+    st.text(language.message("{} / {} · Part {} · {}", row.lot, row.serial, row.part, key[:12]))
     if key in marks:
         x, y, r, b = marks[key]
         st.caption(f"Registered · X {x}–{r}% · Y {y}–{b}%")
@@ -106,7 +115,11 @@ def _coverage(rows, marks=None):
     for name in dict.fromkeys(r.lot for r in rows):
         views = [r for r in rows if r.lot == name]
         status = Counter("Registered" if marks and r.key in marks else r.reason for r in views)
-        st.text(f"{name} · {len(views)} views · {len({r.serial for r in views})} item codes")
+        st.text(
+            language.message(
+                "{} · {} views · {} item codes", name, len(views), len({r.serial for r in views})
+            )
+        )
         st.caption(" · ".join(f"{key} {value}" for key, value in sorted(status.items())))
 
 
@@ -122,8 +135,9 @@ def _matrix(group):
                 f'<span aria-hidden="true" style="width:{n / total:.2%}"></span></td>'
             )
         rows.append(f'<tr><th scope="row">{name}</th>{"".join(cells)}</tr>')
+    description = language.message("Registered peaks for {}", group.lot)
     st.html(
-        f'<table class="fv-lot-map" aria-label="Registered peaks for {escape(group.lot)}">'
+        f'<table class="fv-lot-map" aria-label="{escape(description)}">'
         '<thead><tr><th scope="col">Region</th><th scope="col">Left</th>'
         '<th scope="col">Centre</th><th scope="col">Right</th></tr></thead>'
         f"<tbody>{''.join(rows)}</tbody></table>"
@@ -144,7 +158,11 @@ def _result(groups):
     )
     for column, group in zip(st.columns(2), groups, strict=True):
         with column:
-            st.text(f"{group.lot} · {group.usable}/{group.items} item codes counted")
+            st.text(
+                language.message(
+                    "{} · {}/{} item codes counted", group.lot, group.usable, group.items
+                )
+            )
             _matrix(group)
     shared = [lot.CELLS[i] for i in range(9) if all(g.counts[i] >= 2 for g in groups)]
     st.write(
@@ -155,12 +173,19 @@ def _result(groups):
         key = st.selectbox(
             "Counted view",
             list(choices),
-            format_func=lambda k: (
-                f"{choices[k].lot} / {choices[k].serial} · {lot.CELLS[choices[k].cell]}"
+            format_func=lambda k: language.message(
+                "{} / {} · {}",
+                choices[k].lot,
+                choices[k].serial,
+                language.label(lot.CELLS[choices[k].cell]),
             ),
         )
         r = choices[key]
-        st.text(f"{r.lot} / {r.serial} · {lot.CELLS[r.cell]} · Case {r.key}")
+        st.text(
+            language.message(
+                "{} / {} · {} · Case {}", r.lot, r.serial, language.label(lot.CELLS[r.cell]), r.key
+            )
+        )
         st.caption("Use product search to review the retained case.")
 
 

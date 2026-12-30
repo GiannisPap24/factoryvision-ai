@@ -1,9 +1,8 @@
 """One disposable, synthetic retrieval exercise in Demo."""
 
-import streamlit as st
-
 from factoryvision import pattern_demo as demo
 from factoryvision.app import presentation
+from factoryvision.app.localized import st
 
 _FLAGS = "demo_memory_flags"
 

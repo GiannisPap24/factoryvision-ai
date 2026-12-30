@@ -1,7 +1,8 @@
 """Source-pixel inspection before resizing. No data leaves this viewer."""
 
-import streamlit as st
 from PIL import Image, ImageDraw
+
+from factoryvision.app.localized import st
 
 _OPEN = "fv_pixel_open"
 
@@ -16,16 +17,39 @@ def _toggle():
     st.session_state[_OPEN] = not st.session_state.get(_OPEN, False)
 
 
+def _step(key, delta, last):
+    if key in st.session_state:
+        st.session_state[key] = max(0, min(last, st.session_state[key] + delta))
+
+
 def _axis(column, label, extent, side):
     last = max(0, extent - side)
-    return column.slider(
-        label,
-        0,
-        max(1, last),
-        last // 2,
-        disabled=not last,
-        key=f"fv_pixel_{label[0]}_{side}_{last}",
-    )
+    key = f"fv_pixel_{label[0]}_{side}_{last}"
+    if key not in st.session_state:
+        st.session_state[key] = last // 2
+    value = column.slider(label, 0, max(1, last), disabled=not last, key=key)
+    return value, key, last
+
+
+def _steps(horizontal, vertical):
+    # The same bounded coordinates as the sliders, without precise dragging.
+    with st.container(key="fv-pixel-steps", horizontal=True, gap="xsmall"):
+        for (value, key, last), delta, direction, label, help_text in (
+            (horizontal, -1, "back", "Left", "Move left one pixel"),
+            (horizontal, 1, "forward", "Right", "Move right one pixel"),
+            (vertical, -1, "upward", "Up", "Move up one pixel"),
+            (vertical, 1, "downward", "Down", "Move down one pixel"),
+        ):
+            st.button(
+                label,
+                icon=f":material/arrow_{direction}:",
+                key=f"{key}_{direction}",
+                help=help_text,
+                disabled=not 0 <= value + delta <= last,
+                on_click=_step,
+                args=(key, delta, last),
+                width="stretch",
+            )
 
 
 def _context(image, box):
@@ -64,8 +88,10 @@ def inspect(image):
             "Detail size (px)", (64, 128, 256, 512, 1024), value=256, key="fv_pixel_size"
         )
         first, second = st.columns(2)
-        x = _axis(first, "X origin (px)", image.width, side)
-        y = _axis(second, "Y origin (px)", image.height, side)
+        horizontal = _axis(first, "X origin (px)", image.width, side)
+        vertical = _axis(second, "Y origin (px)", image.height, side)
+        _steps(horizontal, vertical)
+        x, y = horizontal[0], vertical[0]
         box = x, y, min(x + side, image.width), min(y + side, image.height)
         with image.crop(box) as crop:
             st.image(
@@ -84,6 +110,6 @@ def inspect(image):
                 alt="Yellow rectangle on the complete input",
             )
         st.caption(
-            "The crop is scaled to this screen. Use arrow keys on the X and Y sliders "
+            "The crop is scaled to this screen. Use the buttons or the slider arrow keys "
             "to move by one pixel. Readings and inspection still use the full input."
         )

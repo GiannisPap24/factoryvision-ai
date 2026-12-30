@@ -74,6 +74,8 @@ def test_forbid_history_files_and_sqlite_sidecars(tmp_path, kind):
         "inspections.sqlite3-journal": b"private",
         "records/activity-0001.FVAC": b"private",
         "records/station.FVBK": b"private",
+        "records/shift.FVI5": b"private",
+        "docs/shift.fvi5.partial": b"partial",
     }
     findings = module.inspect_distribution(archive_at(tmp_path, records, kind))["findings"]
     assert {f["member"] for f in findings if f["rule"] == "forbidden-member"} == set(records)

@@ -107,6 +107,13 @@ def _exclusive(path):
 
 
 @dataclass(frozen=True)
+class RehearsalSeal:
+    """6A.20 journals have a separate digest domain, even after a directory rename."""
+
+    path: Path
+
+
+@dataclass(frozen=True)
 class WorkbenchSeals:
     workspace: Path
     profile: Path
@@ -124,6 +131,8 @@ def _audit(path, checkpoint, *, new=False):
 def _checkpoints(checkpoint, *, new=False, readonly=False):
     """Keep earlier bindings distinct. Never create missing files on reopen."""
     paths = () if checkpoint is None else (checkpoint,)
+    if isinstance(checkpoint, RehearsalSeal):
+        paths = (checkpoint.path,)
     if isinstance(checkpoint, WorkbenchSeals):
         paths = (checkpoint.workspace, checkpoint.profile)
     with ExitStack() as stack:
@@ -148,6 +157,13 @@ def _binding(path, witness, seals):
     if len(seals) == 2:
         return ("workbench-v2", _location(path).hex(), *ids)
     return ids
+
+
+def _journal_binding(path, witness, seals, checkpoint):
+    files = _binding(path, witness, seals)
+    if isinstance(checkpoint, RehearsalSeal):
+        return ("inference-rehearsal-v1", _location(path).hex(), *files)
+    return files
 
 
 def _digest(identity, binding, records):
@@ -232,7 +248,7 @@ def initialize(path, *, checkpoint=None):
         db.execute(_HEADER)
         db.execute(_TABLE)
         db.execute("INSERT INTO owner_v1 VALUES (?)", (identity,))
-        binding = _binding(path, witness, seals)
+        binding = _journal_binding(path, witness, seals, checkpoint)
         digest = _digest(identity, binding, {})
         head = audit.append(digest) if audit else digest
         for file in reversed(seals):
@@ -401,7 +417,9 @@ def open_store(path, identity, *, checkpoint=None):
         _checkpoints(checkpoint) as seals,
         _audit(path, checkpoint) as audit,
     ):
-        store = _Store(db, guard, identity, _binding(path, witness, seals), seals, audit)
+        store = _Store(
+            db, guard, identity, _journal_binding(path, witness, seals, checkpoint), seals, audit
+        )
         if seals:
             store.location = _observe(path, identity, store.binding, store.records, store.digest)
         try:

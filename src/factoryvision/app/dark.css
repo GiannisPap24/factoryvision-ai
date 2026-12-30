@@ -1,0 +1,153 @@
+<style>
+/* Loaded only for this session. Streamlit also mounts listboxes and dialogs
+   outside stMain. Keep media, chart marks and generated overlays untouched. */
+:root {
+  color-scheme:dark;
+  --palette-canvas:#10151E;
+  --palette-workspace:#10151E;
+  --palette-surface:#182231;
+  --palette-surfaceSecondary:#202D40;
+  --palette-diagnostic:#18283B;
+  --palette-text:#F1F5FC;
+  --palette-muted:#B8C6D9;
+  --palette-border:#415167;
+  --palette-control:#879BB8;
+  --palette-primary:#91B7FF;
+  --palette-teal:#91B7FF;
+  --palette-hover:#C2D8FF;
+  --palette-hoverBg:#243552;
+  --palette-selected:#253E69;
+  --palette-focusLight:#FFD167;
+  --palette-focusDark:#FFD167;
+  --palette-disabled:#BBC8D9;
+  --palette-disabledBg:#2D394A;
+  --palette-disabledBorder:#56657A;
+  --palette-info:#C4D9FF;
+  --palette-infoBg:#192F50;
+  --palette-warning:#FFE09E;
+  --palette-warningBg:#402E15;
+  --palette-error:#FFC6C4;
+  --palette-errorBg:#472229;
+  --palette-success:#9CE6CD;
+  --palette-successBg:#113832;
+  --fv-matte:#0B111A;
+}
+.fv-workbench-header img {background:var(--fv-text);padding:3px;border-radius:4px;}
+body, [data-testid="stApp"], [data-testid="stMain"] {
+  background:var(--fv-canvas);color:var(--fv-text);
+}
+[data-testid="stAppViewContainer"], [data-testid="stDialog"] [role="dialog"],
+[data-testid="stPopoverBody"], [data-testid="stDialog"] [aria-modal="true"] {
+  background-color:var(--fv-workspace);color:var(--fv-text);
+}
+:is([data-testid="stMain"],[data-testid="stDialog"]) :is(h1,h2,h3,h4,h5,h6,
+  [data-testid="stWidgetLabel"],[data-testid="stMetricLabel"],[data-testid="stMetricValue"],
+  [data-testid="stExpander"] summary,[data-testid="stText"],[data-testid="stTable"]) {
+  color:var(--fv-text);
+}
+[data-testid="stMain"] :is([data-testid="stImageCaption"],[data-testid="stCaptionContainer"],
+  [data-testid="stRadioCaption"],[data-testid="stFileUploaderFileData"],[data-testid="stSliderTickBar"]) {
+  color:var(--fv-muted);opacity:1;
+}
+[data-testid="stMain"] :is(hr,details,[data-testid="stForm"],[data-testid="stVerticalBlock"]) {
+  border-color:var(--fv-border);
+}
+[data-testid="stMain"] :is(a:not([role="button"]),[data-testid="stSliderThumbValue"]) {color:var(--fv-primary);}
+[data-testid="stMain"] :is(code,pre,kbd) {background-color:var(--fv-surfaceSecondary);color:var(--fv-text);}
+[data-testid="stMain"] table:not(.fv-region-grid) :is(td,th) {border-color:var(--fv-border);}
+[data-testid="stMain"] table:not(.fv-region-grid) th {color:var(--fv-text);background:var(--fv-surfaceSecondary);}
+[data-testid="stMain"] table:not(.fv-region-grid) td {color:var(--fv-text);}
+[data-testid="stMain"] [data-testid="stVegaLiteChart"] {background:#FFFFFF;border-radius:4px;}
+.fv-cost-pair i:first-child {background:var(--fv-warning);}
+.st-key-fv-shell .fv-region-grid .fv-share-4 {background:var(--fv-text);color:var(--fv-workspace);}
+
+/* Action, selection and inactive states. Leave the current route underlined. */
+:is([data-testid="stMain"],[data-testid="stDialog"]) :is(
+  button[kind="secondary"],button[kind="secondaryFormSubmit"],[data-testid="stPopoverButton"],
+  button[kind="minimal"],[data-testid="stBaseLinkButton-secondary"]) {
+  color:var(--fv-text);background:var(--fv-surface);border-color:var(--fv-control);
+}
+[data-testid="stMain"] :is(button[kind="tertiary"],[data-testid="stTooltipHoverTarget"] button:not([kind]),
+  [data-testid="stFileUploader"] button:not([kind]),[role="tab"]) {color:var(--fv-text);}
+:is([data-testid="stMain"],[data-testid="stDialog"]) :is(
+  button[kind="primary"],button[kind="primaryFormSubmit"],[data-testid="stBaseLinkButton-primary"]) {
+  background:var(--fv-primary);border-color:var(--fv-primary);color:var(--fv-workspace);
+}
+[data-testid="stMain"] :is(button[kind="primary"],button[kind="primaryFormSubmit"]):enabled:hover {
+  background:var(--fv-hover);border-color:var(--fv-hover);
+}
+[data-testid="stMain"] [data-testid="stExpander"] details:open > summary {
+  background:var(--fv-surfaceSecondary);color:var(--fv-text);border-color:var(--fv-border);
+}
+[data-testid="stMain"] :is(button[kind="secondary"],button[kind="tertiary"],[role="tab"]):enabled:hover,
+[data-testid="stMain"] [data-testid="stExpander"] summary:hover {
+  color:var(--fv-hover);background:var(--fv-hoverBg);
+}
+[data-testid="stMain"] [role="tab"][aria-selected="true"] {color:var(--fv-primary);border-color:var(--fv-primary);}
+[data-testid="stMain"] .st-key-fv-route-current button:disabled {color:var(--fv-primary);}
+[data-testid="stMain"] :is(button[kind="secondary"],button[kind="secondaryFormSubmit"],
+  button[kind="primary"],button[kind="primaryFormSubmit"]):disabled {
+  opacity:1;color:var(--fv-disabled);background:var(--fv-disabledBg);border-color:var(--fv-disabledBorder);
+}
+[data-testid="stMain"] :is([data-testid="stRadioOption"],[data-testid="stCheckbox"] label) {
+  color:var(--fv-text);
+}
+[data-testid="stMain"] :is([data-testid="stRadioOption"],[data-testid="stCheckbox"] label):has(input:checked) {
+  color:var(--fv-hover);
+}
+[data-testid="stMain"] :is([data-testid="stRadioOption"],[data-testid="stCheckbox"] label):has(input:disabled) {
+  color:var(--fv-disabled);opacity:1;
+}
+
+/* Native fields, expanded options and file controls. */
+[data-testid="stMain"] :is([role="group"]:has(input:not([type="range"])),[data-testid="stNumberInputContainer"],
+  [data-testid="stTextInputRootElement"],[data-testid="stTextArea"] :has(> textarea),
+  [data-testid="stFileUploaderDropzone"],[data-testid="stFileChip"]) {
+  color:var(--fv-text);background:var(--fv-surface);border-color:var(--fv-control);
+}
+[data-testid="stMain"] :is(input,textarea,[role="group"] button,[data-testid="stNumberInput"] button,
+  [data-testid="stTextInput"] button) {
+  color:var(--fv-text);background-color:transparent;caret-color:var(--fv-primary);
+}
+[data-testid="stMain"] :is(input,textarea)::placeholder {color:var(--fv-muted);opacity:1;}
+[data-testid="stMain"] :is(input,textarea):disabled {
+  color:var(--fv-disabled);-webkit-text-fill-color:var(--fv-disabled);opacity:1;
+}
+[data-testid="stMain"] [data-tag] {background:var(--fv-selected);color:var(--fv-text);}
+[data-testid="stMain"] [data-tag] button {color:var(--fv-text);}
+[data-rac][role="listbox"],[data-rac]:has(> [role="listbox"]),[data-rac][role="option"] {
+  background:var(--fv-surface);color:var(--fv-text);border-color:var(--fv-control);
+}
+[data-rac][role="option"][aria-selected="true"] {background:var(--fv-selected);font-weight:600;}
+[data-rac][role="option"]:is([data-focused],:hover) {
+  background:var(--fv-hoverBg);outline:2px solid var(--fv-focusLight);outline-offset:-3px;
+}
+[data-testid="stAlertContainer"] {background:var(--fv-infoBg);color:var(--fv-info);}
+[data-testid="stAlertContainer"]:has([data-testid="stAlertContentSuccess"]) {background:var(--fv-successBg);color:var(--fv-success);}
+[data-testid="stAlertContainer"]:has([data-testid="stAlertContentWarning"]) {background:var(--fv-warningBg);color:var(--fv-warning);}
+[data-testid="stAlertContainer"]:has([data-testid="stAlertContentError"]) {background:var(--fv-errorBg);color:var(--fv-error);}
+[data-testid="stAlertContainer"] [data-testid^="stAlertContent"] {color:inherit;}
+
+[data-testid="stFileChip"] [data-testid="stFileChipName"] {color:var(--fv-text);}
+[data-testid="stFileChip"] [data-testid="stFileChipName"] + div {color:var(--fv-muted);}
+[data-testid="stFileChip"] button[kind="minimal"] {background:transparent;}
+/* Streamlit 1.66 renders the switch track beside its visually hidden input.
+   Maintain knob position and the native checked, disabled and focus semantics. */
+[data-testid="stCheckbox"] label:has([role="switch"]) > div:not([data-testid]) {
+  background:var(--fv-border);outline:1px solid var(--fv-control);
+}
+[data-testid="stCheckbox"] label:has([role="switch"]:checked) > div:not([data-testid]) {
+  background:var(--fv-primary);outline-color:var(--fv-primary);
+}
+[data-testid="stCheckbox"] label:has([role="switch"]:checked) > div:not([data-testid]) > div {
+  background:var(--fv-workspace);
+}
+/* Preserve the native gradient's filled fraction. Distinguish the slider
+   thumb against both the blue segment and the unfilled track. */
+[data-testid="stSlider"] [role="group"] > [data-orientation] > div:not([data-rac],[data-testid]) {
+  background-color:var(--fv-control);
+}
+[data-testid="stSlider"] [data-rac]:has(> div > input[type="range"]) {
+  background-color:var(--fv-primary);box-shadow:0 0 0 2px var(--fv-workspace),0 0 0 3px var(--fv-primary);
+}
+</style>

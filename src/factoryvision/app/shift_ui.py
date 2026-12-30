@@ -2,9 +2,9 @@
 
 from hashlib import sha256
 
-import streamlit as st
 from PIL import ImageDraw
 
+from factoryvision.app.localized import st
 from factoryvision.inference import inspection_access as access
 from factoryvision.inference import shift_check as shift
 

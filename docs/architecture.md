@@ -113,6 +113,14 @@ journal and its companion digest. `inference/probe_worker.py` measures a
 fixed frame in a separate Windows job. It reuses the bounded Windows handle
 and cleanup helpers. The API has no path to a real inference adapter.
 
+The separate [6A.20 rehearsal](protocols/inference-rehearsal-v1.md) uses
+`inference_rehearsal.py` for the opt-in listener and disposable self-check.
+`inference/api_rehearsal.py` verifies both diagnostic roles, the fixed program
+and generated pattern, then binds one request to its own journal and receipt.
+It reuses the probe caller checks, admission lock, cancellation and worker.
+The rehearsal also verifies user CPU limits and resource readings. Recovery
+can mark an interrupted request and expose status only.
+
 `inference/probe_access.py` issues [separate credentials](protocols/local-probe-api-v1.md#caller-permissions)
 for reading, submitting and cancelling. The HTTP handler compares the supplied
 credential against in-memory digests and checks the requested operation.
@@ -217,6 +225,66 @@ at 128 MiB. A read may materialize that whole database in memory.
 The owner paths described below remain available only in an unenrolled
 workspace. See [operator roles](interface.md#inspection-accounts-5g7)
 and [recovery limits](../SECURITY.md#inspection-station-recovery).
+
+## Inspection backup and recovery (5G.12)
+
+The offline [inspection backup console](protocols/inspection-backup-v1.md)
+authenticates two inspection roles. `inference/inspection_backup.py` keeps
+one [read-only SQLite](https://www.sqlite.org/uri.html) transaction open
+from source validation through verified publication. It shares the 6A
+cipher provider and uses a separate inspection format and key.
+`inference/inspection_snapshot.py` streams explicit logical rows and
+referenced crop bytes. The same validators check detached enrolled rows
+without creating a session. A restore binds to a new station and compares
+the committed logical digest and metadata before enabling administrator
+access. Credentials and dashboard comparison status stay behind.
+
+## Station migration rehearsal (5G.13)
+
+The [migration console](protocols/station-migration-v1.md) generates a
+disposable protected station with fixed synthetic roles and an original
+test pattern. `inference/station_migration.py` binds the encrypted copy
+to the installed build and checks the exact fixture and source events
+before calling the disabled restore stage shared with 5G.12. A digest
+of the receiving station marker and transfer ID identifies the target.
+
+The normal roster stays disabled. Scoped trial sessions can read the
+generated case as a reader, exercise denied access and record outcomes.
+They cannot manage accounts. The write transaction rechecks the grants,
+logical snapshot, retention and event prefix before and after promoting
+the two fresh credentials. A final committed read yields a repeatable
+receipt. The active station and synthetic diagnostic service stay separate.
+
+## Station maintenance
+
+The [maintenance CLI](protocols/station-maintenance.md) shares the installed
+identity calculation with `station_check`. `release_pair` checks packaged
+bytes and `update_drill` operates a disposable selector. No change reaches
+the launcher or a live database. The pure `station_health` domain module
+checks supplied counts and `incident_brief` renders fixed actions.
+`handoff_restart` reuses the temporary integration journal in child
+processes. Only the custody command loads the 5K proposal validator.
+These commands run independently of Streamlit sessions.
+
+`supervisor_drill` uses separate supervisor and restart interpreters.
+The supervisor publishes one local checkpoint after each selected
+commit. Restart reads the published checkpoint and journal, validates
+the scripted prefix and simulates manual startup without journal writes.
+The parent verifies both the exact prefix and the absence of replay.
+`runtime_notices` compares the current interpreter's metadata directories
+to the packaged Windows reference without importing the dependencies.
+The new controls share the existing Releases and Recovery tests role
+checks and revalidate the session before displaying a result.
+
+The [Station Health Center](interface.md#station-health-center) in
+`app/station_center.py` calls the same check functions directly. The
+Overview and administration routes resolve the live role on the server.
+Window review and proposal checks use the operations and dataset export
+permissions respectively. Protected downloads revalidate the session on
+delivery. The app keeps the latest operating summary in session state
+and invalidates it when the reference or installed identity changes.
+Changing the uploaded proposal resets both consent and receipt results.
+The installed reference check runs only inside the center.
 
 ## Operations dashboard (V3.1)
 
@@ -352,6 +420,16 @@ competing submissions fail closed. Commit binds the displayed version,
 observation and attestations. Reveal requires the caller's own receipt
 and a complete request. Supervisor reports suppress partial answers.
 No crop copy or outcome is added to the inspection, model or review history.
+
+On blind selection and commitment only, the access layer supplies
+`inference/blind_eligibility.py` with the current station transaction.
+It queries read-only copies of the protected manual and scalar history
+stores one at a time. It checks attribution against the roster, including
+disabled identities, and returns matching item keys to the eligibility
+filter. The filter follows linked part numbers and product, lot and serial
+triples across the retained visual inventory. It keeps this set in memory
+for that action. No new permission, persistent index or crop read from
+manual storage is needed.
 
 ## Root cause analysis (5G.11)
 
@@ -723,6 +801,21 @@ the source `.streamlit/config.toml` carries the same theme for direct developmen
 Static CSS only targets documented keyed-container classes and semantic elements.
 It supplies card surfaces, focus/selection cues, wrapped labels and contained table
 scrolling; no untrusted HTML, external fonts or UI dependencies are introduced.
+
+For V3.3, `app/widget_accessibility.js` extends the native Streamlit 1.66
+widgets where the Python API lacks a button label or scroll-container tab
+order. It sets the group role on the labelled upload zone and on each
+labelled file chip that lacks a role. This associates the native file name
+and size with Remove without adding a tab stop. The Greek upload button gets
+a programmatic name that CSS also uses for its visible text. The observer
+preserves the separate native add and remove actions. It makes the two
+catalog table viewports named keyboard regions only while they overflow.
+Resize and mount observers handle reflow, disclosure and rerender.
+Changing language replaces the observers. Only the fixed locale and packaged
+script enter the executable markup. The script reads no files, filenames,
+table values or camera frames and registers no keyboard handlers.
+The Pixel detail shortcut inherits its button's text color at full opacity
+on the same surface. Streamlit still handles Alt+I in both directions.
 
 Inspect permits one compatible method; Compare permits several. Both use the
 original adapters. Page/category changes reset uploads, results and consent. The

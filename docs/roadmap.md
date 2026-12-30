@@ -6,6 +6,222 @@ passed. At that checkpoint, platform access and destination verification were st
 The later community announcements are recorded below.
 Completion of an engineering milestone does not reverse a scientific integrity gate.
 
+## Next work after V3.1
+
+[PR #19](https://github.com/GiannisPap24/factoryvision-ai/pull/19) integrated the V3.1
+workflows into main at `483ce9ad94beb15b51b8a0b0ecfca38e10565fd3`.
+[Windows verification](https://github.com/GiannisPap24/factoryvision-ai/actions/runs/52622608112)
+passed 3,109 tests with 13 optional ONNX skips and combined coverage of
+23,535 / 24,256 (97.02753958%). This closes the Git checkpoint below. The local
+review entries record implementation history. Physical trials, scientific
+validation and deployment decisions are still separate.
+
+The following sequence starts with V3.2. Pursue the
+5F-A evidence review in parallel where permitted. The detailed gates at the
+end of this document apply throughout.
+
+| Order | Work | What to verify |
+|---|---|---|
+| 1 | [**V3.2 · Greek and English**](interface.md#greek-and-english-v32) (local implementation) | Start in Inspect and Reports, then cover the other six workspaces, sign-in and role-specific views. Switch language in session without losing frames, selections, drafts or permissions. Check Greek accents, long labels, decimals, error messages and keyboard operation. Keep codes, model identity, numeric values and machine-readable exports stable. |
+| 2 | [**V3.3 · Dark mode and accessibility**](interface.md#appearance-and-accessibility-v33) (local implementation) | Verify both themes and languages on the station. Screen reader speech, real 200% and 400% browser zoom and physical touch remain open. |
+| 3 | [**5G.12 · Inspection backup and recovery**](protocols/inspection-backup-v1.md) (local implementation) | Test portable encrypted backups for enrolled inspection stations. Verify completeness, custody, retention and isolated restore of cases, histories, attribution and product links. Keep the active installation untouched. Distinguish a verified copy from a successful drill and from 6A synthetic backups. |
+| 4 | [**5G.13 · Station migration**](protocols/station-migration-v1.md) (local implementation) | Rehearse transfer to another Windows station with synthetic records first. Verify access, new credentials, audit continuity, retention, recovery after interruption and handover before retiring the old station. |
+| 5 | [**6A.20 · Real inference API preparation**](protocols/inference-rehearsal-v1.md) (local implementation) | Design authorized inputs and artifact admission, identity, limits, CPU, memory and latency budgets. Simulate cancellation, interrupted work and recovery without replay. Real uploads and trained models stay separately gated. |
+| 6 | **5E · Physical checks** | With an operator and approved framing, repeat lighting with controlled exposure, blur, motion and device recovery. Verify recipes, positioning, registration and reference readings before shifts. Measure capture-to-decision time, retries and errors. |
+| 7 | [**5G / 5H / 5J · Supervised workflow trials**](protocols/workflow-trials.md) (software rehearsal available) | Verify retrieval with independently labelled cases, manual work, physical QR/barcode scanning, repairs, causes, lot alignment and separate blind reviews. Use measured review times for 5I. Before real 5K proposals document rights, custody, retention and group separation. |
+| 8 | [**5F-A · Independent data**](protocols/offline-readiness.md#5f-a-evidence-triage) (metadata checks available) | Resolve acquisition groups, exposure, rights, duplicates and labels. Keep the observed VisA test historical. |
+| 9 | **5F-B · Independent validation** (blocked) | With eligible data and separate authorization, freeze the protocol, then assess errors, localization, acquisition changes, out-of-distribution behavior and uncertainty. |
+| 10 | **5F-C · Supervised pilot** | Agree on a use case, costs, tolerance, supervision, escalation and stop conditions before a separately approved trial. |
+| 11 | [**6B · Industrial integrations**](protocols/offline-readiness.md#6b-simulated-handoffs) (local simulation) | Consider industrial cameras, sensors, PLCs, conveyors and ERP/MES. Simulate interruption, command duplication, logging and manual takeover before any equipment-specific approval. |
+| 12 | [**6C · Commercial readiness**](protocols/offline-readiness.md#6c-installation-check) (installed app check) | Plan installation, updates, maintenance, drift monitoring, licensing, privacy, support, manuals and incident response. Require independent evidence and a deployment-specific go/no-go decision. |
+
+### FactoryVision Development Toolkit
+
+This parallel work supports the milestones above. The
+[toolkit guide](development.md#factoryvision-development-toolkit) covers local setup,
+scope and interpretation. Only the developer workflow uses these tools.
+
+| Track | Local status | Next evidence |
+|---|---|---|
+| Toolkit 1 · Accessibility tools | Isolated axe-core and portable NVDA on the development PC | Reproduce the setup on a clean profile. Schedule speech checks in both languages with the operator. |
+| Toolkit 2 · Project skills | Six repository skills for roadmap, UI, release, AI validation, industrial simulation and handoff | Check discovery in a fresh session rooted in the checkout. Use the existing milestone skill for the overall workflow. |
+| Toolkit 3 · Accessibility checks | Automatic checks of rendered views in the developer preview, with a manual rescan and a control to locate each finding | Repeat the matrix below on widget upgrades. Expand coverage across role views, errors, dialogs, zoom and touch. |
+| Toolkit 4 · Release inventory | Offline CycloneDX app inventory and comparison with runtime notices in the Windows verification path | Review distribution rights, any missing notices and actual release files separately before bundling software. |
+| Toolkit 5 · Milestone reports | Each full run and opted-in focused test run writes a separate local summary | Attach the matching summary to the local handoff with the source revision, pending review and next decision. |
+| 6C · Windows installer and technical manual | Planned | Compare installer options, verify signatures, install and update on a clean station, rehearse rollback and removal with data preserved. Maintain Greek and English operating, troubleshooting, recovery and support instructions. |
+| 6B · Industrial communication simulator | Planned extension of offline handoffs | Select a protocol for the target station and rehearse timeouts, duplicates, ordering, restart, manual takeover and supervision against a local simulator before any live PLC, camera or line connection. |
+| 5K / 5F · Research tools | Deferred, separate environment | Consider CVAT for annotation and adjudication, FiftyOne for visual review and duplicate triage, DVC for data versioning and MLflow for experiment tracking. First document rights, custody, storage, access, exposure and group separation. Keep held-out material out of development previews and remote services. |
+
+**V3.3 accessibility corrections · local verification.** The axe-core 4.14.1
+repeat used the same empty Cashew station matrix. Eight workspaces × EN and ΕΛ ×
+light and dark × 1440 × 900 and 390 × 844 CSS pixels gave 64 distinct views.
+Views with an automatic violation fell from 20 to zero. The initial rule
+counts overlap.
+
+| Rule | Before | After | Additional verification |
+|---|---:|---:|---|
+| `button-name` | 12 | 0 | In Greek the upload button exposes the visible name. Enter opened the native file chooser for Inspect, Compare and Batch. Removing the sample restored the action. |
+| `color-contrast` | 8 | 0 | The disabled Models label in light Inspect and Compare uses opaque muted text. Selection and inference remain unavailable without verified artifacts. |
+| `scrollable-region-focusable` | 4 | 0 | Tab reached the narrow catalog metrics table. Arrow keys reached the last column and Tab left the region. Widening removed the extra tab stop. |
+
+Views needing manual checks fell from 28 to four. All four involved the same
+14 px catalog caption at phone width. The rendered text and background colors
+gave 7.34:1 in light mode and 10.56:1 in dark mode in both languages.
+Keep the scanner's manual flags visible. These 64 initial views exclude
+populated workflows, other roles and embedded frames.
+
+**V3.3 loaded images · local verification.** The separate axe-core 4.14.1
+check covered Inspect, Inspect with Pixel detail open, Compare and Batch
+across the same languages, themes and sizes. The 32 final scans reported
+zero violations and zero manual checks. Inspect and Compare used one generated
+640 × 400 image. Batch used two files, including one with a Greek name.
+
+| Finding | Verification with files selected |
+|---|---|
+| `aria-prohibited-attr` on the file chip | Each file exposes a group with its original name and size. Tab reaches each Remove button and then Add files. Enter removes just the selected file. |
+| `color-contrast` on Alt+I | The native shortcut opens and closes Pixel detail. Its text against the button surface measured 18.75:1 in light mode and 14.64:1 in dark mode. |
+| `color-contrast` on Pixel detail controls | The light theme also had violations on slider bounds and disabled axis labels. Active bounds measured 7.34:1 in light mode and 10.56:1 in dark mode. Sizes 256, 512 and 1024 exercised two, one and zero movable axes. |
+
+In an additional keyboard check, opening detail from Remove left only one
+pixel of Category in view. Axe requested a manual contrast check on that
+input. With the full field visible it passed at 18.75:1 in light mode and
+14.64:1 in dark mode. No rules were suppressed. Repeat the loaded checks
+after widget upgrades. Speech, real browser zoom and physical touch remain
+open.
+
+### V3.2 review scope
+
+The local build includes a session language selector, translated workspaces,
+sign-in and role views, camera guidance, manual region selection, charts,
+reports and diagnostics. Confirm the same synthetic frame, current selection,
+unsaved review and export content on an EN → ΕΛ → EN round trip. Exercise
+production codes that look like translatable labels. Check long warnings and
+the selection indicator at desktop and mobile widths. Native browser and
+Streamlit prompts can remain in English. Operator terminology review, assistive
+technology testing and attended device checks remain open.
+
+### V3.3 review scope
+
+The local control changes the session theme independently of language and
+role. Test switching during a synthetic review and with an uploaded fixture.
+Keep image pixels, heatmaps, measurements, draft text, permissions and
+exported data unchanged. Exercise the keyboard focus indicator, compact
+navigation, expanded image viewer, report controls and one-pixel buttons.
+Use the [interface guide](interface.md#appearance-and-accessibility-v33).
+
+For station acceptance, repeat the English and Greek paths with NVDA and
+actual browser zoom at 200% and 400%. Verify announced names, selected
+states, errors, focus order and recovery. Use a physical touch screen to
+check targeting, scrolling and precise positioning without dragging.
+Narrow browser windows cover reflow only. Keep the manual checks open
+until observed.
+
+### 5G.12 review scope
+
+The [offline console](protocols/inspection-backup-v1.md) requires an
+administrator and a supervisor to create an encrypted inspection copy.
+Verify the independent receipt, record counts and earliest retention
+deadline. Rebuild only into a new isolated Windows directory and check
+the stored records before enabling a fresh administrator credential.
+Synthetic tests cover attribution, history order, product links, reviews,
+repair crops, expiry, revoked access, damaged files and interrupted recovery.
+The dashboard cold-copy check and 6A diagnostic recovery remain separate.
+
+Real custody and disposal practices and an attended recovery exercise
+remain open.
+
+### 5G.13 review scope
+
+The [station migration console](protocols/station-migration-v1.md)
+generates a synthetic source and one reviewed, traceable part. Transfer
+the protected copy between matching Windows installations. Check the
+build, independent transfer ID, retained pixels, product link, audit
+continuity and original deadline. Receipt keeps ordinary sign-in locked.
+Handover tests both fresh credentials and role restrictions before
+committing activation. Local checks cover interruption, retry, tampering
+and audit capacity. The original source stays intact.
+
+An attended transfer between two physical Windows PCs, reboot, independent
+custody and operator sign-off remain open. No real transfer or retirement
+is approved.
+
+## 6A.20 · Inference API preparation · local review
+
+The [Windows rehearsal](protocols/inference-rehearsal-v1.md) checks two
+diagnostics roles, one fixed input and program, worker budgets and restart
+without replay. Only synthetic measurements are available. Real input
+access and model admission require separate approval and validation.
+
+**5E** is deferred. Resume the physical checks only with the operator
+present and the framing approved for that session.
+
+## 5G / 5H / 5J · Workflow rehearsal and 5I review times
+
+The [software rehearsal and field checklist](protocols/workflow-trials.md)
+cover traceable manual work, reinspection, suspected causes, repeat views,
+two lots and separate blind readings. Selection and commitment both check
+known involvement across retained records. The generated retrieval study
+remains separate from these workflows.
+
+[5I timed reviews](reporting.md#timed-reviews-5i) accepts anonymous
+whole-second entries for comparing hypothetical staffing scenarios.
+Only synthetic examples have been checked. Physical scanning, supervised
+repairs, lot registration, independent reviewer and retrieval evidence,
+and representative timings remain open.
+
+## 5F-A, 6B and 6C offline preparation
+
+The [offline checks](protocols/offline-readiness.md) flag missing Cashew
+evidence and acquisition overlap, simulate four interrupted or duplicated
+handoffs and compare an installed app with its record and an optional
+separately held baseline. **5F-B remains blocked.** No new data access,
+physical integration or deployment approval follows from these checks.
+
+## Station maintenance · 6C, 6B and 5K
+
+The [Station Health Center](interface.md#station-health-center) integrates
+these checks into Overview and Inspection access in Greek and English.
+The local owner can use all five tools. Supervisors review operating
+windows and proposal custody. Administrators compare releases and run
+the isolated recovery tests. Both roles can verify the installation.
+The eight workspaces and the offline [maintenance commands](protocols/station-maintenance.md)
+remain available. Synthetic runs can exercise the interface unattended.
+The field evidence and independent decisions below remain open.
+
+| Step | Local capability | Remaining evidence |
+|---|---|---|
+| 6C · Release comparison | Check pinned wheel copies, record integrity, protected changes and installed build identity before or after a switch. | Independent custody, code and dependency review, migration compatibility and deployment decision. |
+| 6C · Update and rollback | Rehearse seven transitions with disposable slots, a transactional selector and fictional records. Stop on changed records or missing fallback evidence. | Actual station handover, protected data restore, recovery time and acceptance by the operator. |
+| 6C · Operational monitoring | Check contiguous submitted windows against the station build, failure limits, interruptions and completion time budgets. | Representative observations and approved limits. Model drift needs independent study. |
+| 6C · Incident handover | Produce local Greek or English role checklists without raw counts or identifiers. | Named support contacts, escalation procedure and supervised closure. |
+| 6B · Sender interruption | Terminate a synthetic sender around commit and receipt boundaries. Preserve manual recovery without replay. | Actual transport, safety controls and equipment acceptance. |
+| 6B · [Supervisor loss](protocols/station-maintenance.md#6b-supervisor-loss) | Stop a disposable supervisor in five states. A separate interpreter reads the journal and last published checkpoint. Verify two holds and three manual starts without reissuing a request. | Independent custody, coordinated rollback, loss of power or the entire host, interlocks and operator acceptance. |
+| 6C · [Dependency inventory](protocols/station-maintenance.md#6c-runtime-packages-and-notices) | Compare metadata and accompanying notices for the 48 dependencies of the locked Windows app. Report differences, missing notices and additional distributions. | Dependency code review, vendored components, terms and redistribution decisions for the exact release. |
+| 5K · Proposal custody | Check current and parent version receipts, earliest expiry and changes of rights record offline. | Independent attestations, permitted custody and disposal. No training or evaluation grant. |
+
+**Local checkpoint after Station Health Center.** Both checks are available
+in the maintenance CLI and in the owner's and administrator's technical
+tools. The installed smoke test now runs both commands. The test scenarios
+use disposable local files. No device or model is involved. A successful
+software rehearsal leaves the attended checks and release decisions open.
+
+## Attended checks
+
+The owner can delegate station work to the named roles. Keep the owner’s
+release and access decisions separate from attendance.
+
+| Stage | What still needs people or hardware |
+|---|---|
+| 5E and 5E.4 | An operator confirms a safe frame for each session with the HP 320, a fixed reference and controlled lighting. Check exposure, motion, blur, device recovery and pre-shift positioning. |
+| V3.2 and V3.3 | Operators review terminology. A tester verifies speech with NVDA, actual 200% and 400% browser zoom, and targeting on a physical touch screen in both themes and languages. |
+| 5G.12 and 5G.13 | Administrator, supervisor and custodian rehearse protected recovery in isolation. Transfer synthetic records between two physical Windows PCs, reboot, verify credentials and obtain operator sign-off. Keep 6A diagnostic recovery separate. |
+| 5G, 5H, 5I and 5J | Operator and supervisor check approved parts, scanner, repair, lots, alignment and timings. Two eligible reviewers work separately. Real retrieval requires an independently labelled study. |
+| Later 5F-C and 6B | A supervised pilot or live equipment test needs site-specific authorization, on-site operators and agreed stop conditions. |
+
+Rights, prior exposure and study approval for 5F-A and 5K, approval for
+6A.20 real model admission, and the 6C licensing and release decisions can
+be reviewed remotely. A test requiring a device stays open until observed.
+
 ## V3.1 · Inspection operations · 2026-12-29
 
 The [5G.6 case workflow](interface.md#case-follow-up-5g6), **5G.6.1**,
@@ -68,7 +284,7 @@ and a distinct authorization before any evaluation or training.
 window with a keyboard shortcut. [Reports](interface.md#report-sections)
 separates daily work, statistics and research and retains the combined view.
 Measure capture-to-decision time during an attended station trial.
-Plan Greek and English controls, dark mode and touch layouts
+Exercise both languages in the local dark mode and touch layouts
 with keyboard, screen reader and zoom checks. Dashboard metrics
 distinguish runs, items, flags, human observations, pending and overdue work,
 reopenings and elapsed time to a second review. Compare shifts and product trends only
@@ -308,6 +524,11 @@ and restore it into a new workspace after retiring the old station. Earlier
 slots, recorded measurements and activity remain visible. Credentials are
 reset. Latest-copy selection and custody stay with the owner. The local
 implementation is ready for review.
+
+**Phase 20** adds an opt-in [inference API rehearsal](protocols/inference-rehearsal-v1.md)
+with a single authorized request. The owner can inspect a durable dispatch
+after interruption. Reopening grants status only. The local implementation
+is ready for review.
 
 Before any real input, decide how to authenticate people in the deployment
 and govern attribution, access and retention. Review independent custody,

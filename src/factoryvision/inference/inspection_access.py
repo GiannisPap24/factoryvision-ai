@@ -42,6 +42,8 @@ _PERMISSIONS = {
     "administrator": {"accounts", "audit"},
 }
 _CURRENT = ContextVar("inspection_identity", default=None)
+_VALIDATING_SEALED = ContextVar("inspection_sealed_format", default=False)
+_TRIAL = ContextVar("inspection_trial", default=None)
 _SESSIONS = WeakKeyDictionary()
 _LOCK = Lock()
 
@@ -59,6 +61,7 @@ class _Grant:
     salt: str
     deadline: float
     blind: bool = False
+    trial: tuple[str, str] | None = None
 
 
 def _event(state, actor, action, result, target=""):
@@ -89,11 +92,36 @@ def initialize(root, alias, password):
         _event(state, alias, "initialize", "ok")
 
 
+@contextmanager
+def _trial_credentials(transfer, station):
+    """Exercise staged passwords only inside a single verified rehearsal."""
+    token = _TRIAL.set((transfer, station))
+    try:
+        yield
+    finally:
+        _TRIAL.reset(token)
+
+
+def _session_accounts(state):
+    trial = _TRIAL.get()
+    if trial is None:
+        # Even a partially activated roster must stay unusable during a drill.
+        if "migration" in state:
+            check(state["migration"].get("phase") == "complete")
+        return state["accounts"]
+    migration = state.get("migration")
+    check(migration and migration["phase"] == "locked")
+    check(trial == (migration["transfer"], state["station"]))
+    check(not any(row["enabled"] for row in state["accounts"].values()))
+    return migration["pending"]
+
+
 def login(root, alias, password, *, backup=None, blind=False):
     check(type(blind) is bool and not (backup is not None and blind))
+    check(_TRIAL.get() is None or (not blind and backup is None))
     check(passwords.valid_alias(alias) and type(password) is str and 0 < len(password) <= 128)
     with vault.open_station(root) as (_, state):
-        account = state["accounts"].get(alias)
+        account = _session_accounts(state).get(alias)
         now = int(time.time())
         if account:
             check(account["retry"] <= now)
@@ -118,6 +146,7 @@ def login(root, alias, password, *, backup=None, blind=False):
                 account["salt"],
                 time.monotonic() + LIFETIME,
                 blind,
+                _TRIAL.get(),
             )
             if backup is not None:
                 # The login event itself changes the file. Compare the cold pair under
@@ -150,11 +179,12 @@ def _grant(root, state, session):
         grant = _SESSIONS.get(session)
     check(
         grant
+        and grant.trial is _TRIAL.get()
         and grant.root == checked_local_path(root)
         and grant.station == state["station"]
         and time.monotonic() < grant.deadline
     )
-    account = state["accounts"][grant.alias]
+    account = _session_accounts(state)[grant.alias]
     check(account["enabled"] and grant.salt == account["salt"] and grant.role == account["role"])
     return grant
 
@@ -206,6 +236,21 @@ def actor():
     return current[3] if current else None
 
 
+@contextmanager
+def _sealed_format():
+    """Validate detached records as enrolled data without creating an identity or grant."""
+    token = _VALIDATING_SEALED.set(True)
+    try:
+        yield
+    finally:
+        _VALIDATING_SEALED.reset(token)
+
+
+def attributed_rows():
+    """Format selection for decoders only. Never use as authorization."""
+    return _VALIDATING_SEALED.get() or actor() is not None
+
+
 def blind_session():
     current = _CURRENT.get()
     return current is not None and current[2] == "blind"
@@ -222,6 +267,11 @@ def can(action):
 
 
 def _permitted(state, grant, action, label):
+    if grant.trial is not None:
+        if grant.role == "reader" and label == "manual.view" and action == "view":
+            return True
+        _event(state, grant.alias, label, "denied")
+        return False
     permissions = _PERMISSIONS[grant.role]
     if grant.blind:
         if action in _BLIND and label == "visual." + action:
@@ -260,6 +310,14 @@ def storage(root, kind, action, target, create, local):
                     regions = None
                     if kind == "manual":
                         regions = vault.ManualRegions(db, state)
+                    elif (
+                        kind == "visual"
+                        and grant.blind
+                        and action in ("blind_next", "blind_commit")
+                    ):
+                        from factoryvision.inference.blind_eligibility import BlindRegions
+
+                        regions = BlindRegions(db, state)
                     elif kind == "visual":
                         regions = vault.VisualRepairRegions(db, state)
                     yield pair[0], pair[1], regions
@@ -327,22 +385,28 @@ def download(data):
     return deliver
 
 
+def _regular_grant(root, state, session):
+    grant = _grant(root, state, session)
+    check(grant.trial is None)
+    return grant
+
+
 def roster(root, session):
     with vault.open_station(root) as (_, state):
-        check(_grant(root, state, session).role == "administrator")
+        check(_regular_grant(root, state, session).role == "administrator")
         return [(a, v["role"], v["enabled"]) for a, v in sorted(state["accounts"].items())]
 
 
 def activity(root, session):
     with vault.open_station(root) as (_, state):
-        check(_grant(root, state, session).role == "administrator")
+        check(_regular_grant(root, state, session).role == "administrator")
         return tuple(tuple(row) for row in reversed(state["events"]))
 
 
 def provision(root, session, alias, role, password, *, replace=False):
     check(role in ROLES and type(replace) is bool)
     with vault.open_station(root) as (_, state):
-        grant = _grant(root, state, session)
+        grant = _regular_grant(root, state, session)
         check(grant.role == "administrator" and passwords.valid_alias(alias))
         accounts = state["accounts"]
         if replace:
@@ -355,7 +419,7 @@ def provision(root, session, alias, role, password, *, replace=False):
 
 def disable(root, session, alias):
     with vault.open_station(root) as (_, state):
-        grant = _grant(root, state, session)
+        grant = _regular_grant(root, state, session)
         check(grant.role == "administrator" and passwords.valid_alias(alias))
         account = state["accounts"][alias]
         check(account["role"] != "administrator" and account["enabled"])
@@ -365,7 +429,7 @@ def disable(root, session, alias):
 
 def change_password(root, session, password):
     with vault.open_station(root) as (_, state):
-        grant = _grant(root, state, session)
+        grant = _regular_grant(root, state, session)
         check(not grant.blind)
         state["accounts"][grant.alias] = _account(grant.alias, grant.role, password)
         _event(state, grant.alias, "password", "ok")

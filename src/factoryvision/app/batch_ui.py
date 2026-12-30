@@ -2,8 +2,6 @@
 
 from uuid import uuid4
 
-import streamlit as st
-
 from factoryvision.app import (
     activity,
     history_ui,
@@ -13,6 +11,7 @@ from factoryvision.app import (
     review_ui,
     trace_ui,
 )
+from factoryvision.app.localized import st
 from factoryvision.inference import inspection_access as access
 from factoryvision.inference import inspection_history
 from factoryvision.inference.batch import (

@@ -170,11 +170,11 @@ def report(row, production, original, now, has_crop, size, lifetime):
         return None
     saved, author, action, conclusion, *fields, length = row
     _check(original < saved <= now and saved < original + lifetime)
-    _check(valid_alias(author) if access.actor() else author is None)
+    _check(valid_alias(author) if access.attributed_rows() else author is None)
     _check(action in ACTIONS and conclusion in CONCLUSIONS)
     after = trace.Trace(*fields)
     check_match(production, after)
-    expected = 16 if access.actor() else size[0] * size[1] * 3
+    expected = 16 if access.attributed_rows() else size[0] * size[1] * 3
     _check(length == (expected if has_crop else None))
     return Report(saved, author, action, conclusion, after)
 

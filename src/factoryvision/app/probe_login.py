@@ -3,9 +3,8 @@
 import os
 from datetime import UTC, datetime
 
-import streamlit as st
-
-from factoryvision.app import readiness_ui
+from factoryvision.app import language, readiness_ui
+from factoryvision.app.localized import st
 from factoryvision.inference import probe_accounts as accounts
 from factoryvision.inference import probe_archive, probe_audit, probe_client
 
@@ -230,11 +229,14 @@ def _admin(root):
         if not target:
             return
         st.caption(
-            f"Existing sessions for {target} lose access. "
-            + (
-                "Replacing access enables the account with a new role and password."
-                if action == "Replace access"
-                else "The account will be disabled."
+            language.message(
+                "{} {}",
+                language.message("Existing sessions for {} lose access.", target),
+                language.label(
+                    "Replacing access enables the account with a new role and password."
+                    if action == "Replace access"
+                    else "The account will be disabled."
+                ),
             )
         )
     with st.form(
@@ -297,7 +299,7 @@ def gate(root, close):
         alias, role = accounts.identity(root, session())
         _watch(root, close)
         with st.container(horizontal=True, vertical_alignment="center", gap="small"):
-            st.write(f"**{role.title()}** · {alias}")
+            st.write(language.message("**{}** · {}", language.label(role.title()), alias))
             st.button("Sign out", icon=":material/logout:", on_click=close)
         st.caption("15-minute session · Leaving Demo signs you out.")
         restored = accounts.recovery_info(root, session())

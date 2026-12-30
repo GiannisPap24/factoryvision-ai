@@ -26,6 +26,35 @@ The local audit had 710 passed and one Windows symlink-permission skip; the host
 runner passed that test too. [Later workflow runs](https://github.com/GiannisPap24/factoryvision-ai/actions)
 have their own status; this result applies to the linked run.
 
+## Local evidence per run
+
+For every invocation of the verification helper, look under the printed
+`.tmp/ci-<id>/` directory. Only a completed `Full offline CI · PASS` in
+`milestone.md` covers the full flow. A failed stage leaves a failure record,
+and an abrupt stop can leave an incomplete one. Match the directory to the
+current invocation. The corresponding archives are under `dist/ci-<id>/`.
+The report identifies the starting revision and presence of edits when Git
+is available. A dirty revision alone cannot identify exact content. Compare
+the source archive and wheel SHA-256 values to the reviewed artifacts.
+Keep raw logs, coverage and JUnit XML local as they can identify the host.
+
+Before building, `scripts/release_sbom.py` asks the pinned uv for its experimental
+CycloneDX 1.5 export with the locked app extra, offline and without development
+packages. The helper verifies the root against project metadata and every
+dependency name and version against the [runtime reference](protocols/station-maintenance.md#6c-runtime-packages-and-notices).
+It rejects repeated identities, missing or dangling graph references and
+unreachable packages. It rebuilds a minimal sorted graph with package identifiers
+and omits paths, download locations and exporter-specific metadata. The report
+links to `app.cdx.json` and includes its digest. Separately, the installed smoke
+checks the fresh environment's runtime notices. It also checks the actual
+wheel against its recorded digest with the release comparison reader. The
+resulting file inventory must match the installed station's baseline ID.
+
+The inventory describes the lock selection. It does not attest wheel bytes,
+system libraries, development tools, license permission or vulnerability status.
+No evidence is uploaded. Review the exporter and fixtures when upgrading uv.
+See the [toolkit](development.md#factoryvision-development-toolkit) for focused runs.
+
 ## Interpreting coverage
 
 The suite enables branch measurement with `--cov-branch`. Coverage.py's total
@@ -105,7 +134,8 @@ Local verification can reuse that exact verified runtime without redownloading i
 `scripts/ci_check.py` runs the explicit fabricated-data and synthetic performance
 isolation allowlist above with combined branch/statement coverage (exact 95% floor),
 Ruff lint/format, offline lock consistency, dependency checks,
-wheel/sdist builds, forbidden-member/content privacy scans and packaged-document link checks. It then creates a fresh runtime
+an offline app dependency inventory, wheel/sdist builds, forbidden-member/content
+privacy scans and packaged-document link checks. It then creates a fresh runtime
 environment, installs the wheel without the source package, checks dependencies
 and launches AppTest from an empty working directory. That smoke asserts the import
 comes from `site-packages` and exercises the native torchvision CPU NMS

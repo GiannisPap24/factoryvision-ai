@@ -11,6 +11,7 @@ from factoryvision.inference.capture_probe import CONDITIONS, require_pattern
 
 # Shared by all supervisors in this process, including separate journals.
 _WORKER = BoundedSemaphore(1)
+REHEARSAL_DIRECTORY = "inference-rehearsal-v1"
 _CLEANUP_UNCERTAIN = Event()
 
 
@@ -182,16 +183,19 @@ class _Supervisor:
                 return False
             return True
 
+    def _run(self, row, frame, deadline):
+        args = (frame,) if frame is not None else ()
+        return probe_worker.run(
+            row.condition,
+            self._cancel,
+            lambda: self._charge(row.slot, deadline),
+            *args,
+            deadline=deadline,
+        )
+
     def _work(self, row, frame, deadline):
         try:
-            args = (frame,) if frame is not None else ()
-            result = probe_worker.run(
-                row.condition,
-                self._cancel,
-                lambda: self._charge(row.slot, deadline),
-                *args,
-                deadline=deadline,
-            )
+            result = self._run(row, frame, deadline)
         except Exception:
             result = None
         if not isinstance(result, probe_worker.Outcome) or not result.cleanup_confirmed:
@@ -244,6 +248,11 @@ def supervise(path, identity, *, checkpoint=None, scope=None, session=None):
         raise Refused("forbidden")
     # Opening an existing Demo log can itself record an interruption.
     location = Path(path).absolute()
+    if (
+        isinstance(checkpoint, store.RehearsalSeal)
+        or location.parent.name.casefold() == REHEARSAL_DIRECTORY
+    ):
+        raise Refused("forbidden")
     workbench = isinstance(checkpoint, store.WorkbenchSeals) or (
         location.parent.name == "diagnostics" and location.parent.parent.name == ".factoryvision"
     )

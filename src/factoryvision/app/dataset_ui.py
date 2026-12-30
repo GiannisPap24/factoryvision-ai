@@ -3,9 +3,8 @@
 from hashlib import sha256
 from uuid import uuid4
 
-import streamlit as st
-
 from factoryvision.app import manual_ui, shift_ui
+from factoryvision.app.localized import st
 from factoryvision.inference import dataset_builder as ds
 from factoryvision.inference import inspection_access as access
 from factoryvision.inference import manual_store as manual

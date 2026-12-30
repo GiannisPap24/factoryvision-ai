@@ -46,6 +46,9 @@ description: Carry out an owner-approved FactoryVision AI source-only developmen
    For behavior changes reuse existing tests for affected paths. Test selection
    must stay within `tests/` and `integration_tests/test_performance_isolation.py`;
    never run bare pytest collection or the whole integration directory.
+   Add `-p scripts.milestone` to focused `python -m pytest` commands at the
+   repository root for the automatic [local summary](../../../docs/development.md#milestone-reports-and-skills).
+   Use a public `FV_MILESTONE` code when available. Full CI reports automatically.
 8. For UI changes, use synthetic-only workflows and the approved visual reference.
    Unless the task specifies other dimensions, compare actual desktop 1440x900
    and mobile 390x844 screens. Check navigation, upload, large preview, disabled
@@ -80,7 +83,8 @@ description: Carry out an owner-approved FactoryVision AI source-only developmen
     Git state; remaining limitations and next approval boundary. Use
     `READY FOR OWNER REVIEW`, `NEEDS DECISION` or `BLOCKED`. Keep detailed local
     evidence in approved ignored reports when useful and authorized, without
-    private content. Stop at the requested checkpoint.
+    private content. Include the matching report and its scope when available.
+    Stop at the requested checkpoint.
 
 ## Discovery
 

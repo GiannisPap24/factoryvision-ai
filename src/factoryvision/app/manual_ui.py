@@ -6,10 +6,17 @@ from importlib.resources import files
 from io import BytesIO
 from uuid import uuid4
 
-import streamlit as st
 from PIL import Image
 
-from factoryvision.app import presentation, reinspection_ui, root_cause_ui, shift_ui, trace_ui
+from factoryvision.app import (
+    language,
+    presentation,
+    reinspection_ui,
+    root_cause_ui,
+    shift_ui,
+    trace_ui,
+)
+from factoryvision.app.localized import st
 from factoryvision.inference import inspection_access as access
 from factoryvision.inference import manual_store as store
 from factoryvision.inference.input_quality import measure_input
@@ -23,12 +30,12 @@ _DRAW = st.components.v2.component(
       draggable="false"><div class="box"></div></div>
     <output aria-live="polite"></output>""",
     css="""
-    .frame {position:relative;max-width:100%;margin:auto;cursor:crosshair;touch-action:none;
+    .frame {position:relative;max-width:100%;margin:auto;cursor:crosshair;touch-action:pinch-zoom;
             user-select:none;overflow:hidden;background:#141724}
     img {display:block;width:100%;height:100%;pointer-events:none}
     .box {position:absolute;box-sizing:border-box;border:2px solid white;pointer-events:none;
           outline:2px solid #2437e8;box-shadow:0 0 0 100vmax #10142159, inset 0 0 0 1px #111827}
-    output {display:block;font:normal .94rem/1.5 system-ui;color:#424858;
+    output {display:block;font:normal .94rem/1.5 system-ui;color:var(--fv-muted,#424858);
             font-variant-numeric:tabular-nums;padding-top:8px}""",
     js=files("factoryvision.app").joinpath("manual_region.mjs").read_text(encoding="utf-8"),
 )
@@ -83,6 +90,7 @@ def _draw(image, key):
     event = _DRAW(
         data={
             "box": box,
+            "greek": language.greek(),
             "width": preview.width,
             "height": preview.height,
             "preview": b64encode(buffer.getvalue()).decode("ascii"),
@@ -251,7 +259,7 @@ def inspect(root):
 
 def _line(observation, actor, stamp):
     st.markdown(f"**{observation.defect}** · Severity {observation.severity}")
-    st.caption(f"{actor or 'Local owner'} · {utc(stamp)}")
+    st.caption(language.message("{} · {}", actor or language.label("Local owner"), utc(stamp)))
 
 
 def _second(root, case):

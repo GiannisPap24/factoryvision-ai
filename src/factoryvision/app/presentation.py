@@ -6,10 +6,19 @@ from functools import lru_cache
 from importlib.resources import files
 from io import BytesIO
 
-import streamlit as st
 from PIL import Image
 
-from factoryvision.app import activity, history_ui, pixel_ui, recipe_ui, shift_ui, trace_ui
+from factoryvision.app import (
+    activity,
+    appearance,
+    history_ui,
+    language,
+    pixel_ui,
+    recipe_ui,
+    shift_ui,
+    trace_ui,
+)
+from factoryvision.app.localized import st
 from factoryvision.app.typography import font_styles
 from factoryvision.inference import inspection_access as access
 from factoryvision.inference.capture_series import LIMIT, Series
@@ -39,9 +48,18 @@ _camera_signal = st.components.v2.component(
 
 def styling():
     # Packaged, constant CSS/font bytes only; no user content or JavaScript.
+    css = files("factoryvision.app").joinpath("workbench.css").read_text(encoding="utf-8")
+    if appearance.dark():
+        css += files("factoryvision.app").joinpath("dark.css").read_text(encoding="utf-8")
+    st.html(font_styles() + css)
+    # Only the two fixed locales and packaged code enter this script.
+    locale = "el" if language.greek() else "en"
+    script = (
+        files("factoryvision.app").joinpath("widget_accessibility.js").read_text(encoding="utf-8")
+    )
     st.html(
-        font_styles()
-        + files("factoryvision.app").joinpath("workbench.css").read_text(encoding="utf-8")
+        f"<script>document.documentElement.lang='{locale}';\n{script}</script>",
+        unsafe_allow_javascript=True,
     )
 
 
@@ -60,13 +78,25 @@ WORKSPACES = {
 def header():
     symbol = files("factoryvision.app").joinpath("brand.webp").read_bytes()
     logo = b64encode(symbol).decode("ascii")
-    with st.container(key="fv-app-header"):
-        st.html(
-            '<header class="fv-workbench-header">'
-            f'<img alt="" width="54" height="36" src="data:image/webp;base64,{logo}">'
-            "<strong>FactoryVision AI</strong>"
-            "<small>V3.1</small></header>"
-        )
+    with st.container(
+        key="fv-app-header", horizontal=True, vertical_alignment="center", gap="xsmall"
+    ):
+        with st.container(width="content"):
+            _brand(logo)
+        with st.container(
+            key="fv-display-controls", width="content", horizontal=True, gap="xsmall"
+        ):
+            language.selector()
+            appearance.selector()
+
+
+def _brand(logo):
+    st.html(
+        '<header class="fv-workbench-header">'
+        f'<img alt="" width="54" height="36" src="data:image/webp;base64,{logo}">'
+        "<strong>FactoryVision AI</strong>"
+        "<small>V3.3</small></header>"
+    )
 
 
 def navigation_locked():
@@ -148,7 +178,7 @@ def focus_workspace(page):
     )
 
 
-def page_header(title, description, category, *, can_save=False):
+def page_header(title, description, category, *, can_save=False, action=None):
     with st.container(
         horizontal=True, vertical_alignment="center", key="fv-page-header", gap="small"
     ):
@@ -157,6 +187,8 @@ def page_header(title, description, category, *, can_save=False):
             st.markdown(f":material/{icon}:", width="content")
         st.title(title, width="content")
         st.caption(f"{category} · {description}")
+        if action:
+            action()
         if title == "Inspect":
             st.toggle(
                 "Manual inspection",
@@ -402,7 +434,9 @@ def capture_trend(current, same_size):
     chart = {"Reading": list(range(1, len(points) + 1)), "Brightness" + label: list(brightness)}
     if contrast[0] is not None:
         chart["Edge contrast" + label] = list(contrast)
-    st.line_chart(chart, x="Reading", y=list(chart)[1:], height=200)
+    if language.greek():
+        chart = {language.translate(k): v for k, v in chart.items()}
+    st.line_chart(chart, x=next(iter(chart)), y=list(chart)[1:], height=200)
     with st.expander("Recorded values"):
         st.caption(
             "Changes are recorded values minus reading 1. Only recorded readings are included."
@@ -534,7 +568,8 @@ def readings(values):
     counts = values["luma_bins"]
     peak = max(counts)
     bars = "".join(
-        f'<i style="height:{count / peak:.4%}" title="{i * 16}–{i * 16 + 15} · {count:,} px"></i>'
+        f'<i style="height:{count / peak:.4%}" '
+        f'title="{i * 16}–{i * 16 + 15} · {language.label(f"{count:,}")} px"></i>'
         for i, count in enumerate(counts)
     )
     histogram = (
@@ -775,7 +810,7 @@ def inspection_input(category, *, compare):
                     on_change=changed_capture,
                     args=(permission,),
                 )
-                _camera_signal(key=f"camera_signal_{generation}")
+                _camera_signal(key=f"camera_signal_{generation}", data={"greek": language.greek()})
             if photo is not None and st.session_state.get("fv_review_single_bundle") is not None:
                 st.caption(
                     "Stopping clears results and review notes. "
@@ -789,7 +824,7 @@ def inspection_input(category, *, compare):
             )
             return photo
     prefix = "metal_upload" if metal else "upload"
-    return st.file_uploader(
+    upload = st.file_uploader(
         f"Choose a {category} image",
         type=["png", "jpg", "jpeg"],
         max_upload_size=8,
@@ -798,6 +833,9 @@ def inspection_input(category, *, compare):
         on_change=changed_capture,
         args=(permission,),
     )
+    if upload is not None:
+        st.caption("Add files replaces this image and clears its results.")
+    return upload
 
 
 def permitted_input(upload, category, key):

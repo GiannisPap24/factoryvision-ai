@@ -2,7 +2,6 @@
 
 from pathlib import Path
 
-import streamlit as st
 import torch
 
 from factoryvision.app import (
@@ -16,6 +15,7 @@ from factoryvision.app import (
     history_ui,
     insights_ui,
     inspection_login,
+    language,
     lot_recurrence_ui,
     manual_ui,
     memory_ui,
@@ -24,9 +24,11 @@ from factoryvision.app import (
     probe_ui,
     review_ui,
     root_cause_ui,
+    station_center,
     trace_ui,
     visual_memory_ui,
 )
+from factoryvision.app.localized import st
 from factoryvision.inference import inspection_access as access
 from factoryvision.inference import inspection_history
 from factoryvision.inference.batch import BatchService
@@ -408,7 +410,10 @@ def render(engine, metal_engine=None):
         layout="wide",
     )
     presentation.styling()
-    inspection_login.render(engine.root, _workbench, engine, metal_engine)
+    try:
+        inspection_login.render(engine.root, _workbench, engine, metal_engine)
+    finally:
+        st.session_state.pop(language.CHANGED, None)
 
 
 def _workbench(engine, metal_engine):
@@ -444,6 +449,7 @@ def _workbench(engine, metal_engine):
         manual_ui.housekeeping(engine.root)
     previous = st.session_state.get("active_page")
     if previous != page or st.session_state.get("active_category") != category:
+        station_center.clear()
         demo_ui.clear()
         lot_recurrence_ui.clear()
         dataset_ui.clear()
@@ -511,11 +517,16 @@ def _workbench(engine, metal_engine):
             "Capture diagnostics",
             "Generated checkerboards · No camera or model inference.",
         )
+    center = page == "Overview" and station_center.opened(role)
+    if center:
+        titles[page] = ("Station Health Center", "Maintenance and recovery")
     with content:
         history_status = presentation.page_header(
             titles[page][0],
             titles[page][1],
-            "Synthetic only"
+            "Local station"
+            if center
+            else "Synthetic only"
             if diagnostics
             else (
                 st.session_state["manual_group"]
@@ -525,8 +536,13 @@ def _workbench(engine, metal_engine):
                 else category
             ),
             can_save=not manual and page in {"Image inspection", "Compare", "Batch inspection"},
+            action=(lambda: station_center.toggle(role, disabled=presentation.navigation_locked()))
+            if page == "Overview"
+            else None,
         )
-        if manual:
+        if center:
+            station_center.render(engine.root, role)
+        elif manual:
             manual_ui.inspect(engine.root)
         elif page == "Overview":
             if category == "Cashew":

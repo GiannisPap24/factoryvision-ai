@@ -4,10 +4,10 @@ from collections import Counter
 from hashlib import sha256
 
 import numpy as np
-import streamlit as st
 from PIL import Image
 
 from factoryvision import retrieval_demo
+from factoryvision.app.localized import st
 from factoryvision.inference import visual_case as case
 from factoryvision.inference import visual_retrieval as retrieval
 from factoryvision.inference import visual_store as store

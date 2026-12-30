@@ -3,7 +3,7 @@
 from dataclasses import dataclass, replace
 from datetime import date
 
-import streamlit as st
+from factoryvision.app.localized import st
 
 
 @dataclass(frozen=True)

@@ -3,9 +3,8 @@
 from importlib.resources import files
 from pathlib import PurePosixPath
 
-import streamlit as st
-
 from factoryvision.app import presentation
+from factoryvision.app.localized import st
 from factoryvision.app.registry_ui import render_history, render_provenance
 from factoryvision.inference.model_registry import RegistryInvalid, registry_records
 

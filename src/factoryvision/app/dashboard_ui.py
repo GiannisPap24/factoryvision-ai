@@ -4,9 +4,8 @@ from datetime import UTC, datetime, timedelta
 from html import escape
 from shutil import disk_usage
 
-import streamlit as st
-
 from factoryvision.app import activity, history_ui, presentation
+from factoryvision.app.localized import st
 from factoryvision.inference import inspection_access as access
 from factoryvision.inference import (
     inspection_history,

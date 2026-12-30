@@ -2,9 +2,16 @@
 
 from datetime import UTC, datetime
 
-import streamlit as st
-
-from factoryvision.app import blind_ui, dashboard_ui, demo_ui, presentation
+from factoryvision.app import (
+    appearance,
+    blind_ui,
+    dashboard_ui,
+    demo_ui,
+    language,
+    presentation,
+    station_center,
+)
+from factoryvision.app.localized import st
 from factoryvision.inference import inspection_access as access
 
 _SESSION = "fv_inspection_session"
@@ -16,7 +23,13 @@ _PASSWORD = "fv_inspection_password"
 def close():
     access.logout(st.session_state.get(_SESSION))
     demo_ui.clear()
+    greek = language.greek()
+    dark = appearance.dark()
     st.session_state.clear()
+    if greek:
+        st.session_state[language.KEY] = "el"
+    if dark:
+        st.session_state[appearance.KEY] = "dark"
 
 
 def _login(root):
@@ -160,7 +173,17 @@ def _accounts(root, rows):
 
 def _admin(root, account):
     presentation.header()
+    if station_center.opened("administrator"):
+        presentation.page_header(
+            "Station Health Center",
+            "Maintenance and recovery",
+            "Local station",
+            action=lambda: station_center.toggle("administrator"),
+        )
+        station_center.render(root, "administrator")
+        return
     st.title("Inspection access")
+    station_center.toggle("administrator")
     st.caption("Administration only. Inspection results and images are unavailable.")
     dashboard_ui.station(root, "administrator")
     rows = access.roster(root, account)
@@ -226,7 +249,10 @@ def render(root, workbench, *args):
         with access.bind(root, account) as (alias, role):
             _watch(root)
             with st.container(horizontal=True, vertical_alignment="center", gap="small"):
-                st.markdown(f"**{role.title()}** · {alias}", width="content")
+                st.markdown(
+                    language.message("**{}** · {}", language.label(role.title()), alias),
+                    width="content",
+                )
                 st.button(
                     "Sign out of station",
                     key="fv_station_logout",
@@ -238,6 +264,7 @@ def render(root, workbench, *args):
                 )
             if role == "blind":
                 with st.container(key="fv-shell", gap="small"):
+                    presentation.header()
                     blind_ui.session(root)
             elif role == "administrator":
                 with st.container(key="fv-shell", gap="small"):
