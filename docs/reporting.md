@@ -256,6 +256,41 @@ capacity, expected counts, signed demand minus capacity and minutes needed.
 Turning off the comparison clears the controls. Existing costs, research
 reports and other downloads stay unchanged.
 
+### Timed reviews (5I)
+
+In **Reports → Statistics → Cost simulator**, select **Compare with a second
+scenario**, **Check review capacity** and **Use timed reviews**.
+Enter 2–100 complete review times as integers from 1 to 3600 seconds, separated
+by spaces or new lines. Use up to 1024 characters without leading zeros,
+commas or names. Apply with Ctrl+Enter or leave the field. Empty or invalid
+entries hide the capacity result and its download. The manual estimate is
+inactive while this mode is on.
+
+Choose one rule for both scenarios. **Mean rounded up** uses the sum divided
+by the count, rounded up to whole seconds. **90th percentile** uses the
+observation in position ceil(0.9 × count) in ascending order, starting at
+position one. With fewer than ten observations this is the maximum.
+Outliers can make a mean larger than the 90th percentile. Neither rule
+predicts queue delays or guarantees a service level.
+
+With one reviewer and 15 minutes, enter `18 24 31 27 45`. The mean is
+29 seconds and gives 31 whole reviews. The 90th percentile is 45 seconds
+and gives 20. This example uses synthetic durations. For field observations
+follow the [supervised trial checklist](protocols/workflow-trials.md).
+
+**Clear review times** empties the field and resets the rule. Switching
+off timed reviews returns to the manual estimate. Leaving the report section
+discards the sample. No history is read or written. **Download timed capacity
+JSON** uses `hypothetical-timed-review-capacity-v1` with the same scenario
+fields and a timing summary including count, rounded mean, nearest-rank
+percentile and chosen basis. It omits the full list. The percentile is an
+actual submitted value, so sharing small samples can disclose a duration.
+
+**Ελληνικά** — Στις Αναφορές, άνοιξε τα Στατιστικά και την Προσομοίωση
+κόστους. Ενεργοποίησε τη σύγκριση, τον έλεγχο δυναμικότητας και τη χρήση
+χρονομετρημένων αξιολογήσεων. Βάλε μόνο χρόνους σε δευτερόλεπτα, χωρίς
+ονόματα ή κωδικούς. Επίλεξε μέσο χρόνο ή 90ό εκατοστημόριο.
+
 ## JSON schema
 
 UTF-8, fixed insertion order, two-space indentation and final LF. No timestamp is

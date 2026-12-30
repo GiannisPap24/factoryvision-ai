@@ -46,7 +46,9 @@ console and filesystem. They cannot isolate mutually hostile users with
 shell access to that profile. Use named, anonymous IDs and distinct
 passwords. The app uses salted scrypt verifiers and Windows current-user
 DPAPI to protect accounts, the latest 1,024 events, history, visual
-cases and manual cases. No portable application decryption key or plaintext fallback exists.
+cases and manual cases. The live station has no portable decryption
+key or plaintext fallback. The offline inspection export below uses a
+separate recovery key for each authorized copy.
 Each protected manual crop has a separate encrypted entry. Its random
 storage handle, approximate size and the number of entries can be visible
 to someone with filesystem access. Preserve the whole station file.
@@ -65,8 +67,22 @@ leave a live or disconnected session unattended.
 
 ## Inspection station recovery
 
-This is a same-profile cold restore drill. It does not provide portable
-disaster recovery, independent audit custody or rollback detection.
+For an enrolled station, follow [5G.12 inspection backup and recovery](docs/protocols/inspection-backup-v1.md)
+to create a separate encrypted file and rehearse reconstruction in a new
+directory. Keep the key apart from the file and record its SHA-256 and
+earliest deadline independently. A verified file alone cannot prove
+recovery. Invalidate outdated copies after deletions and enforce disposal
+of all retained material including isolated drills.
+
+For [5G.13 station migration](docs/protocols/station-migration-v1.md),
+use generated data only. Keep the two installations and their custody
+records independent. Normal sign-in remains closed on receipt until the
+two new credentials and the original evidence pass handover. Record the
+observed machines, reboot and witnesses separately. The software receipt
+alone cannot prove any of these or authorize retirement of the source.
+
+The procedure below covers a same-profile cold restore. It does not
+provide independent audit custody or rollback detection.
 
 ### Verify a freshly made copy
 
@@ -193,11 +209,19 @@ cannot be recalled. Never commit a proposal or import a historical test.
 
 [Blind review](docs/interface.md#blind-review-5j) isolates the review
 session. Individual accounts and honest declarations are essential.
-A retained record of participation can exclude someone. The service
+A retained record of participation can exclude someone. Blind offers and
+commits check protected manual and inspection trace links under the station
+lock. Invalid attribution on matching records blocks the check. Deleted,
+unlinked or unrecorded work may leave no evidence of involvement. The service
 cannot detect all earlier viewing, shared credentials, discussions or
 selection bias. A recognisable crop is still sensitive. Admit only approved
 regions and sign out before handover. This is separate from case approval,
 ordinary second review and dataset permissions.
+
+[Timed reviews](docs/reporting.md#timed-reviews-5i) accepts durations
+only. Keep names and case codes out of this session field. The export
+includes a nearest-rank percentile that equals one of the entered times.
+Small groups can be recognizable even without a list. Restrict sharing.
 
 [Production lot recurrence](docs/reporting.md#recurrence-by-production-lot-5h1)
 is limited to supervisors and the local owner. Treat lot codes, case IDs
@@ -257,6 +281,55 @@ locked or the expiry check fails, resolve the warning and refresh. Contents
 can remain on disk until a successful check. Deleting a case does not clear
 existing displays, the current result, backups or separate exports. SQLite
 page clearing cannot guarantee secure erasure on the physical drive.
+
+The [offline preparation commands](docs/protocols/offline-readiness.md)
+accept coded metadata, simulate fictional handoffs in a private local
+temporary folder or check an installed app. Keep codebooks and baseline
+receipts separately. Treat group counts as potentially sensitive. Use a
+trusted, idle installation with its local interpreter and metadata services.
+The station report cannot establish source authenticity, dependency file
+integrity, scientific eligibility or permission to operate equipment.
+
+[Station maintenance](docs/protocols/station-maintenance.md) requires
+trusted local Python and private local working and temporary directories.
+Keep approved wheel identities and backup receipts separately. The package
+check reads bounded copies without importing their code. Only synthetic
+records and disposable selectors are used by the rollback and sender drills.
+Assume exclusive custody during checks. The tools do not protect against a
+compromised host or concurrent replacement. Operational counts and incident
+categories may be sensitive. The 5K custody input includes reconstructible
+previews. Restrict command history and process visibility for receipt IDs.
+Do not put private manifests or reports in source control.
+
+The [supervisor rehearsal](docs/protocols/station-maintenance.md#6b-supervisor-loss)
+uses two separate interpreters per case and temporary files on the same
+trusted host. Its checkpoint is local. It provides no independent custody
+or protection against restoring every file to a previous state.
+The [runtime notice inventory](docs/licensing.md#runtime-inventory-reference)
+requires a trusted local interpreter and application. It limits reads
+to the bundled reference and selected metadata and notices of expected
+distributions. It reports additional packages by count only. Treat the
+result as private configuration information. It cannot verify executable
+files, resolve licensing or grant deployment approval.
+
+Use the [Station Health Center](docs/interface.md#station-health-center)
+on a trusted loopback session. Obtain permission before selecting a file.
+Streamlit receives its name and bytes when selected, even before a check
+or the proposal confirmation. Keep manifests, receipts, aggregate counts
+and downloaded briefs private. The app does not import these files into
+inspection history. Clear session checks and sign out before handover.
+This clears the app view and results without guaranteeing memory erasure
+or removing downloaded files. Technical administrators have no route to
+the proposal and workload tools. An unenrolled workspace assumes a trusted
+single owner.
+
+The opt-in [6A.20 rehearsal](docs/protocols/inference-rehearsal-v1.md)
+runs one fixed synthetic measurement with separate operator and supervisor
+diagnostics accounts. Use a disposable workspace. Keep the receipt private
+and separate from the journal. Both accounts and the original files are needed
+for status recovery. Preserve ambiguous evidence for manual review. The
+local checks assume trusted installed code and cannot establish independent
+custody or prevent rollback of all copies. No upload or model route is enabled.
 
 The optional [synthetic probe API](docs/protocols/local-probe-api-v1.md)
 runs on an ephemeral loopback port. Only the trusted local Streamlit process

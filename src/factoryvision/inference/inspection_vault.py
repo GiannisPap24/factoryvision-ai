@@ -109,12 +109,13 @@ def _prepare(root, path, marker):
 
 
 @contextmanager
-def open_station(root, *, create=False):
+def open_station(root, *, create=False, readonly=False):
     """One writer for grant checks, audit, retention and encrypted payload changes."""
     try:
         with _LOCK:
             path = checked_local_path(Path(root) / FILE)
             marker = checked_local_path(Path(root) / MARKER)
+            check(not (readonly and create))
             if create:
                 _prepare(Path(root), path, marker)
             check(_regular(marker, 32) == 32)
@@ -132,11 +133,16 @@ def open_station(root, *, create=False):
             if not create:
                 with path.open("rb") as file:
                     check(file.read(20)[18:] == b"\x01\x01")
-            with closing(sqlite3.connect(path.as_uri() + "?mode=rw", uri=True, timeout=1)) as db:
+            mode = "?mode=ro" if readonly else "?mode=rw"
+            with closing(sqlite3.connect(path.as_uri() + mode, uri=True, timeout=1)) as db:
                 db.setlimit(sqlite3.SQLITE_LIMIT_LENGTH, 1024 * 1024)
                 db.execute("PRAGMA trusted_schema=OFF")
-                db.execute("PRAGMA secure_delete=ON")
-                db.execute("BEGIN IMMEDIATE")
+                if readonly:
+                    db.execute("PRAGMA query_only=ON")
+                    db.execute("BEGIN")
+                else:
+                    db.execute("PRAGMA secure_delete=ON")
+                    db.execute("BEGIN IMMEDIATE")
                 if create:
                     db.execute(_SCHEMA)
                     original = b""
@@ -160,6 +166,7 @@ def open_station(root, *, create=False):
                 yield db, state
                 data = json.dumps(state, separators=(",", ":")).encode("ascii")
                 if data != original:
+                    check(not readonly)
                     sealed = _dpapi(prefix + data, decrypt=False)
                     db.execute("INSERT OR REPLACE INTO sealed VALUES ('access',0,?)", (sealed,))
                 db.commit()

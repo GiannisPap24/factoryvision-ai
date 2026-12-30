@@ -5,9 +5,8 @@ from base64 import b64encode
 from datetime import UTC, datetime
 from functools import lru_cache
 
-import streamlit as st
-
-from factoryvision.app import probe_login
+from factoryvision.app import language, probe_login
+from factoryvision.app.localized import st
 from factoryvision.inference import (
     probe_archive,
     probe_audit,
@@ -315,7 +314,9 @@ def _activity(root):
         with st.expander(f"Verified archives · {len(history.segments)}"):
             for part in history.segments:
                 stamp = datetime.fromtimestamp(part.stamp, UTC).strftime("%Y-%m-%d %H:%M:%S")
-                st.caption(f"Archive {part.number} · {part.account} · {stamp} UTC")
+                st.caption(
+                    language.message("Archive {} · {} · {} UTC", part.number, part.account, stamp)
+                )
     if len(history.segments) == probe_archive.MAX_FILES:
         st.warning("Archive set full. Preserve all files and ask the owner to review capacity.")
     elif history.due:
@@ -334,7 +335,12 @@ def _activity(root):
     st.caption("Newest first · Times in UTC. System entries show automatic outcomes.")
     accounts = sorted({e.account for e in history.entries if e.account})
     account = st.selectbox(
-        "Filter by account", ["All accounts", *accounts], key=_ACTIVITY + "_actor"
+        "Filter by account",
+        ["All accounts", *accounts],
+        key=_ACTIVITY + "_actor",
+        format_func=lambda value: (
+            language.label(value) if value == "All accounts" else language.Literal(value)
+        ),
     )
     selected = account != "All accounts"
     requests = {
@@ -372,12 +378,16 @@ def _activity(root):
         else 1
     )
     for entry in visible[5 * (page - 1) : 5 * page]:
-        name = f"{entry.account} · {entry.role.title()}" if entry.account else "System"
+        name = (
+            f"{entry.account} · {language.label(entry.role.title())}"
+            if entry.account
+            else language.label("System")
+        )
         stamp = datetime.fromtimestamp(entry.utc_seconds, UTC).strftime("%Y-%m-%d %H:%M:%S")
         st.markdown(f"**{_event_text(entry)}**")
         segment = next((s.number for s in history.segments if entry.number <= s.through), None)
         origin = f" · Archive {segment}" if segment else ""
-        st.caption(f"{name} · {stamp} UTC{origin}")
+        st.caption(language.Literal(f"{name} · {stamp} UTC{language.label(origin)}"))
 
 
 def entry(root):

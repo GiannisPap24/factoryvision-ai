@@ -3,8 +3,6 @@
 from dataclasses import dataclass, field, replace
 from uuid import uuid4
 
-import streamlit as st
-
 from factoryvision.app import (
     activity,
     memory_ui,
@@ -13,6 +11,7 @@ from factoryvision.app import (
     trace_ui,
     visual_memory_ui,
 )
+from factoryvision.app.localized import st
 from factoryvision.inference import inspection_access as access
 from factoryvision.inference import review
 from factoryvision.inference.reporting import ReportInvalid, create_report
@@ -158,7 +157,9 @@ def _editor(record, prefix, index, linked):
         drafts = st.session_state.setdefault(prefix + "drafts", {})
         initial = drafts.get(index, initial)
         changes = dict(on_change=_remember, args=(prefix, index, record))
-    with st.container() if linked else st.form(prefix + "form_" + str(index)):
+    # Keep unsaved edits in keyed widgets across language changes. Only
+    # the explicit save button creates a revision or alters an export.
+    with st.container(border=not linked):
         decision = st.selectbox(
             "Human decision",
             list(review.Decision),
@@ -173,11 +174,7 @@ def _editor(record, prefix, index, linked):
             key=prefix + f"note_{index}",
             **changes,
         )
-        saved = (
-            st.button("Save human review", key=prefix + f"save_{index}")
-            if linked
-            else st.form_submit_button("Save human review")
-        )
+        saved = st.button("Save human review", key=prefix + f"save_{index}")
     return decision, note, saved
 
 

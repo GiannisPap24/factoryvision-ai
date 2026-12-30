@@ -2,7 +2,6 @@
 
 import hashlib
 
-import streamlit as st
 from PIL import ImageDraw
 
 from factoryvision.app import (
@@ -14,6 +13,7 @@ from factoryvision.app import (
     root_cause_ui,
     trace_ui,
 )
+from factoryvision.app.localized import st
 from factoryvision.inference import inspection_access as access
 from factoryvision.inference import visual_case as case
 from factoryvision.inference import visual_store as store

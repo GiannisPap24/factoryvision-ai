@@ -54,6 +54,13 @@ Protect the pixels themselves as well as all codes and downloaded files.
    full-size PNGs. The version digest covers the ledger content including
    the parent digest and image hashes, independently of ZIP timestamps.
 
+## Check a delivered version
+
+Use the [5K custody check](protocols/station-maintenance.md#5k-proposal-custody)
+to compare the latest canonical manifest against separately held current
+and parent receipts. Review the earliest UTC expiry, rights-code changes
+and approvals without a recorded alias. Keep both receipts private.
+
 ## What the checks can establish
 
 The service checks original byte, normalized RGB and exported PNG digests,

@@ -44,3 +44,5 @@ credentials*.json
 probe-events-v1.fva
 *.fvac
 *.fvbk
+*.[fF][vV][iI]5
+*.[fF][vV][iI]5.partial

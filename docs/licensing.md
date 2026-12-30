@@ -67,6 +67,36 @@ Do not describe the dependency tree as uniformly MIT or erase wheel notices.
 The completed review covers this source-only distribution boundary; future
 bundled installers require a new component and notice review. This source tree does not vendor dependency wheels.
 
+## Runtime inventory reference
+
+The [6C check](protocols/station-maintenance.md#6c-runtime-packages-and-notices)
+uses a [Windows app reference](../src/factoryvision/runtime_notices.json).
+It records package names, versions, notice counts and fingerprints only.
+The source is an isolated app-only installation matching the project's
+`uv.lock` on Windows AMD64, CPython 3.14.10. It excludes FactoryVision
+itself and development tools. The historical 4D inventory above stays
+separate. Neither inventory conveys distribution rights.
+
+The comparison covers `METADATA`, files under `licenses/` and top-level
+AUTHORS, LICENSE, LICENCE, COPYING, COPYRIGHT and NOTICE files, including
+dot or dash suffixes, in each expected `.dist-info` directory. Names of
+other distributions are omitted. Additional `.dist-info` and `.egg-info`
+entries in the interpreter's `purelib` directory contribute to a count.
+This does not enumerate every import location, vendored dependency or
+embedded notice. A metadata match says nothing about executable bytes.
+
+To review a changed lock, use a fresh isolated app-only environment.
+Verify each distribution and version against the new lock. Check the
+selected files against the wheel installation records and account for
+every declared License-File, including legacy top-level entries. Use
+slash-separated paths relative to each distribution's metadata directory.
+Map each selected path, including METADATA, to the lowercase SHA-256 hex
+of its bytes. Hash the ASCII JSON of that mapping with sorted keys and
+compact separators. Count notices separately from METADATA. Compare the
+result with the previous inventory and resolve differences independently
+before updating the reference, its LF-normalized digest and tests. Never
+generate a replacement from the station under scrutiny.
+
 ## Research sources and assets
 
 | Source | Provenance and limitation |

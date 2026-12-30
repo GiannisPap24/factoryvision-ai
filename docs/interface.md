@@ -9,11 +9,105 @@ multiple compatible methods. Batch Inspection uses one model sequentially on up 
 leaves the Batch Inspection / Reports pair. Catalog cards and the synthetic Demo
 work without model files. Research presents recorded results with their limitations.
 
-The V3 workbench uses a white canvas, dark text, cobalt actions and an underline
+The default V3 workbench uses a white canvas, dark text, cobalt actions and an underline
 for the active workspace. Warning, error and success states retain their native
 roles and text. Disabled controls stay visible. A muted surface separates
 supporting information from actions. Diagnostic values use tabular figures.
 Narrow screens stack columns. Wide tables scroll inside their own region.
+
+## Appearance and accessibility (V3.3)
+
+Choose **Light** or **Dark** next to **EN / ΕΛ**. The choice applies to the
+current browser session, including sign-in, all workspaces and restricted
+views. It survives a station sign-out along with the language. A new session
+starts in English with the light theme. Switching themes keeps the current
+frame, permission, review draft and report section. Submit account forms
+before switching. The normal rules for clearing work still apply.
+
+- Use Tab or Shift+Tab to reach a group. Move focus with the arrow keys
+  and press Space to select the language or theme. Look for an outline on
+  the focused control and an underline on the selected display option.
+  A workspace change moves focus to the new heading.
+- On tablets and narrow windows, use **Workspace** and **Category** in
+  the header. At phone widths the two fields stack. The report section
+  choices wrap into two rows. Tables and magnified images can scroll locally.
+- In Models, when a table extends beyond its container, press Tab to reach
+  **Experiment metrics** or the expanded **Registry summary**. Use the left
+  and right arrow keys to reach the other columns. Tab moves to the next
+  control. A table that fits has no extra tab stop.
+- In Inspect, Compare or Batch, focus **Upload** and press Enter to open
+  the file chooser. In Greek the same button is named **Μεταφόρτωση**.
+  Each file's name and size are grouped with its **Remove** (×) button.
+  Focus that button and press Enter to remove just that file.
+- In Inspect, press **Alt+I** to open or close [Pixel detail](#inspect-pixel-detail).
+  Tap **Left**, **Right**, **Up** or **Down** for one-pixel steps.
+  Buttons stop at the edge of the source.
+  **Add files** replaces a single upload in Inspect. Save results first.
+- In manual inspection, use the X and Y range sliders or drag on the image.
+  Pinch zoom is allowed on the drawing surface. If the browser cancels a
+  drag, the previously selected region is restored.
+
+**Ελληνικά** · Διάλεξε **Φωτεινό** ή **Σκούρο** δίπλα στη γλώσσα. Με το
+πληκτρολόγιο πάτησε Tab, επίλεξε με τα βέλη και επιβεβαίωσε με το διάστημα.
+Στα **Μοντέλα**, αν ο πίνακας δεν χωράει, πάτησε Tab για να φτάσεις στις
+**Μετρικές πειράματος** ή στην ανοιχτή **Σύνοψη μητρώου**. Με τα βέλη
+αριστερά και δεξιά βλέπεις τις υπόλοιπες στήλες. Με Tab συνεχίζεις στο
+επόμενο στοιχείο. Για επιλογή αρχείου πάτησε Enter στη **Μεταφόρτωση**.
+Για να αφαιρέσεις ένα αρχείο, πήγαινε με Tab στο **Remove** (×) δίπλα στο
+όνομά του και πάτησε Enter. Στην **Επιθεώρηση**, με **Alt+I** ανοίγεις
+και κλείνεις τη **Λεπτομέρεια εικόνας**. Μετακίνησε το πλαίσιο κατά ένα
+pixel με **Αριστερά**, **Δεξιά**, **Πάνω** ή **Κάτω**.
+Η αλλαγή θέματος διατηρεί τη θέση του πλαισίου και τις μετρήσεις.
+
+The interface sets the document language to English or Greek and respects
+reduced motion. It uses 44 CSS px targets for core actions and 48 CSS px
+on compact screens or when a coarse pointer is available. These are layout
+targets. Physical touch, screen reader speech and genuine browser zoom at
+200% and 400% require attended checks. Native browser dialogs, some Streamlit
+controls and the plotting surface can use their own colors. The theme only
+changes the interface around images, maps and inspection evidence.
+
+## Greek and English (V3.2)
+
+Choose **EN** or **ΕΛ** beside the FactoryVision AI name. The selector is
+available before sign-in, in each role and in all eight workspaces. Use Tab to
+reach the language group and Space to activate a focused option. A new browser
+session starts in English. A station sign-out clears inspection data and keeps
+the language of that session. Passwords and unsubmitted account forms are
+outside the draft workflow.
+
+| English | Ελληνικά | English | Ελληνικά |
+|---|---|---|---|
+| Overview | Επισκόπηση | Inspect | Επιθεώρηση |
+| Compare | Σύγκριση | Batch | Μαζικός έλεγχος |
+| Reports | Αναφορές | Models | Μοντέλα |
+| Research | Έρευνα | Demo | Επίδειξη |
+
+Changing the language keeps the current workspace, frame, selected source,
+consent, inspection settings, report section and review fields. **Save human
+review** (**Αποθήκευση αξιολόγησης**) remains the step that commits an edit.
+Existing clear, navigation, sign-out and expiry rules still apply. Language
+selection never starts a model or grants access.
+
+**Ελληνικά** · Πάτησε **ΕΛ** δίπλα στο λογότυπο. Η αλλαγή γλώσσας διατηρεί
+την εικόνα, τις επιλογές και τις πρόχειρες σημειώσεις της αξιολόγησης. Για να
+καταχωρίσεις την απόφασή σου, πάτησε **Αποθήκευση αξιολόγησης**. Πριν αλλάξεις
+χώρο, έλεγξε την προειδοποίηση για τα δεδομένα που θα χαθούν. Η επιλογή
+**EN** επαναφέρει τα αγγλικά.
+
+The app formats display readings such as 75.47 as 75,47 in Greek. It preserves
+station codes, account IDs, entered notes, UTC timestamps, model IDs, stored
+numbers and machine-readable exports. The browser and Streamlit supply some
+native file, camera, date, number and accessibility controls. Their built-in
+text and input conventions can remain in English. Research documents and
+source citations retain their original wording.
+
+For contributors, keep the English source label and its Greek display text in
+`src/factoryvision/app/el.json`. Keep widget keys and options independent of the
+language. Use `language.message` to translate the template before inserting
+opaque identifiers. Escape HTML values at the original call site. Restrict
+`language.Literal` to already prepared display text. Exercise both directions
+in `tests/test_language.py` with synthetic fixtures.
 
 ## Operations dashboard (V3.1)
 
@@ -64,12 +158,75 @@ separate from any experiment date.
   establish zero production. The dashboard draws no shift or defect-rate
   conclusions from these counts.
 
+### Station Health Center
+
+Open **Station Health Center** in **Overview** or, for administrators, in
+**Inspection access**. The center stays inside the current route. Back
+returns to the dashboard or account management.
+
+| Tool | Local owner | Supervisor | Administrator |
+|---|---|---|---|
+| Status | Yes | Yes | Yes |
+| Operations | Yes | Yes | — |
+| Releases | Yes | — | Yes |
+| Recovery tests | Yes | — | Yes |
+| Data custody | Yes | Yes | — |
+
+The owner is the single user of an unenrolled workspace. The other
+inspection roles have no center entry. Access to technical checks does
+not expose saved inspections. Changing the overview mode never changes
+the account's permissions.
+
+1. Open **Status**. Check free space and the recorded backup comparison.
+   A source checkout may show **Unverified**. For a release check, use a
+   separate wheel installation and the **Approved build ID** from the
+   release custodian. Choose **Verify installation**. A matching local
+   package record alone leaves the reference pending.
+2. Open **Operations** and select **Try sample incident**. The six fictional
+   windows show why work stays on hold after the latest rate recovers.
+   This example leaves the station summary untouched. For your own review,
+   enter the independent reference under Status, then use **Download
+   template**, complete the JSON offline and select **Check windows**.
+   The table under **Window counts** gives counts and a textual comparison
+   with the limit. Counts determine breaches before rounding. Choose EN
+   or ΕΛ before downloading the incident checklist.
+3. For release comparisons, recovery exercises or proposal checks, follow
+   the [station guide](protocols/station-maintenance.md#in-the-app).
+   These checks never install a release, restore a live backup, operate
+   equipment or approve data use.
+
+Under **Releases → Check runtime packages**, the owner or administrator
+can inspect the current Python environment without choosing wheel files.
+The counts cover expected packages, matching notice files, differences
+and additional distributions. The first table shows items needing separate
+attention. Expand **All expected packages** for the full list and expected
+versions. A missing separate notice can be part of the baseline. A match
+does not clear redistribution. Run this check again after any changes.
+
+Under **Recovery tests → Test supervisor restart**, the app stops a test
+supervisor at five points. A new process inspects the saved evidence for
+each case. Expect three manual starts and two holds. The sender-only test
+above it keeps its supervisor alive. Neither test sends a real request.
+Switching tools or changing the installed identity clears all three
+recovery test results. The next rerender also discards a proposal check
+if the UTC date has changed since the check began. Check the proposal
+again to see how much time remains.
+
+**Refresh checks** reads the local installation and storage again. Operations
+shows the last submitted check in this session until the input, reference
+or installation identity changes. There is no background collection.
+**Clear session checks** resets the center. Back, leaving Overview, switching
+category or signing out also clear center results. Downloads remain with
+their custodian.
+
 ### Station checks
 
 **Refresh status** reruns the dashboard. Each source is read separately.
 The dashboard shows available workspace drive space and the existing file
 readiness checks for the selected category. These checks do not test model
-execution. Readers and administrators see storage and backup status only.
+execution. The basic strip shows only storage and backup status to
+readers and administrators. Administrators can open the separate technical
+checks above.
 
 The dashboard never starts the camera. After a validated camera still in
 Inspect, choose **Use reading on dashboard** to retain only the time,
@@ -137,7 +294,8 @@ Close the browser between shifts and protect any files already downloaded.
 After loading a valid Cashew or MetalParts image in **Inspect**, choose
 **Pixel detail** or press **Alt+I**. Choose a window size and use the X
 and Y sliders to inspect the original pixels. An arrow key moves the
-origin by one pixel. A fixed axis means the entire image fits along it.
+origin by one pixel. Direction buttons below the sliders provide the same
+step without dragging. A fixed axis means the entire image fits along it.
 The caption gives inclusive pixel indices. A yellow outline on a separate
 overview shows the position of the window.
 
@@ -367,6 +525,12 @@ one-time request per case. Arrange enough eligible reviewers before starting.
    no filename, trace, model result, task notes or earlier observations.
    The account that saved the original and the requester cannot participate.
    Known involvement with the retained part or item can also exclude a reviewer.
+   At selection and submission the station checks linked visual cases,
+   manual authors, second reviewers, repair and cause records and operators
+   on traced inspection runs. It follows product, lot and serial across
+   views, plus linked visual part numbers. A new matching action can
+   invalidate an open task. The [trial checklist](protocols/workflow-trials.md)
+   covers prior exposure outside the recorded history.
 2. **Skip this crop** for familiar or unsuitable inputs. Skips last for that
    session. For an eligible crop choose a defect type and severity where
    applicable. Confirm no prior exposure to the result or another opinion.

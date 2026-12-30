@@ -3,10 +3,10 @@
 import json
 from importlib.resources import files
 
-import streamlit as st
 import torch
 
 from factoryvision.app import activity, history_ui, presentation, review_ui, trace_ui
+from factoryvision.app.localized import st
 from factoryvision.data.metalparts import MetalPartsSource
 from factoryvision.inference import inspection_access as access
 from factoryvision.inference import inspection_history

@@ -142,7 +142,7 @@ def request(root, key, token, *, paired, permitted):
         _append(db, entry, 0, now, 2 if paired else 1)
 
 
-def _seen(entries, reviews):
+def _seen(entries, reviews, regions):
     # Exclude known prior involvement, even for another view of the same item.
     actor = access.actor()
     parts, items = set(), set()
@@ -160,11 +160,22 @@ def _seen(entries, reviews):
             parts.add(e.info.part)
             if e.production:
                 items.add(e.production.trace.item)
-    return parts, items
+    links = {(e.info.part, e.production.trace.item) for e in entries if e.production}
+    items.update(regions.exclusions({item for _, item in links}))
+    # A second view can bridge an anonymous part number and a production code.
+    # Propagate known exposure across those links regardless of insertion order.
+    while True:
+        size = len(parts) + len(items)
+        parts.update(part for part, item in links if item in items)
+        items.update(item for part, item in links if part in parts)
+        if size == len(parts) + len(items):
+            return parts, items
 
 
-def _candidates(view, reviews):
-    parts, items = _seen(view.entries, reviews)
+def _candidates(view, reviews, regions):
+    if not any(not review.complete for review in reviews.values()):
+        return
+    parts, items = _seen(view.entries, reviews, regions)
     for entry in view.entries:
         review = reviews.get(entry.key)
         if (
@@ -180,13 +191,15 @@ def _candidates(view, reviews):
 def offer(root, skipped=()):
     """Expose just opaque routing identifiers and the unannotated crop."""
     access.check(access.blind_session())
-    with store._transaction(root, "blind_next") as (db, now, _):
+    with store._transaction(root, "blind_next") as (db, now, regions):
         if db is None:
             return None
         view = store._inventory(db, now)
         reviews = _records(db, view)
         candidates = (
-            e for e in _candidates(view, reviews) if reviews[e.key].identifier not in skipped
+            e
+            for e in _candidates(view, reviews, regions)
+            if reviews[e.key].identifier not in skipped
         )
         entry = min(candidates, key=lambda e: (reviews[e.key].requested, e.key), default=None)
         if entry is None:
@@ -201,13 +214,13 @@ def offer(root, skipped=()):
 
 def commit(root, token, observation, *, unexposed, confirmed):
     access.check(access.blind_session())
-    with store._transaction(root, "blind_commit", token) as (db, now, _):
+    with store._transaction(root, "blind_commit", token) as (db, now, regions):
         _check(db is not None and type(token) is str)
         _check(type(observation) is manual.Observation and unexposed is True and confirmed is True)
         observation.validate()
         view = store._inventory(db, now)
         reviews = _records(db, view)
-        entry = next((e for e in _candidates(view, reviews) if e.version == token), None)
+        entry = next((e for e in _candidates(view, reviews, regions) if e.version == token), None)
         _check(entry)
         review = reviews[entry.key]
         return _append(db, entry, len(review.answers) + 1, now, review.required, observation)

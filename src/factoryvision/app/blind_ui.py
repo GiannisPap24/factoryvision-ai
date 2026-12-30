@@ -3,9 +3,8 @@
 from collections import Counter
 from hashlib import sha256
 
-import streamlit as st
-
-from factoryvision.app import manual_ui
+from factoryvision.app import language, manual_ui
+from factoryvision.app.localized import st
 from factoryvision.inference import blind_review as blind
 from factoryvision.inference import inspection_access as access
 from factoryvision.inference import visual_store as store
@@ -103,7 +102,7 @@ def _result(result):
     for n, answer in enumerate(result.answers, 1):
         obs = answer.observation
         st.write(f"{n} · {obs.defect} · {obs.severity}")
-        st.caption(f"{answer.actor} · {store.utc(answer.stamp)}")
+        st.caption(language.Literal(f"{answer.actor} · {store.utc(answer.stamp)}"))
 
 
 def manage(root, entry, token):

@@ -75,6 +75,14 @@ def _dispatch(owner, method, path, body):
 class _Handler(BaseHTTPRequestHandler):
     """One bounded request per socket. Use a single absolute deadline for headers and body."""
 
+    _allow_frames = True
+
+    def _operation(self):
+        return _permission(self.command, self.path)
+
+    def _route(self, body):
+        return _dispatch(self.server.owner, self.command, self.path, body)
+
     def _receive(self, limit):
         left = self._deadline - time.monotonic()
         if left <= 0:
@@ -115,15 +123,13 @@ class _Handler(BaseHTTPRequestHandler):
             or any(k in h for k in ("Origin", "Transfer-Encoding", "Content-Encoding", "Expect"))
         ):
             raise ValueError
-        if role != _permission(self.command, self.path) or not self.server.caller.allows(
-            self.connection, access.port
-        ):
+        if role != self._operation() or not self.server.caller.allows(self.connection, access.port):
             return 403, {"error": "forbidden"}
         sizes = h.get_all("Content-Length", ["0"])
         if len(sizes) != 1 or not re.fullmatch(r"0|[1-9][0-9]{0,8}", sizes[0]):
             raise ValueError
         size = int(sizes[0])
-        frame = self.command == "POST" and _FRAME_ROUTE.fullmatch(self.path)
+        frame = self._allow_frames and self.command == "POST" and _FRAME_ROUTE.fullmatch(self.path)
         if size > (MAX_FRAME_BYTES if frame else _MAX_BODY):
             return 413, {"error": "body_too_large"}
         if frame and not size:
@@ -145,7 +151,7 @@ class _Handler(BaseHTTPRequestHandler):
         # A listener can close or a grant can expire while receiving the body.
         if not access.active():
             return 401, {"error": "unauthorized"}
-        return _dispatch(self.server.owner, self.command, self.path, body)
+        return self._route(body)
 
     def send_error(self, *args, **kwargs):
         # parse_request must not echo raw request text or write an HTML error.
@@ -217,15 +223,22 @@ def serve(path, identity, *, checkpoint=None, scope=None, standalone_owner=False
         probe_service.supervise(
             path, identity, checkpoint=checkpoint, scope=scope, session=session
         ) as owner,
-        _Loopback((_HOST, 0), _Handler) as server,
+        _listen(caller, owner, _Handler, owner.permits_actions) as listener,
     ):
+        yield listener[0]
+
+
+@contextmanager
+def _listen(caller, owner, handler, actions):
+    """Both synthetic protocols share caller checks, grant lifetime and shutdown."""
+    with _Loopback((_HOST, 0), handler) as server:
         server.caller = caller
         server.owner = owner
-        endpoint, server.access = issue(server.server_address[1], actions=owner.permits_actions)
+        endpoint, server.access = issue(server.server_address[1], actions=actions)
         thread = Thread(target=server.serve_forever, args=(0.05,), name="fv-loopback")
         try:
             thread.start()
-            yield endpoint
+            yield endpoint, server.access
         finally:
             server.access.revoke()
             if thread.is_alive():
@@ -235,10 +248,13 @@ def serve(path, identity, *, checkpoint=None, scope=None, standalone_owner=False
 
 def _call(endpoint, method, path, body=None):
     """Local caller only. No proxies, redirects or retry logic."""
+    mime = "image/png" if _FRAME_ROUTE.fullmatch(path) else "application/json"
+    return _exchange(endpoint, method, path, body, mime, _permission(method, path))
+
+
+def _exchange(endpoint, method, path, body, mime, permission):
     connection = HTTPConnection(_HOST, endpoint.port, timeout=4)
     try:
-        mime = "image/png" if _FRAME_ROUTE.fullmatch(path) else "application/json"
-        permission = _permission(method, path)
         token = {
             "read": endpoint.token,
             "submit": endpoint.submit_token,

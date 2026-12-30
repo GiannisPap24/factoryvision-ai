@@ -2,9 +2,8 @@
 
 from dataclasses import asdict
 
-import streamlit as st
-
 from factoryvision.app import presentation
+from factoryvision.app.localized import st
 from factoryvision.inference.model_registry import STATUSES, experiment_index, json_bytes
 
 

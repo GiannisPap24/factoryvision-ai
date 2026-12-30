@@ -4,7 +4,7 @@ import test from "node:test";
 import cameraSignal from "../src/factoryvision/app/camera_signal.mjs";
 
 // Exercise the observer without requesting media or creating any frames.
-function fixture(t, { supported = true, connected = true, permissions } = {}) {
+function fixture(t, { supported = true, connected = true, greek = false, permissions } = {}) {
     let check, click, pending = null, clock = 0;
     const doc = new EventTarget();
     const status = { dataset: {} };
@@ -56,7 +56,7 @@ function fixture(t, { supported = true, connected = true, permissions } = {}) {
         closest: () => root,
         querySelector: selector => selector === ".fv-camera-modes" ? modes : status,
     };
-    const dispose = cameraSignal({ parentElement });
+    const dispose = cameraSignal({ parentElement, data: { greek } });
     return {
         video, stream, track, doc, dispose, status, root,
         labels: () => [...fields.values()].map(field => field.textContent),
@@ -87,6 +87,22 @@ function fixture(t, { supported = true, connected = true, permissions } = {}) {
         },
     };
 }
+
+test("Greek labels preserve live, loss and shutter behavior", t => {
+    const f = fixture(t, { greek: true });
+    f.track.getSettings = () => ({ exposureMode: "continuous" });
+    f.track.getCapabilities = () => ({ exposureMode: ["manual"] });
+    f.frame();
+    f.expect("live");
+    assert.equal(f.status.textContent, "Ζωντανή προεπισκόπηση");
+    assert.deepEqual(f.labels(), ["Συνεχής αυτόματη", "Διαθέσιμη", "Δεν αναφέρεται"]);
+    f.track.readyState = "ended";
+    f.poll();
+    f.expect("lost");
+    assert.match(f.status.textContent, /Απώλεια/);
+    assert.ok(f.clickBlocked());
+    f.dispose();
+});
 
 function cameraPermission(state) {
     return Object.assign(new EventTarget(), {

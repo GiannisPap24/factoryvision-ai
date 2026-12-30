@@ -1,5 +1,6 @@
 """Run from an empty directory with the installed wheel and app extra; no research assets."""
 
+import io
 import json
 import os
 import socket
@@ -7,6 +8,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from contextlib import redirect_stdout
 from dataclasses import replace
 from importlib.resources import files
 from pathlib import Path
@@ -18,6 +20,7 @@ import torchvision
 from streamlit.testing.v1 import AppTest
 
 import factoryvision
+from factoryvision import readiness, release_pair
 from factoryvision.app import ui
 from factoryvision.app.typography import font_styles
 from factoryvision.demo import NOTICE, build_demo, csv_bytes, json_bytes
@@ -79,6 +82,65 @@ def local_pair(*args, **kwargs):
 socket.socket.connect = deny
 socket.socket.connect_ex = deny
 socket.socketpair = local_pair
+
+
+def offline_report(command):
+    output = io.StringIO()
+    with redirect_stdout(output):
+        code = readiness.main([command])
+    result = json.loads(output.getvalue())
+    assert code == 0, result
+    return result
+
+
+# The installed wheel must contain a complete app and license inventory.
+profile = offline_report("station")
+assert profile["installation_status"] == "RECORD_MATCHES", profile["installation_status"]
+assert profile["baseline_id"] and profile["verified_entries"] > 0
+assert profile["deployment_allowed"] is False
+if len(sys.argv) > 1:
+    # CI supplies the actual build and the digest recorded before installation.
+    wheel_file, expected_digest = sys.argv[1:]
+    release = release_pair.inspect(Path(wheel_file).read_bytes(), expected_digest)
+    assert release.baseline == profile["baseline_id"], "Wheel and installation disagree."
+    print("PASS: release comparison accepted the wheel and matched the fresh installation.")
+assert offline_report("evidence")["document_status"] == "GAPS"
+assert len(offline_report("integration")["scenarios"]) == 4
+# Start via the installed entry point so Windows spawn imports just the worker.
+recovery = subprocess.run(
+    [sys.executable, "-I", "-B", "-m", "factoryvision.maintenance", "restart"],
+    capture_output=True,
+    check=True,
+    timeout=90,
+)
+outcomes = json.loads(recovery.stdout)
+assert [case["outcome"] for case in outcomes["scenarios"]] == [
+    "manual_no_commit",
+    "receipt_mismatch_hold",
+    "manual_reconciliation",
+]
+assert not outcomes["deployment_allowed"]
+print("PASS: abrupt sender exits kept synthetic handoffs on manual hold.")
+for command in ("notices", "supervisor"):
+    process = subprocess.run(
+        [sys.executable, "-I", "-B", "-m", "factoryvision.maintenance", command],
+        capture_output=True,
+        check=True,
+        timeout=120,
+    )
+    result = json.loads(process.stdout)
+    assert not result["deployment_allowed"]
+    if command == "notices":
+        assert result["status"] == "INVENTORY_MATCH"
+        assert len(result["components"]) == 48 and result["matching_notices"] == 165
+        assert result["without_notice"] == 1 and result["redistribution_review_required"]
+    else:
+        assert len(result["scenarios"]) == 5 and not result["supervisor_retained"]
+        assert not result["automatic_resume"]
+        assert not any(row["replayed_requests"] for row in result["scenarios"])
+print("PASS: installed runtime notices and five synthetic supervisor exits.")
+assert not list(Path.cwd().iterdir())
+print("PASS: installed app record, offline evidence checks and simulated handoffs.")
 
 # Exercise the packaged CPU operator as well as importing the Python modules.
 assert torch.version.cuda is None and torch.version.hip is None

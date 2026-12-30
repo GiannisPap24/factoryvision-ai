@@ -2,8 +2,7 @@
 
 from datetime import UTC, datetime
 
-import streamlit as st
-
+from factoryvision.app.localized import st
 from factoryvision.inference import probe_readiness
 
 

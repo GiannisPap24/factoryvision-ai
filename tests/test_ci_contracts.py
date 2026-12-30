@@ -120,10 +120,18 @@ def orchestration(tmp_path, monkeypatch):
         )
         if control["fail_stage"] and control["fail_stage"] in stage:
             raise subprocess.CalledProcessError(7, command)
-        if stage == "pytest" and control["write_evidence"]:
+        if stage == "pytest":
             target = Path(next(x.split("json:", 1)[1] for x in command if "json:" in x))
             assert target.parent.is_dir() and not target.exists()
-            target.write_text(json.dumps(evidence()), encoding="utf-8")
+            if control["write_evidence"]:
+                target.write_text(json.dumps(evidence()), encoding="utf-8")
+            (target.parent / "tests.xml").write_text(
+                '<testsuites><testsuite tests="4" skipped="1" failures="0" errors="0"/>'
+                "</testsuites>",
+                encoding="utf-8",
+            )
+        if "release_sbom.py" in stage:
+            Path(command[-1]).write_text('{"components": [{}]}', encoding="utf-8")
         if command[1:2] == ["build"]:
             output = Path(command[-1])
             output.mkdir(parents=True)
@@ -156,17 +164,25 @@ def test_one_positive_allowlist_and_all_non_test_stages(orchestration):
     assert calls[2][1:5] == ["-m", "ruff", "format", "--check"]
     assert calls[3][1:4] == ["lock", "--check", "--offline"]
     assert calls[4][1:3] == ["pip", "check"]
-    assert calls[5][1:4] == ["build", "--offline", "--no-build-isolation"]
-    assert all(Path(c[1]).name == "verify_distribution.py" for c in calls[6:8])
-    assert calls[8][1:3] == ["sync", "--locked"] and "--no-install-project" in calls[8]
-    assert calls[9][1:3] == ["pip", "install"] and "--no-deps" in calls[9]
-    assert calls[10][1:3] == ["pip", "check"]
-    assert Path(calls[11][1]).name == "smoke_installed.py"
-    assert len(calls) == 12
+    assert Path(calls[5][1]).name == "release_sbom.py"
+    assert calls[5][2] == "reviewed-uv"
+    report = next(root.glob(".tmp/ci-*/milestone.md")).read_text(encoding="utf-8")
+    assert "Full offline CI · PASS" in report and "3 passed, 1 skipped" in report
+    assert "95/100" in report and "app.cdx.json" in report
+    assert str(root) not in report
+    assert calls[6][1:4] == ["build", "--offline", "--no-build-isolation"]
+    assert all(Path(c[1]).name == "verify_distribution.py" for c in calls[7:9])
+    assert calls[9][1:3] == ["sync", "--locked"] and "--no-install-project" in calls[9]
+    assert calls[10][1:3] == ["pip", "install"] and "--no-deps" in calls[10]
+    assert calls[11][1:3] == ["pip", "check"]
+    assert Path(calls[12][1]).name == "smoke_installed.py"
+    assert calls[12][2] == calls[10][-1]
+    assert f"Wheel SHA-256 `{calls[12][3]}`" in report
+    assert len(calls) == 13
 
 
 @pytest.mark.parametrize(
-    "stage", ["pytest", "ruff", "build", "verify_distribution", "smoke_installed"]
+    "stage", ["pytest", "ruff", "release_sbom", "build", "verify_distribution", "smoke_installed"]
 )
 def test_nonzero_subprocess_stops_ci(orchestration, stage):
     calls, control, _ = orchestration
@@ -175,6 +191,8 @@ def test_nonzero_subprocess_stops_ci(orchestration, stage):
         ci.main()
     assert failure.value.returncode == 7
     assert calls[-1] == failure.value.cmd
+    report = next(orchestration[2].glob(".tmp/ci-*/milestone.md")).read_text(encoding="utf-8")
+    assert "FAILED" in report and "PASS" not in report and "Last stage entered" in report
     assert len([c for c in calls if c[1:3] == ["-m", "pytest"]]) == 1
 
 

@@ -4,12 +4,13 @@ from collections import defaultdict
 from decimal import Decimal
 
 import numpy as np
-import streamlit as st
 
 from factoryvision import two_view_demo
+from factoryvision.app.localized import st
 from factoryvision.domain.cost_scenario import (
     RateMargins,
     ReviewPlan,
+    ReviewTimes,
     Scenario,
     comparison_json,
     ranges_json,
@@ -370,6 +371,57 @@ def _rate_ranges(a, b):
     )
 
 
+def _clear_review_times():
+    # Explicit values also clear the still-mounted browser controls.
+    st.session_state["shift_seconds_sample"] = ""
+    st.session_state["shift_time_basis"] = "mean_ceil"
+
+
+def _review_times():
+    st.caption(
+        "Use completed reviews of the same kind. Enter 2 to 100 times in whole seconds (1–3600), "
+        "separated by spaces or new lines. Omit names and case codes."
+    )
+    text = st.text_area(
+        "Seconds for each completed review",
+        placeholder="Example · 18 24 31 27 45",
+        key="shift_seconds_sample",
+        height=80,
+    )
+    basis = st.radio(
+        "Time to use for both scenarios",
+        ("mean_ceil", "p90"),
+        format_func={"mean_ceil": "Mean rounded up", "p90": "90th percentile"}.get,
+        horizontal=True,
+        key="shift_time_basis",
+    )
+    if not text:
+        return None
+    st.button("Clear review times", key="shift_clear_times", on_click=_clear_review_times)
+    try:
+        sample = ReviewTimes.parse(text)
+    except ValueError:
+        st.warning(
+            "Check every duration. Enter 2–100 integers from 1 to 3600 without leading zeros. "
+            "Use spaces or new lines, up to 1024 characters."
+        )
+        return None
+    count, mean, tail = st.columns(3)
+    count.metric("Timed reviews", str(sample.count))
+    mean.metric("Mean rounded up", f"{sample.mean_ceil} s")
+    tail.metric("90th percentile", f"{sample.p90} s")
+    if sample.count < 10:
+        st.caption("With fewer than 10 reviews, the 90th percentile is the longest time entered.")
+    st.caption(
+        "The mean rounds up to whole seconds. "
+        "At least 90% of the entered reviews finished within the 90th percentile time. "
+        "The download includes the count, rounded mean and 90th percentile. "
+        "It omits the full list. Small samples can reveal individual times. "
+        "Switching off timed reviews clears the sample."
+    )
+    return sample, basis
+
+
 def _review_capacity(a: Scenario, b: Scenario):
     if not st.toggle("Check review capacity", key="shift_review_capacity"):
         return
@@ -377,12 +429,26 @@ def _review_capacity(a: Scenario, b: Scenario):
         "Each flagged item gets one review. Use the baseline rates above and allow the "
         "same time per person. Only complete reviews count toward capacity."
     )
+    timed = st.toggle("Use timed reviews", key="shift_timed_reviews")
     people, minutes, seconds = st.columns(3)
-    plan = ReviewPlan(
-        people.number_input("Reviewers", 1, 100, 1),
-        minutes.number_input("Minutes per reviewer", 0, 1440, 15),
-        seconds.number_input("Seconds per alert", 1, 3600, 30),
+    reviewers = people.number_input("Reviewers", 1, 100, 1)
+    available = minutes.number_input("Minutes per reviewer", 0, 1440, 15)
+    duration = seconds.number_input(
+        "Manual estimate (seconds)" if timed else "Seconds per alert",
+        1,
+        3600,
+        30,
+        key="fv_field_Seconds per alert",
+        disabled=timed,
     )
+    timing = None
+    if timed:
+        timing = _review_times()
+        if timing is None:
+            return
+        sample, basis = timing
+        duration = sample.seconds(basis)
+    plan = ReviewPlan(reviewers, available, duration)
     first, second = plan.demand(a), plan.demand(b)
     over = [label for label, d in (("A", first), ("B", second)) if d.above_capacity > 0]
     if len(over) == 2:
@@ -421,9 +487,11 @@ def _review_capacity(a: Scenario, b: Scenario):
         "can vary. This comparison adds no labour costs and does not predict queue lengths."
     )
     st.download_button(
-        "Download review capacity JSON",
-        review_capacity_json(a, b, plan),
-        file_name="hypothetical-review-capacity.json",
+        "Download timed capacity JSON" if timed else "Download review capacity JSON",
+        review_capacity_json(a, b, plan, timing=timing),
+        file_name="hypothetical-timed-capacity.json"
+        if timed
+        else "hypothetical-review-capacity.json",
         mime="application/json",
         on_click="ignore",
         icon=":material/download:",
@@ -478,7 +546,7 @@ def _compare_costs(a: Scenario):
 
 
 def cost_simulator():
-    with st.expander("Cost simulator · Hypothetical shift"):
+    with st.expander("Cost simulator · Hypothetical shift", key="fv_cost_simulator"):
         st.caption(
             "Edit these example assumptions. This calculation is independent of inspections, "
             "reviews and research exports. Inputs use two decimal places."

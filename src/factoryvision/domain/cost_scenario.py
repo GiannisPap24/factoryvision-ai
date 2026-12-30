@@ -1,6 +1,7 @@
 """Expected shift costs under explicit, hypothetical error rates."""
 
 import json
+import re
 from dataclasses import dataclass, replace
 from decimal import Decimal
 from itertools import product
@@ -147,7 +148,44 @@ class ReviewDemand:
     minutes_each_needed: int
 
 
-def review_capacity_json(a: Scenario, b: Scenario, plan: ReviewPlan) -> bytes:
+@dataclass(frozen=True, slots=True)
+class ReviewTimes:
+    """Whole seconds from a bounded, anonymous sample. Keep only the summary."""
+
+    count: int
+    mean_ceil: int
+    p90: int
+
+    def __post_init__(self):
+        if not (
+            type(self.count) is int
+            and 2 <= self.count <= 100
+            and all(type(n) is int and 1 <= n <= 3600 for n in (self.mean_ceil, self.p90))
+        ):
+            raise ValueError("Check the review times.")
+
+    @classmethod
+    def parse(cls, text):
+        if type(text) is not str or len(text) > 1024 or not re.fullmatch(r"[0-9 \t\r\n]+", text):
+            raise ValueError("Check the review times.")
+        fields = text.split()
+        if not 2 <= len(fields) <= 100 or any(
+            not re.fullmatch(r"[1-9][0-9]{0,3}", s) for s in fields
+        ):
+            raise ValueError("Check the review times.")
+        times = sorted(map(int, fields))
+        if times[-1] > 3600:
+            raise ValueError("Check the review times.")
+        n = len(times)
+        return cls(n, (sum(times) + n - 1) // n, times[(9 * n - 1) // 10])
+
+    def seconds(self, basis):
+        if basis not in ("mean_ceil", "p90"):
+            raise ValueError("Choose a review time statistic.")
+        return self.mean_ceil if basis == "mean_ceil" else self.p90
+
+
+def review_capacity_json(a: Scenario, b: Scenario, plan: ReviewPlan, *, timing=None) -> bytes:
     def figures(case):
         demand = plan.demand(case)
         return {
@@ -170,6 +208,18 @@ def review_capacity_json(a: Scenario, b: Scenario, plan: ReviewPlan) -> bytes:
         "A": figures(a),
         "B": figures(b),
     }
+    if timing is not None:
+        sample, basis = timing
+        if type(sample) is not ReviewTimes or sample.seconds(basis) != plan.seconds_per_alert:
+            raise ValueError("Check the selected review duration.")
+        document["schema"] = "hypothetical-timed-review-capacity-v1"
+        document["timing"] = {
+            "source": "user_entered",
+            "completed": sample.count,
+            "mean_seconds_rounded_up": sample.mean_ceil,
+            "p90_seconds_nearest_rank": sample.p90,
+            "basis": basis,
+        }
     return (json.dumps(document, indent=2, allow_nan=False) + "\n").encode()
 
 

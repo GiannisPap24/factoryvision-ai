@@ -37,6 +37,7 @@ FORBIDDEN_SUFFIXES = {
     ".dll",
     ".fvac",
     ".fvbk",
+    ".fvi5",
 }
 # The generated header icon is the sole allowed image. Pin both its path and bytes.
 BRAND_PATH = "factoryvision/app/brand.webp"
@@ -69,6 +70,7 @@ def inspect_distribution(archive: Path) -> dict:
             or first.startswith(".venv")
             or path.name in {"AGENTS.md", ".env"}
             or path.suffix.lower() in FORBIDDEN_SUFFIXES
+            or path.name.lower().endswith(".fvi5.partial")
             or ".sqlite3" in path.name.lower()
             or ".." in path.parts
             or name.startswith(("/", "\\"))

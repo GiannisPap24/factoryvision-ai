@@ -3,8 +3,7 @@
 from datetime import timedelta
 from hashlib import sha256
 
-import streamlit as st
-
+from factoryvision.app.localized import st
 from factoryvision.inference import follow_up as flow
 from factoryvision.inference import inspection_access as access
 from factoryvision.inference import visual_store as store

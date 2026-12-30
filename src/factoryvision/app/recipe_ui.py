@@ -1,7 +1,6 @@
 """A copyable setup for comparing repeated shots across sessions."""
 
-import streamlit as st
-
+from factoryvision.app.localized import st
 from factoryvision.inference import recipe
 from factoryvision.inference.reporting import ReportInvalid
 

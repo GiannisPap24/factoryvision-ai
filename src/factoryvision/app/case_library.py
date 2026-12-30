@@ -4,8 +4,7 @@ from dataclasses import dataclass
 from datetime import date
 from hashlib import sha256
 
-import streamlit as st
-
+from factoryvision.app.localized import st
 from factoryvision.inference import follow_up as flow
 from factoryvision.inference import visual_case as case
 from factoryvision.inference import visual_store as store

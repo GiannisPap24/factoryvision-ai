@@ -5,9 +5,8 @@ from datetime import UTC, datetime
 from hashlib import sha256
 from html import escape
 
-import streamlit as st
-
-from factoryvision.app import presentation
+from factoryvision.app import language, presentation
+from factoryvision.app.localized import st
 from factoryvision.inference import cause_analysis as analysis
 from factoryvision.inference import inspection_access as access
 from factoryvision.inference import manual_store, visual_store
@@ -18,8 +17,18 @@ def _token(*values):
     return sha256(repr(values).encode()).hexdigest()
 
 
-def _author(revision):
-    return f"{revision.actor} ({revision.role})" if revision.actor else "Local owner"
+def _attribution(revision):
+    author = (
+        language.message("{} ({})", revision.actor, language.label(revision.role))
+        if revision.actor
+        else language.label("Local owner")
+    )
+    return language.message(
+        "{} · {} · {}",
+        language.label(revision.finding.basis),
+        author,
+        visual_store.utc(revision.stamp),
+    )
 
 
 def _history(revisions):
@@ -28,7 +37,7 @@ def _history(revisions):
         for index, rev in reversed(list(enumerate(revisions, 1))):
             finding = rev.finding
             st.markdown(f"**{index} · {finding.defect} · {finding.label}**")
-            st.caption(f"{finding.basis} · {_author(rev)} · {visual_store.utc(rev.stamp)}")
+            st.caption(_attribution(rev))
 
 
 def _attempt(kind):
@@ -153,7 +162,7 @@ def case_panel(root, entry, token=None):
     if entry.causes:
         latest = entry.causes[-1]
         st.write(f"{latest.finding.defect} · {latest.finding.label}")
-        st.caption(f"{latest.finding.basis} · {_author(latest)} · {visual_store.utc(latest.stamp)}")
+        st.caption(_attribution(latest))
         _history(entry.causes)
     else:
         st.caption("Not assessed. No cause has been attributed.")
@@ -191,10 +200,14 @@ def _coverage(cases):
 
 
 def _table(title, headings, rows):
-    head = "".join(f'<th scope="col">{escape(h)}</th>' for h in headings)
+    head = "".join(f'<th scope="col">{escape(language.label(h))}</th>' for h in headings)
+    # Rows may contain station codes identical to translatable labels.
     st.html(
-        f'<table class="fv-causes" aria-label="{escape(title)}"><thead><tr>{head}</tr></thead>'
-        f"<tbody>{''.join(rows)}</tbody></table>"
+        language.Literal(
+            f'<table class="fv-causes" aria-label="{escape(language.label(title))}">'
+            f"<thead><tr>{head}</tr></thead>"
+            f"<tbody>{''.join(rows)}</tbody></table>"
+        )
     )
 
 
@@ -203,10 +216,11 @@ def _pareto(ranks, measure):
     total = ranks[-1].cumulative
     for rank in ranks:
         width = 100 * rank.count / ranks[0].count
+        percent = language.label(f"{rank.cumulative / total:.1%}")
         rows.append(
-            f'<tr><th scope="row">{escape(rank.label)}'
+            f'<tr><th scope="row">{escape(language.label(rank.label))}'
             f'<span aria-hidden="true" style="width:{width:.2f}%"></span></th>'
-            f"<td>{rank.count}</td><td>{rank.cumulative / total:.1%}</td></tr>"
+            f"<td>{rank.count}</td><td>{percent}</td></tr>"
         )
     _table("Pareto · " + measure, (measure, "Cases", "Running %"), rows)
 

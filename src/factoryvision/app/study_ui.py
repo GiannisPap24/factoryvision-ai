@@ -1,9 +1,8 @@
 """A disposable evaluation of the retrieval software on generated marks only."""
 
-import streamlit as st
-
 from factoryvision import retrieval_study
 from factoryvision.app import presentation, retrieval_ui
+from factoryvision.app.localized import st
 from factoryvision.inference import retrieval_evaluation as study
 from factoryvision.inference import visual_retrieval as vr
 

@@ -2,8 +2,8 @@
 
 from hashlib import sha256
 
-import streamlit as st
-
+from factoryvision.app import language
+from factoryvision.app.localized import st
 from factoryvision.inference import inspection_history, manual_store, trace_lookup, visual_store
 from factoryvision.inference import traceability as trace
 
@@ -19,10 +19,28 @@ def _token(*values):
 
 
 def describe(value):
+    def entry(title, code):
+        return f"{language.label(title)} {code}"
+
     st.text(
-        f"Product {value.product}  ·  Lot {value.lot}  ·  Serial {value.serial}\n"
-        f"View {value.view}  ·  Line {value.line}  ·  Shift {value.shift}  ·  "
-        f"Station {value.station}"
+        language.Literal(
+            "  ·  ".join(
+                [
+                    entry("Product", value.product),
+                    entry("Lot", value.lot),
+                    entry("Serial", value.serial),
+                ]
+            )
+            + "\n"
+            + "  ·  ".join(
+                [
+                    entry("View", value.view),
+                    entry("Line", value.line),
+                    entry("Shift", value.shift),
+                    entry("Station", value.station),
+                ]
+            )
+        )
     )
 
 
@@ -30,7 +48,13 @@ def saved(link):
     if link:
         st.markdown("**Production identity**")
         describe(link.trace)
-        st.caption(f"{link.trace.method} input · Saved by {link.operator or 'local owner'}")
+        st.caption(
+            language.message(
+                "{} input · Saved by {}",
+                language.label(link.trace.method),
+                link.operator or language.label("local owner"),
+            )
+        )
 
 
 def _field(where, label, key, default=""):
@@ -236,9 +260,12 @@ def _search(root):
     idx = st.selectbox(
         "Linked record",
         range(len(selected)),
-        format_func=lambda n: (
-            f"{selected[n].source} · {selected[n].reference[:12]} · "
-            f"{selected[n].image} · {selected[n].production.trace.view}"
+        format_func=lambda n: language.message(
+            "{} · {} · {} · {}",
+            language.label(selected[n].source),
+            selected[n].reference[:12],
+            language.label(selected[n].image),
+            selected[n].production.trace.view,
         ),
         key="production_search_record_" + _token(identities),
     )
@@ -246,8 +273,11 @@ def _search(root):
     describe(record.production.trace)
     st.text(record.detail)
     st.caption(
-        f"Entry via {record.production.trace.method} · "
-        f"Saved by {record.production.operator or 'local owner'}"
+        language.message(
+            "Entry via {} · Saved by {}",
+            language.label(record.production.trace.method),
+            record.production.operator or language.label("local owner"),
+        )
     )
     st.code(record.reference, language=None, wrap_lines=True)
     jump_key = "production_jump_" + _token(identities[idx])
