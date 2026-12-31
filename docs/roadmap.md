@@ -35,6 +35,119 @@ end of this document apply throughout.
 | 11 | [**6B · Industrial integrations**](protocols/offline-readiness.md#6b-simulated-handoffs) (local simulation) | Consider industrial cameras, sensors, PLCs, conveyors and ERP/MES. Simulate interruption, command duplication, logging and manual takeover before any equipment-specific approval. |
 | 12 | [**6C · Commercial readiness**](protocols/offline-readiness.md#6c-installation-check) (installed app check) | Plan installation, updates, maintenance, drift monitoring, licensing, privacy, support, manuals and incident response. Require independent evidence and a deployment-specific go/no-go decision. |
 
+### Metal Surface Inspection
+
+**Station Setup & Image Quality Gate · local implementation.** The
+[manual MetalParts profile](interface.md#metal-surface-inspection)
+supports a separate inspection area, bench settings, reusable JSON, brightness,
+edge contrast and near-white checks, three human outcomes and review in Reports.
+Test with generated frames only. Real part selection, repeatability, limits
+and field usability remain open. No model or pilot has been cleared.
+
+**V1.1 · [Golden Reference & Calibration](interface.md#golden-reference-and-calibration)
+implemented locally for synthetic checks.** An operator selects a temporary
+baseline. Inspect compares placement, brightness, edge contrast and near-white
+coverage. It flags uncertain position and breaches of optional change limits.
+Next, choose a physical reference and stable landmarks with quality staff.
+Measure repeatability across removals, shifts, lighting changes and operators
+before agreeing any limits. This confers no physical calibration or scratch
+detection claim.
+
+**V1.2 · [Surface Difference Visualization](interface.md#surface-difference-visualization)
+implemented locally for synthetic checks.** Inspect shows aligned grayscale
+differences as an overlay or map with regional values. Unpaired margins
+are excluded. The optional brightness adjustment changes the display only.
+Check the smallest visible mark, reflections and placement error on an
+approved bench before relying on this aid. This stays within assisted manual
+inspection. Automated defect localization and classification remain open.
+
+**V1.3 · [Interactive Defect Annotation](interface.md#interactive-defect-annotation)
+implemented locally for synthetic checks.** Operators can trace one named
+finding on the retained crop. Reports shows the original pixels and the
+optional line. On protected stations a different supervisor reviews the
+location separately from the observation. The next bench check should measure
+how often two people can locate the same mark after cropping and resizing.
+Agree on a location tolerance with quality staff before evaluating agreement.
+Data retention for training, label approval and any model use remain open.
+
+**V1.4 · [Defect Measurement & Severity Assessment](interface.md#defect-measurement-and-severity-assessment)
+implemented locally for synthetic checks.** Inspect and Reports show the
+traced length, end-to-end distance, axis and position in the original image.
+Only a physical reference verified by the operator for this capture enables
+millimetre estimates. A provisional human severity requires approved criteria
+and stays separate from the initial observation. No automatic grading or
+disposition. Next, quality and imaging staff must verify the geometry with
+known marks across the field, agree measurement uncertainty, assess operator
+repeatability and supply the grading criteria before any bench use.
+
+**V1.5 · [Measurement Verification & Repeatability](interface.md#measurement-verification-and-repeatability)
+implemented locally for synthetic checks.** Inspect can rehearse three
+independent redraws of the endpoints of a known straight mark. The scale,
+crop and capture stay fixed during those redraws. Evaluate errors and
+spread separately for each series. No case, severity or station approval
+is produced. Physical verification remains open. Next, quality and imaging
+staff should agree the reference, field positions, target directions,
+uncertainty and permitted error before collecting separate series across
+operators, recaptures and part placements on an approved bench.
+
+**V1.6 · [Multi-Defect Inspection & Surface Mapping](interface.md#multi-defect-inspection-and-surface-mapping)
+implemented locally for synthetic checks.** One manual case can show up
+to five numbered human findings on the same part. Each trace has its own
+measurements, optional provisional assessment and location review. Reports
+reconstruct the map from approved crops. The first finding anchors the case,
+its cause history and repair. Next, quality staff should test whether two
+people can distinguish nearby, crossing and separate marks, agree when
+to count a mark twice and verify both scales across the field. Bench
+acceptance, independent labels and any production decision remain open.
+
+**V1.7 · [Defect Analytics & Spatial Heatmaps](interface.md#defect-analytics-and-spatial-heatmaps)
+implemented locally for synthetic checks.** Reports compares two lots
+within one setup, shows weekly counts, separates trace type and provisional
+severity and links repeated zones to numbered findings. Check alignment
+before combining locations. Next, have quality staff independently verify
+part identity, framing and zone assignments on approved samples from two
+lots. Measure how moving a trace near a zone boundary changes the result.
+Production rates, cause attribution and automatic disposition remain open.
+
+#### Metal Surface Inspection V1 completion plan
+
+The following sequence completes the planned assisted inspection scope.
+Local software checks and on-site acceptance are separate. These version
+numbers refer to the metal workflow, independently of the V3 workbench.
+
+| Milestone | Work and completion evidence |
+|---|---|
+| V1.8 · [Defect Pattern Detection & Early Warning System](interface.md#surface-patterns-and-early-warnings) | **Implemented locally with synthetic checks.** Compare five recent mapped items per lot, show concentration, increase and recurrence across lots, and open the original findings. Verify the [exploratory rules](reporting.md#early-warning-rules) with quality staff before any operational use. |
+| V1.9 · [Quality Reporting & Inspection Certificates](interface.md#metal-quality-report-and-inspection-record) | **Implemented locally with synthetic checks.** Download a [two-page A4 draft](reporting.md#manual-metal-pdf) in Greek or English. Match both pages to the retained case revision. Check the printed copy, the local handling procedure and signatory authority with site quality staff. No certification or approval is issued by the software. |
+| V1.10 · [Inspection Workflow & Quality Rules](interface.md#inspection-workflow-and-quality-rules) | **Implemented locally with synthetic checks.** Preview rules, activate a versioned station instruction, resolve or reopen individual case reviews and inspect the decision history. Only a separate supervisor may record a documented exception to a numeric limit. Site limits, actual authority and acceptance remain open. |
+| V1 Final · Assisted inspection acceptance | On an approved bench, verify real parts from two lots, reference, camera, scale, repeatability, operator agreement, warnings and handover. Record errors, handling time, exceptions, fallback and a documented decision by quality staff. Keep acceptance open until the agreed limits are met. |
+
+V1.8–V1.10 have software evidence from fabricated records only.
+Before V1 Final, complete the [first-use sheet](protocols/metal-scratch-review.md)
+with the site and obtain approval for the attended trial. Manual acceptance
+does not authorize a model study, deployment or any automatic rejection.
+
+#### Metal product direction after V1
+
+FactoryVision AI remains a shared inspection platform. Its first application
+targets suspected visible scratches on **one family of flat parts**. Start
+with a matte aluminium plate as the design reference. Use a standalone bench,
+a fixed overhead camera and controlled lighting with an adjustable angle.
+The [first-use sheet](protocols/metal-scratch-review.md) separates agreed
+choices from the site and measurements that remain open.
+
+| Level | Scope | Evidence needed to advance |
+|---|---|---|
+| V1 · Assisted Inspection | **Manual workflow implemented.** [No visible scratch, suspected scratch or unable to assess](protocols/metal-scratch-review.md#three-inspection-outcomes). An authorized human decides. | Confirm representative parts, acceptable marks, capture conditions and operational limits. Require 5F-A eligibility and separately approved 5F-B validation before a supervised AI pilot. |
+| V2 · AI Defect Localization | Future work. Point to a specific scratch. | Independent region or pixel references and an evaluation appropriate to the claimed precision. A manual crop or relative heatmap is insufficient. |
+| V3 · AI Defect Classification | Future work. Distinguish scratches from other defects. | Agreed definitions, independently reviewed examples and error limits per class, including ambiguous cases. |
+| V4 · Production Integration | Future work. Consider line equipment under 6B. | Site approval, supervised evidence, recovery and stop tests, and separate authorization for any physical integration. |
+
+These levels describe product scope. They do not replace the ranked work,
+enable AI in Inspect or approve a release. Other potential applications
+include plastics, packaging, electronics, food and assembly checks. Each
+would need its own evidence and use case.
+
 ### FactoryVision Development Toolkit
 
 This parallel work supports the milestones above. The
@@ -171,6 +284,9 @@ and representative timings remain open.
 
 ## 5F-A, 6B and 6C offline preparation
 
+The [metal scratch review](reproduction.md#metal-surface-scratch-eligibility)
+and [aluminium plate review](reproduction.md#aluminium-plate-scratch-evidence)
+use documentation only. The current CLI register is specific to Cashew.
 The [offline checks](protocols/offline-readiness.md) flag missing Cashew
 evidence and acquisition overlap, simulate four interrupted or duplicated
 handoffs and compare an installed app with its record and an optional
@@ -196,7 +312,7 @@ The field evidence and independent decisions below remain open.
 | 6C · Incident handover | Produce local Greek or English role checklists without raw counts or identifiers. | Named support contacts, escalation procedure and supervised closure. |
 | 6B · Sender interruption | Terminate a synthetic sender around commit and receipt boundaries. Preserve manual recovery without replay. | Actual transport, safety controls and equipment acceptance. |
 | 6B · [Supervisor loss](protocols/station-maintenance.md#6b-supervisor-loss) | Stop a disposable supervisor in five states. A separate interpreter reads the journal and last published checkpoint. Verify two holds and three manual starts without reissuing a request. | Independent custody, coordinated rollback, loss of power or the entire host, interlocks and operator acceptance. |
-| 6C · [Dependency inventory](protocols/station-maintenance.md#6c-runtime-packages-and-notices) | Compare metadata and accompanying notices for the 48 dependencies of the locked Windows app. Report differences, missing notices and additional distributions. | Dependency code review, vendored components, terms and redistribution decisions for the exact release. |
+| 6C · [Dependency inventory](protocols/station-maintenance.md#6c-runtime-packages-and-notices) | Compare metadata and accompanying notices for the 49 dependencies of the locked Windows app. Report differences, missing notices and additional distributions. | Dependency code review, vendored components, terms and redistribution decisions for the exact release. |
 | 5K · Proposal custody | Check current and parent version receipts, earliest expiry and changes of rights record offline. | Independent attestations, permitted custody and disposal. No training or evaluation grant. |
 
 **Local checkpoint after Station Health Center.** Both checks are available
@@ -773,9 +889,9 @@ adds isolated synthetic execution and a Demo client. Real inference over an API 
 |---|---|---|---|---|---|
 | **5D — Performance & Runtime Compatibility** | Integrated CPU/display/optional random-weight ONNX tooling; historical DirectML parity and feasibility closed. Display allocation reduction verified; general latency improvement inconclusive. Production DirectML deferred; trained-model performance unverified. Portable reference checks use the Python 3.14 Windows reserved-name predicate. | Preserve accepted results; profile only a demonstrated new workload need under a separately approved protocol. Trained-model runtime work requires artifact/data eligibility and full-service parity. Retain cross-platform reserved-name regression coverage. | Existing source-hashed allocation/equivalence and synthetic feasibility records; future changes need workload-matched measurements, uncertainty, parity and bounded failure/resource evidence. | Separate owner approval for any code/runtime change, trained artifacts/data access or execution. | Unclear eligibility, changed scientific semantics, unsupported runtime or weakened Windows protections. Synthetic parity is not trained-model acceleration. |
 | **5E — Camera & Input Reliability** | [Inspect](interface.md) supports uploads and opt-in browser still capture. Inspect and the [offline input check](local-demo.md#check-input-brightness-offline) display luma and can measure edge contrast. Synthetic tests cover blur, invalid frames, retake and permission reset. | Repeat denial, upload fallback, device loss, retake and recovery on additional browsers and hardware. Compare repeated shots of a fixed target across lighting, focus and motion conditions. | Document capture conditions, device/browser, reference frames, observed failures and operator recovery. Keyboard, speech, zoom and physical touch checks remain relevant. | Operator and capture/privacy permission for the specific physical test. | Unresolved acquisition issues, a universal sharpness cutoff without calibration, or using these readings to infer category, OOD or defects. |
-| **5F-A — Dataset Integrity & Scientific Eligibility** | PCB1 **BLOCKED** by source overlap; PCB2 **INCONCLUSIVE**, 56 similarity pairs await independent adjudication; RobustAD target **NOT CLEARED**. | Establish train/validation/test and source/acquisition-group independence; exact/near-duplicate screening; provenance/licensing review, independently acquired evaluation data where necessary and independent human label adjudication. | Documented group-aware split audit, resolved similarity evidence, licensing/provenance records and independent adjudication accepted before evaluation. | Explicit data acquisition/access and independent-adjudication approval. | Any unresolved overlap, missing rights or non-independent labels. Historical observed tests never become new blind evidence. Frozen gates cannot be overridden. |
+| **5F-A — Dataset Integrity & Scientific Eligibility** | Metal scratch labels and physical-part independence **UNVERIFIED**. PCB1 **BLOCKED** by source overlap; PCB2 **INCONCLUSIVE**, 56 similarity pairs await independent adjudication; RobustAD target **NOT CLEARED**. | Establish train/validation/test and source/acquisition-group independence; exact/near-duplicate screening; provenance/licensing review, independently acquired evaluation data where necessary and independent human label adjudication. | Documented group-aware split audit, resolved similarity evidence, licensing/provenance records and independent adjudication accepted before evaluation. | Explicit data acquisition/access and independent-adjudication approval. | Any unresolved overlap, missing rights or non-independent labels. Historical observed tests never become new blind evidence. Frozen gates cannot be overridden. |
 | **5F-B — Independent Model Validation** | Cashew AE historical recall **0.52**, **48/100 anomalies missed** at its frozen threshold; official test already observed. MetalParts remains exploratory-only. | False-negative/false-positive analysis; predeclared model selection and evaluation; separate development/calibration, independent held-out testing, pixel localization where applicable, real acquisition robustness, independent OOD evaluation, defensible uncertainty and use-case acceptance thresholds. | Eligible independent data from 5F-A, preregistered protocol, error/localization analyses with uncertainty and independently reviewed acceptance results. | New model/evaluation scope and trained-artifact access approved in advance. | Tuning against the observed Cashew official test, unresolved eligibility or presenting exploratory scores as industrial accuracy. |
-| **5F-C — Supervised Industrial Pilot Discovery** | No validated industrial pilot or customer acquisition claimed; real Cashew development pilot remains **BLOCKED**. | Establish customer/use-case requirements, defect definitions, missed-defect costs, false-alarm tolerance, camera conditions/throughput, data/privacy permissions, human-supervised design, escalation and pilot stop criteria. | Documented use case, appropriate scientific eligibility and independent validation, signed-off permissions and supervised pilot protocol. Evidence collection is separately authorized. | **New owner decision** plus data/customer permissions; discovery alone does not approve a pilot. | Missing eligibility, unacceptable error costs, absent supervision or unclear stop/escalation rules. |
+| **5F-C — Supervised Industrial Pilot Discovery** | Flat matte aluminium reference and human-only disposition selected. Actual part, site, responsible personnel and measured limits remain open. No validated industrial pilot or customer acquisition claimed; real Cashew development pilot remains **BLOCKED**. | Establish customer/use-case requirements, defect definitions, missed-defect costs, false-alarm tolerance, camera conditions/throughput, data/privacy permissions, human-supervised design, escalation and pilot stop criteria. | Documented use case, appropriate scientific eligibility and independent validation, signed-off permissions and supervised pilot protocol. Evidence collection is separately authorized. | **New owner decision** plus data/customer permissions; discovery alone does not approve a pilot. | Missing eligibility, unacceptable error costs, absent supervision or unclear stop/escalation rules. |
 | **6A — Local Inference API Reliability** | Synthetic-only loopback API with Windows process verification, optional local diagnostics roles, scoped Demo access, read-only recovery checks, local rollback checks and an isolated capture worker available for review. The real inference API remains open. The 5C diagnostic ledger is still in memory. Windows Job Objects are **not a full security sandbox**. | Bounded inputs, request validation and authenticated local access where appropriate; resource limits, timeouts, cancellation/failures, execution accounting, replay prevention/idempotency and supervisor-failure recovery. Explicit unknown/interrupted states; no automatic retry after uncertain execution. | Failure-injection, restart/accounting and replay tests; resource-limit evidence and reviewed access design. | Scoped API and security-design approval; separate model execution permission. | Lost ledger state, uncertain prior execution or unverifiable isolation. Never silently retry an unknown outcome. |
 | **6B — Industrial Integration Safety** | No industrial camera/controller actuation authorized. | Connection-loss/interruption handling, operator control/manual fallback, auditable commands/outcomes, duplicate-action prevention and separation of research predictions from operational decisions. | Approved integration specification, simulated failure/duplicate-command tests and human-supervised safety acceptance. | Separate owner and equipment-operator approval for each integration. | Unknown command outcome, absent manual fallback or autonomous rejection/machine control outside explicit scope. |
 | **6C — Commercial Readiness** | Not commercially/industrially validated. Third-party redistribution rights are separate from MIT source licensing. | Security/privacy review, runtime/deployment maintenance, monitoring/drift, independent use-case validation, dataset/weight/runtime licensing and redistribution permissions, support/documentation, incident response and operational fallback. | Reviewed technical/scientific/legal evidence and final documented **GO/NO-GO** for the exact deployment/use case. | Separate commercial/deployment approval and required rights/permissions. | Missing independent performance evidence, unresolved licensing/security or inability to support safe operations. Passing software tests is insufficient. |

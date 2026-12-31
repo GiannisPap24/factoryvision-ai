@@ -31,6 +31,8 @@ _PERMISSIONS = {
         "reinspect",
         "investigate",
         "confirm_cause",
+        "quality_rules",
+        "quality_decision",
         "assign",
         "retain",
         "export",
@@ -381,6 +383,27 @@ def download(data):
         except Denied:
             return b""
         return data
+
+    return deliver
+
+
+def deferred_export(root, target, build):
+    """Rebind only the initiating identity when Streamlit requests a fresh report."""
+    require(root, "export", target)
+    current = _CURRENT.get()
+    session = current[1] if current else None
+
+    def deliver():
+        try:
+            if session is None:
+                check(_CURRENT.get() is None and not protected(root))
+                return build()
+            with bind(root, session):
+                check(can("export"))
+                return build()
+        except (Denied, ValueError, OSError):
+            # Never serve stale bytes or expose storage diagnostics to a download.
+            return b""
 
     return deliver
 

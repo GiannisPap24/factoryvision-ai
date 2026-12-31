@@ -234,13 +234,86 @@ unencrypted `.factoryvision/manual-inspections.sqlite3` in owner mode.
 Keep it private. Permission to inspect a frame and permission to retain
 the crop are separate. The store keeps IDs, UTC times, source, group,
 dimensions, region coordinates, review state and structured observations.
+For the [matte aluminium profile](docs/interface.md#metal-surface-inspection)
+the case also retains the station setup, warning flags and human outcome.
+The settings download includes source, dimensions, region, optional angle
+and limits. Share only with authorized staff. A matching file cannot verify
+the camera, fixture or material. No new image is retained with these settings.
+The optional [golden reference](docs/interface.md#golden-reference-and-calibration)
+holds a grayscale thumbnail of the inspection area, its luma digest, readings
+and limits in the current session. Treat the thumbnail as image data. It can
+show the entire scene when the area covers the frame. Use only permitted
+content. Clear the inspection before handover. The application does not
+include this reference or comparison in case storage, backups or exports.
+The [surface difference view](docs/interface.md#surface-difference-visualization)
+can reveal the part and its surroundings even when only changes are shown.
+Treat the map and overlay like the original image. The inspection workflow
+does not save either view. Browser display and manual screenshots can
+still expose their contents.
+
+The [manual surface report](docs/reporting.md#manual-surface-analytics)
+can reveal production identifiers, dates and where findings recur.
+Restrict screen access to the local owner or authorized supervisor.
+The report uses live case metadata without loading crop pixels. It adds
+no archive, export or retention period. Opening a source case can display
+its retained crops. [Early warnings](docs/reporting.md#early-warning-rules)
+also show case prefixes and exact UTC save times for the groups compared.
+The report does not send notifications or retain warning history.
+Clear the view before handing over the station.
+
+The separate [metal inspection draft](docs/reporting.md#manual-metal-pdf)
+is available to the local owner or, on a protected station, a supervisor.
+The download checks the retained case revision and access again before
+returning a PDF. The reference, exact times, observations and measurements
+can identify work by correlation even without photos, account names or
+production codes. Treat the PDF, browser downloads, print queues and any
+completed forms as sensitive. Station expiry, logout and deletion cannot
+recall a copy already delivered. Use approved local storage and printing,
+apply site retention and keep copies out of the repository. The reference
+is a lookup aid and provides no tamper protection.
+
+[Quality actions](docs/interface.md#inspection-workflow-and-quality-rules)
+require a protected supervisor account distinct from the original author.
+Use individual accounts. Account separation cannot establish that two
+different people acted or that a written concession exists. Station roles
+do not grant site release authority. Use non-personal instruction and
+concession codes only. Readers of the manual history can see those codes
+and the recorded actor IDs. The station retains versioned rule settings
+and their authors as configuration even after the last case expires.
+Decision history follows case deletion and the 90-day case lifetime. The
+protected activity ring and encrypted backups have separate lifetimes.
+The local history cannot prove that the entire station was never rolled
+back. Keep independent records as required by the site.
+
 Protected stations also retain inspection account IDs. Only the selected
-RGB crop is retained as image evidence. Exclude sensitive subjects,
+RGB crops are retained as image evidence. A [surface map](docs/interface.md#multi-defect-inspection-and-surface-mapping)
+can disclose the relative positions of up to five findings. Inspect every
+selected crop before consenting. Distinct regions together may cover at
+most 75% of the frame with overlaps counted. This limit cannot guarantee
+anonymity. The map entries, secondary crops and location reviews share
+the first crop's 30-day deadline. Exclude sensitive subjects,
 personal identifiers and official test data. No full frame, original metadata,
-filename or free text belongs in this store. The crop expires at 30 days
-and the case at 90 days. Expiry is enforced on access and workbench reruns.
+filename or free text belongs in this store. An optional
+[line annotation](docs/interface.md#interactive-defect-annotation) can reveal
+the location and shape of a suspected defect. Protect its coordinates and
+location review like the crop. [Reference spans and a provisional grade](docs/interface.md#defect-measurement-and-severity-assessment)
+can also disclose part dimensions and quality information. They share the
+same restrictions and expire with the crop and line 30 days after the
+initial save. The app records the operator's declarations and cannot certify
+physical calibration or site authority. The case and observations expire
+after 90 days. Expiry is enforced
+on access and workbench reruns. Review does not authorize training reuse.
 Protect backups under the same deadlines. An idle application cannot
 scrub old backups, browser caches or process memory.
+
+The [measurement repeatability check](docs/interface.md#measurement-verification-and-repeatability)
+keeps its series in the current inspection session. Its optional numeric
+download can disclose geometry, scale, reference lengths, positions and
+measurement variation. It omits images, raw endpoints, filenames, account
+names and case identifiers. Protected stations require export permission
+and recheck it at download. The owner preview uses synthetic inputs only.
+Store any downloaded copy under site controls and remove it when no longer
+needed. Clearing the check cannot revoke a file already downloaded.
 
 **[Visual memory](docs/interface.md#visual-memory-5g1)** uses a separate
 unencrypted `.factoryvision/visual-memory.sqlite3` in the launch directory.

@@ -7,7 +7,16 @@ from contextlib import closing
 from dataclasses import dataclass
 from datetime import datetime
 
-from factoryvision.inference import blind_review, reinspection, root_cause
+from factoryvision.inference import (
+    blind_review,
+    metal_surface,
+    reinspection,
+    root_cause,
+    surface_annotation,
+    surface_map,
+    surface_measurement,
+    surface_workflow,
+)
 from factoryvision.inference import inspection_access as access
 from factoryvision.inference import inspection_history as history
 from factoryvision.inference import inspection_vault as vault
@@ -38,6 +47,8 @@ class Inventory:
     repairs: int = 0
     revisions: int = 0
     blind_records: int = 0
+    quality_rules: int = 0
+    quality_actions: int = 0
 
 
 def metadata(state, created, approver):
@@ -79,6 +90,22 @@ def _schema(kind, version):
         indexes.append(history._BY_DATE)
     else:
         plain = version
+        if kind == "manual" and plain >= 1000:
+            plain -= 1000
+            tables["fv_surface"] = metal_surface.TABLE
+            if plain >= 1000:
+                plain -= 1000
+                tables["fv_annotations"] = surface_annotation.TABLE
+                if plain >= 1000:
+                    plain -= 1000
+                    tables["fv_line_details"] = surface_measurement.TABLE
+                    if plain >= 1000:
+                        plain -= 1000
+                        tables["fv_surface_maps"] = surface_map.TABLE
+                        if plain >= 1000:
+                            plain -= 1000
+                            tables["fv_quality_rules"] = surface_workflow.RULES
+                            tables["fv_quality_steps"] = surface_workflow.STEPS
         if kind == "visual" and plain >= 1000:
             plain -= 1000
             check(plain % 100 >= 10)
@@ -99,7 +126,7 @@ def _schema(kind, version):
 
 def _tokens(db, kind, tables):
     keys = []
-    for table in ("manual_cases", "fv_reinspection"):
+    for table in ("manual_cases", "fv_reinspection", "fv_surface_maps"):
         if table in tables:
             rows = db.execute(f"SELECT crop FROM {table} WHERE crop IS NOT NULL").fetchmany(
                 visual.LIMIT + 1
@@ -196,6 +223,10 @@ def _cases(db, kind, now, result, blobs):
         links = trace.for_cases(db, visual.LIMIT)
         reports = reinspection.listing(db, visual.LIMIT)
         causes = root_cause.histories(db, now, visual.LIMIT)
+        surfaces = metal_surface.records(db, trace.version(db), visual.LIMIT)
+        annotations = surface_annotation.records(db, visual.LIMIT)
+        maps = surface_map.records(db, annotations, visual.LIMIT)
+        rules, steps = surface_workflow.histories(db, now, visual.LIMIT)
         cases = [
             manual._decode(
                 row,
@@ -203,10 +234,23 @@ def _cases(db, kind, now, result, blobs):
                 links.pop((row[0], trace.SINGLE), None),
                 reports.pop(row[0], None),
                 causes.pop(row[0], ()),
+                surfaces.pop(row[0], None),
+                annotations.pop(row[0], None),
+                maps.pop(row[0], None),
+                rules,
+                steps.pop(row[0], ()),
             )
             for row in rows
         ]
-        check(not links and not reports and not causes)
+        check(
+            not links
+            and not reports
+            and not causes
+            and not surfaces
+            and not annotations
+            and not maps
+            and not steps
+        )
         result.manual_cases = len(cases)
         for case in cases:
             result.deadline = min(result.deadline, case.saved + visual.ORDINARY)
@@ -219,6 +263,12 @@ def _cases(db, kind, now, result, blobs):
             expected = 3 * size[0] * size[1]
             if kind == "manual":
                 check(len(blobs[prefix + manual._stored(db, case.key).hex()]) == expected)
+                if case.additional:
+                    length = surface_map.byte_count(case.frame, case.box, case.additional)
+                    if length:
+                        token = surface_map.payload(db, case.key)
+                        check(len(blobs[prefix + token.hex()]) == length)
+                        result.crops += len(surface_map.regions(case.box, case.additional))
             if case.repair:
                 (token,) = db.execute(
                     "SELECT crop FROM fv_reinspection WHERE parent=?", (case.key,)
@@ -235,6 +285,8 @@ def _validate(db, kind, tables, meta, result, blobs):
         ("fv_trace", "operator"),
         ("fv_reinspection", "author"),
         ("fv_causes", "actor"),
+        ("fv_quality_rules", "actor"),
+        ("fv_quality_steps", "actor"),
         ("fv_blind", "actor"),
     ):
         if table in tables:
@@ -245,6 +297,8 @@ def _validate(db, kind, tables, meta, result, blobs):
         ("fv_reinspection", "repairs"),
         ("fv_follow_up", "revisions"),
         ("fv_causes", "revisions"),
+        ("fv_quality_rules", "quality_rules"),
+        ("fv_quality_steps", "quality_actions"),
         ("fv_blind", "blind_records"),
     ):
         if table in tables:
@@ -298,4 +352,4 @@ def rebuild(records, meta, result, destination=None):
                 vault._store(*destination, kind, db.serialize())
                 for key, data in blobs.items():
                     vault._store(*destination, key, data)
-    check(result.runs + result.visual_cases + result.manual_cases > 0)
+    check(result.runs + result.visual_cases + result.manual_cases + result.quality_rules > 0)

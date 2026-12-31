@@ -26,6 +26,7 @@ PROFILE = {
     "scikit-learn": "1.9.1",
     "streamlit": "1.66.1",
     "pandas": "3.0.6",
+    "reportlab": "5.2.0",
 }
 DIST = f"factoryvision_ai-{PROFILE['factoryvision-ai']}.dist-info"
 REQUIRED = {

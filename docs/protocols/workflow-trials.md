@@ -25,7 +25,8 @@ on Windows, run the focused selection below. Keep generated evidence private.
 
 The blind tests also change the station between displaying a crop and submitting it.
 Recording the same item, providing a second observation, reviewing a repair,
-investigating a cause or saving a linked inspection invalidates eligibility.
+investigating a cause, recording a quality decision or saving a linked
+inspection invalidates eligibility.
 The station must refuse the stale answer. Inconsistent protected attribution
 must block the affected check. A serial in a different lot alone is insufficient
 to link two items.

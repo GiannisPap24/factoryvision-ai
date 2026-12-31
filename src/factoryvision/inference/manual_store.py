@@ -11,7 +11,15 @@ from uuid import uuid4
 from PIL import Image
 
 from factoryvision.inference import inspection_access as access
-from factoryvision.inference import reinspection, root_cause, uploads
+from factoryvision.inference import (
+    metal_surface,
+    reinspection,
+    root_cause,
+    surface_annotation,
+    surface_map,
+    surface_workflow,
+    uploads,
+)
 from factoryvision.inference import traceability as trace
 from factoryvision.inference.probe_accounts import valid_alias
 from factoryvision.inference.visual_case import MAX_CROP, InvalidCase, validate_box
@@ -93,6 +101,17 @@ class Case:
     production: trace.Link | None = None
     repair: reinspection.Report | None = None
     causes: tuple[root_cause.Revision, ...] = ()
+    surface: metal_surface.Assessment | None = None
+    annotation: surface_annotation.Annotation | None = None
+    additional: tuple[surface_map.Finding, ...] = ()
+    rules: tuple[surface_workflow.Rule, ...] = ()
+    steps: tuple[surface_workflow.Step, ...] = ()
+
+    @property
+    def findings(self):
+        if self.annotation is None:
+            return ()
+        return (surface_map.Finding(self.first.defect, self.box, self.annotation), *self.additional)
 
     @property
     def defect_options(self):
@@ -103,8 +122,21 @@ class Case:
         )
 
     @property
+    def grade_agrees(self):
+        # A suspected scratch carries its provisional grade on the primary trace.
+        return bool(
+            self.second
+            and self.first.defect == self.second.defect == "Scratch"
+            and self.annotation
+            and self.annotation.grade
+            and self.annotation.grade.level == self.second.severity
+        )
+
+    @property
     def status(self):
         if self.second:
+            if self.grade_agrees:
+                return "Reviewer confirms line grade"
             if UNCERTAIN in (self.first.defect, self.second.defect):
                 return "Inconclusive"
             return "Observations match" if self.first == self.second else "Observations differ"
@@ -134,7 +166,26 @@ def region(image, box):
     return crop
 
 
-def _decode(row, now, production=None, repair=None, causes=()):
+def can_annotate(surface, first, box):
+    """A line has the same finding type as the first named observation."""
+    if surface is None or first.defect not in root_cause.DEFECTS:
+        return False
+    x, y, r, b = surface.setup.roi
+    return x <= box[0] < box[2] <= r and y <= box[1] < box[3] <= b
+
+
+def _decode(
+    row,
+    now,
+    production=None,
+    repair=None,
+    causes=(),
+    surface=None,
+    annotation=None,
+    mapped=None,
+    rules=(),
+    steps=(),
+):
     (
         key,
         version,
@@ -176,6 +227,9 @@ def _decode(row, now, production=None, repair=None, causes=()):
     _check(production is None or production.operator == author)
     first = Observation(defect, severity)
     first.validate()
+    if surface is not None:
+        surface.validate((w, h), source, product, first, box)
+        _check(not author or defect == CLEAR or requested)
     second = None
     if stamp is None:
         _check(reviewer is None and other is None and level is None)
@@ -184,10 +238,23 @@ def _decode(row, now, production=None, repair=None, causes=()):
         _check(valid_alias(reviewer) and reviewer != author)
         second = Observation(other, level)
         second.validate()
+    if annotation is not None:
+        _check(size is not None and can_annotate(surface, first, box))
+        annotation.validate((cw, ch), reviewed=second is not None, surface=surface)
+    additional = ()
+    if mapped is not None:
+        _check(annotation is not None)
+        additional, length = mapped
+        primary = surface_map.Finding(first.defect, box, annotation)
+        surface_map.validate(
+            surface, primary, (cw, ch), additional, root_cause.DEFECTS, reviewed=second is not None
+        )
+        expected = surface_map.byte_count((w, h), box, additional)
+        _check(length == ((16 if access.attributed_rows() else expected) if expected else None))
     for revision in causes:
         if revision.finding.defect != first.defect:
             _check(stamp is not None and stamp <= revision.stamp)
-    return root_cause.validate_history(
+    case = root_cause.validate_history(
         Case(
             key,
             version,
@@ -207,8 +274,14 @@ def _decode(row, now, production=None, repair=None, causes=()):
             production,
             reinspection.report(repair, production, saved, now, size is not None, (cw, ch), PHOTO),
             causes,
+            surface,
+            annotation,
+            additional,
+            rules if surface else (),
+            steps,
         )
     )
+    return surface_workflow.validate_history(case, now, PHOTO)
 
 
 @contextmanager
@@ -241,7 +314,9 @@ def _transaction(root, action, key="", *, create=False):
                     (LIMIT + 1,),
                 ).fetchall()
                 _check(len(live) <= LIMIT)
+                live.extend(surface_map.live(db, LIMIT))
             reinspection.expire(db, "manual", regions, now - PHOTO, LIMIT, live)
+            surface_annotation.expire(db, now - PHOTO)
             db.execute("DELETE FROM manual_cases WHERE saved<=?", (now - ORDINARY,))
             db.execute(
                 "UPDATE manual_cases SET crop=NULL,version=lower(hex(randomblob(16))) "
@@ -280,6 +355,11 @@ def create(
     observation,
     request_review,
     production=None,
+    surface=None,
+    annotation=None,
+    additional=(),
+    map_confirmed=False,
+    map_scale_verified=False,
 ):
     """Validate the original upload again. Never accept caller-supplied pixels or identity."""
     _check(permitted is True and confirmed is True, "Confirm permission to save this region.")
@@ -295,6 +375,35 @@ def create(
     _check(not request_review or access.actor(), "Second review requires a signed-in station.")
     image = uploads.decode_upload(payload)
     crop = region(image, box)
+    if surface is not None:
+        _check(type(surface) is metal_surface.Assessment)
+        try:
+            surface.validate(image.size, source, product, observation, box)
+            _check(surface.flags == metal_surface.measure(image, surface.setup).flags)
+            _check(not access.actor() or observation.defect == CLEAR or request_review)
+        except ValueError:
+            raise ManualError("Review the surface setup and observation before saving.") from None
+    if annotation is not None:
+        _check(
+            type(annotation) is surface_annotation.Annotation
+            and can_annotate(surface, observation, box),
+            surface_annotation.INVALID,
+        )
+        try:
+            annotation.validate(crop.size, reviewed=False, surface=surface)
+        except ValueError:
+            raise ManualError(surface_annotation.INVALID) from None
+    _check(type(additional) is tuple, surface_map.INVALID)
+    if additional:
+        _check(annotation is not None and map_confirmed is True, surface_map.INVALID)
+        _check(annotation.scale is None or map_scale_verified is True, surface_map.INVALID)
+        try:
+            primary = surface_map.Finding(observation.defect, box, annotation)
+            surface_map.validate(
+                surface, primary, crop.size, additional, root_cause.DEFECTS, reviewed=False
+            )
+        except ValueError:
+            raise ManualError(surface_map.INVALID) from None
     with _transaction(root, "record", key, create=True) as (db, now, regions):
         author = access.actor()
         _check(
@@ -325,6 +434,12 @@ def create(
             ),
         )
         trace.attach(db, "manual", key, links)
+        if surface is not None:
+            metal_surface.attach(db, trace.version(db), key, surface)
+        if annotation is not None:
+            surface_annotation.attach(db, key, annotation)
+        if additional:
+            surface_map.attach(db, key, image, box, additional, regions)
     return key
 
 
@@ -340,7 +455,13 @@ def cases(root):
         _check(links.keys() <= {(row[0], trace.SINGLE) for row in rows})
         reports = reinspection.listing(db, LIMIT)
         investigations = root_cause.histories(db, now, LIMIT)
-        _check(reports.keys() | investigations.keys() <= {row[0] for row in rows})
+        surfaces = metal_surface.records(db, trace.version(db), LIMIT)
+        annotations = surface_annotation.records(db, LIMIT)
+        maps = surface_map.records(db, annotations, LIMIT)
+        rules, steps = surface_workflow.histories(db, now, LIMIT)
+        _check(steps.keys() <= surfaces.keys())
+        _check(annotations.keys() <= surfaces.keys())
+        _check(reports.keys() | investigations.keys() | surfaces.keys() <= {row[0] for row in rows})
         return tuple(
             _decode(
                 row,
@@ -348,6 +469,11 @@ def cases(root):
                 links.get((row[0], trace.SINGLE)),
                 reports.get(row[0]),
                 investigations.get(row[0], ()),
+                surfaces.get(row[0]),
+                annotations.get(row[0]),
+                maps.get(row[0]),
+                rules,
+                steps.get(row[0], ()),
             )
             for row in rows
         )
@@ -362,13 +488,54 @@ def _current(db, now, key, version):
     _check(row, message)
     links = trace.for_parent(db, key)
     _check(set(links) <= {trace.SINGLE})
+    annotations = surface_annotation.records(db, 1, key)
+    rules, steps = surface_workflow.histories(db, now, 1, key)
     return _decode(
         row,
         now,
         links.get(trace.SINGLE),
         reinspection.listing(db, LIMIT).get(key),
         root_cause.histories(db, now, 1, key=key).get(key, ()),
+        metal_surface.records(db, trace.version(db), 1, key).get(key),
+        annotations.get(key),
+        surface_map.records(db, annotations, 1, key).get(key),
+        rules,
+        steps.get(key, ()),
     )
+
+
+def publish_rules(root, key, version, limits, *, confirmed):
+    with _transaction(root, "quality_rules", key) as (db, now, _):
+        case = _current(db, now, key, version)
+        surface_workflow.publish(db, case, now, limits, confirmed)
+
+
+def decide(root, key, version, decision, *, confirmed, exception_confirmed=False):
+    with _transaction(root, "quality_decision", key) as (db, now, regions):
+        case = _current(db, now, key, version)
+        _check(case.surface and case.has_crop)
+        _pixels(db, regions, case)
+        if case.additional:
+            surface_map.load(db, case, regions)
+        surface_workflow.record(db, case, now, decision, confirmed, exception_confirmed)
+
+
+def surface_download(root, key, version, render):
+    """Re-read the exact retained revision before rendering and before delivery."""
+
+    def snapshot(action):
+        with _transaction(root, action, key) as (db, now, _):
+            case = _current(db, now, key, version)
+            _check(case.surface is not None and case.has_crop)
+            return case
+
+    def build():
+        case = snapshot("view")
+        data = render(case)
+        _check(snapshot("export") == case)
+        return data
+
+    return access.deferred_export(root, key, build)
 
 
 def _stored(db, key):
@@ -388,6 +555,15 @@ def load_crop(root, key, version):
     with _transaction(root, "view", key) as (db, now, regions):
         case = _current(db, now, key, version)
         return Image.frombytes("RGB", case.crop_size, _pixels(db, regions, case))
+
+
+def load_map(root, key, version):
+    """Load only the approved regions, pinned to the same live case version."""
+    with _transaction(root, "view", key) as (db, now, regions):
+        case = _current(db, now, key, version)
+        _check(case.additional)
+        main = Image.frombytes("RGB", case.crop_size, _pixels(db, regions, case))
+        return {case.box: main, **surface_map.load(db, case, regions)}
 
 
 def investigate(root, key, version, finding, *, acknowledged):
@@ -410,7 +586,7 @@ def load_after(root, key, version):
         return reinspection.load(db, regions, key, case.crop_size)
 
 
-def second_review(root, key, version, observation, *, confirmed):
+def second_review(root, key, version, observation, *, confirmed, location=None):
     _check(
         confirmed is True and type(observation) is Observation, "Confirm the second observation."
     )
@@ -424,6 +600,22 @@ def second_review(root, key, version, observation, *, confirmed):
         )
         _check(case.status == PENDING, "This case is no longer awaiting review.")
         _pixels(db, regions, case)
+        if case.annotation is None:
+            _check(location is None)
+        else:
+            if case.additional:
+                _check(
+                    type(location) is tuple and len(location) == len(case.findings),
+                    "Review the location of every mapped finding.",
+                )
+                surface_map.load(db, case, regions)
+                surface_map.review(db, key, case.additional, location[1:])
+                location = location[0]
+            _check(
+                type(location) is str and location in surface_annotation.VERDICTS,
+                "Choose how well the line matches the visible location.",
+            )
+            db.execute("UPDATE fv_annotations SET verdict=? WHERE parent=?", (location, key))
         db.execute(
             """UPDATE manual_cases SET version=?,reviewed=?,reviewer=?,
                    second_defect=?,second_severity=? WHERE id=?""",
@@ -437,5 +629,7 @@ def remove(root, key, version, *, confirmed):
         case = _current(db, now, key, version)
         if regions is not None and case.has_crop:
             regions.discard(_stored(db, key))
+            if case.additional and (token := surface_map.payload(db, key)) is not None:
+                regions.discard(token)
         reinspection.discard(db, regions, key)
         db.execute("DELETE FROM manual_cases WHERE id=?", (key,))

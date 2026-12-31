@@ -280,7 +280,79 @@ predeclared protocol. Public/common research use alone establishes neither.
 | Stop condition | Unresolved high-risk source/target relation, absent rights/groups, changed official membership, target-driven tuning or misrepresenting prior integrity exposure as blindness. |
 | Current eligibility classification | **NOT CLEARED** for independent target evaluation. |
 
+### Metal surface scratch eligibility
+
+**5F-A · 2026-12-30 · Insufficient evidence for this use.** The
+[first use case](protocols/metal-scratch-review.md) concerns suspected visible
+scratches on a metal component and referral for human reinspection. The
+question is whether a physical part merits a second look. It does not cover
+automatic rejection, defect severity, a calibrated probability or pixel
+localization. The [bench design](protocols/metal-scratch-review.md#inspection-setup)
+now uses a flat matte aluminium reference. Actual part, finish specification,
+face and site remain open. See the [separate plate review](#aluminium-plate-scratch-evidence).
+
+This review checks public text and existing records. No new images, masks,
+model files or dataset payloads were accessed. The
+[RobustAD target dossier](#robustad-independent-target-evaluation) still
+governs the underlying benchmark. Its original memberships and findings stand.
+
+| Evidence | Status and source | Smallest useful follow-up |
+|---|---|---|
+| Release and access | **VERIFIED declaration.** AmazonScience/RobustAD, MetalParts, revision `82c642b2d18be60f2dab104f8dd4dea1f4ccfacb`. The [pinned card](https://huggingface.co/datasets/AmazonScience/RobustAD/blob/82c642b2d18be60f2dab104f8dd4dea1f4ccfacb/README.md) declares CC BY 4.0. The [repository metadata](https://huggingface.co/api/datasets/AmazonScience/RobustAD?expand%5B%5D=sha&expand%5B%5D=lastModified&expand%5B%5D=private&expand%5B%5D=gated) reported this revision as public and ungated at review. | Custodian records the exact source and derivative inventory. The [3C attribution record](milestone-3c-robustad-integration.md#c-official-source-and-licence) remains applicable. |
+| Intended-use rights | **UNVERIFIED** for this specific study, processing and retention arrangement. The card does not settle rights for site images, model weights, derivatives or distribution. See [licensing](licensing.md). | Rights holder and custodian specify permitted purpose, access, sharing, custody, retention and deletion before any acquisition. |
+| Defect coverage | **VERIFIED publisher description.** The [supplement, Table 1](https://openaccess.thecvf.com/content/CVPR2025W/VAND/supplemental/Pemula_Robust_AD_A_CVPRW_2025_supplemental.pdf#page=2) lists dents, chipping and porosity for metal parts. It associates scratches with PCB. Metal scratch coverage and a separate scratch label are **UNVERIFIED**. | Ask the annotation lead for a text-only taxonomy and counts of independently identified metal parts by defect, finish and view, including reviewed negatives and uncertain cases. Do not convert a general anomaly into a scratch. |
+| Acquisition and grouping | The [paper](https://openaccess.thecvf.com/content/CVPR2025W/VAND/papers/Pemula_Robust_AD_A_Real_World_Benchmark_Dataset_For_Robustness_in_CVPRW_2025_paper.pdf#page=4) reports vendor acquisition under author supervision and changes of illumination, pose and background. The [supplement, appendix](https://openaccess.thecvf.com/content/CVPR2025W/VAND/supplemental/Pemula_Robust_AD_A_CVPRW_2025_supplemental.pdf#page=1) notes different plates in background examples. Complete physical-part, session and lot linkage is **UNVERIFIED**. | Collection team supplies a coded part-to-view, capture-session and lot map across train and test0–test6. Group all retakes and repeated views. The background examples do not establish independence across splits. |
+| Exposure | **HISTORICAL.** [3C](milestone-3c-robustad-integration.md) decoded 1,402 images and 502 masks including target data for integrity. [Source development](#metalparts-exploratory-source-domain-evidence) used 144 fit normals and 36 validation normals. The source diagnostics compared 36 validation normals and 51 source anomalies. The 87-image diagnostic comparison was already observed. Individual exposure histories are **UNVERIFIED**. | Study owner reconciles the complete roster of decision makers with dated declarations covering images, labels, results and selection decisions. Record unknowns explicitly. |
+| Independence and overlap | **HISTORICAL.** [3C integrity findings](milestone-3c-robustad-integration.md#h-integrity-findings-and-unresolved-dependence) recorded zero exact byte or pixel duplicate groups, 626 train/target similarity candidates including 475 involving eligible normals, and 145 train/test0 basename correspondences. Relationships remain unresolved. These counts are not proven duplicates or distinct physical parts. | Independent reviewer reconciles flagged pairs and group records with development, calibration and previously observed material. A new source would require its own approved cross-source audit. Do not rerun or retune similarity checks here. |
+| Label quality | **HISTORICAL.** [3C labels](milestone-3c-robustad-integration.md#f-labels-masks-and-decoding) document binary anomaly labels and mask-format checks. Scratch-specific references, independent readings, disagreement resolution and scratch masks are **UNVERIFIED**. | Quality lead defines the inspected face, benign finish marks, confounders and an unresolved class. Independent reviewers document reference outcomes for positives and negatives. Pixel claims require separate scratch masks and adjudication. |
+| Method and calibration | **UNVERIFIED** for this use. Both the [autoencoder](metalparts-model-card.md) and [feature memory](metalparts-feature-model-card.md) remain exploratory with no decision threshold. A broad anomaly score cannot by itself identify a scratch. | Leave method selection, preprocessing, calibration, thresholds and scoring outside this review. A later proposal needs separate development material, study design and authorization. |
+
+**Decision.** RobustAD MetalParts is **NOT CLEARED** for independent evaluation
+of metal scratch referrals. Even perfect acquisition records would leave the
+defect mismatch unresolved without independent scratch references. The
+published taxonomy alone cannot prove that no incidental scratch exists.
+Do not start 5F-B or request image access on this evidence.
+
+**Next evidence request, not sent.** Confirm the actual part, inspected
+face and a normal machining mark with product and quality owners. The
+collection and annotation leads would need to establish scratch references
+and physical-part grouping. Keep this benchmark exploratory.
+
+### Aluminium plate scratch evidence
+
+**5F-A.2 · 2026-12-30 · Insufficient evidence · NOT CLEARED.** One new
+candidate was checked against the [Level 1 design](roadmap.md#metal-surface-inspection).
+The question is referral for reinspection of a physical part, with an explicit
+unable-to-assess outcome. No localization, severity or automatic disposition
+claim is under review.
+
+The [Chukyo University laboratory record](https://isl.sist.chukyo-u.ac.jp/archives/texture-with-text_en/)
+and [Japanese record](https://isl.sist.chukyo-u.ac.jp/archives/texture-with-text/)
+describe the same collection. Only public text was checked. The archive,
+images and annotation files were not accessed. No one was contacted.
+
+| Evidence | What the public records establish | Missing evidence and responsible party |
+|---|---|---|
+| Identity and version | **VERIFIED declaration.** *Texture Image Dataset with Text of Defect Aspect*, aluminium plate subset (`aluminum`). The [DIA 2025 programme](https://www.tc-iaip.org/dia/2025/program.html) lists the cited study as IS3-13. | **UNVERIFIED** immutable release, version date and inventory. The study date cannot identify the release. The custodian should identify the exact revision and any replacements. |
+| Access and permitted use | The laboratory lists a download and asks for a citation in publications. | **UNVERIFIED** rights for local evaluation, processing, retention, derivative results, publication or commercial use. Obtain purpose-specific terms from the rights holder and a custody and disposal plan from the data owner before access. |
+| Surface and acquisition | **VERIFIED declaration.** Aluminium plates. The authors describe 1920 × 1080 capture, a 1080 × 1080 crop and 224 × 224 RGB output. | **UNVERIFIED** matte finish, plate revision, real versus induced defects, full face coverage, scale, camera pose, lighting and visibility of the smallest relevant mark. The acquisition lead should document these conditions. |
+| Groups and independence | The laboratory counts images. Its example separates material categories for a transfer experiment. | **UNVERIFIED** physical plate counts, repeated views, neighbouring crops, sessions, lots and allocation. The custodian should supply a group map and counts by class, including shared parents. Do not equate images with parts. |
+| Exposure and overlap | This review used text only. Existing [MetalParts development](#metalparts-exploratory-source-domain-evidence) and [observed Cashew evidence](#cashew-exploratory-development-pilot) retain their original scope. | **UNVERIFIED** prior access to images, descriptions or results by decision makers and overlap with development, calibration or historical tests. Study owner needs dated declarations. Independent review needs provenance, group reconciliation and authorized exact and near-duplicate checks. A different name or distinct hashes cannot establish independence. |
+| Labels and reference quality | **VERIFIED declaration.** The [release description](https://isl.sist.chukyo-u.ac.jp/archives/texture-with-text_en/) lists 1,296 aluminium images, 324 each for scratch, normal, discoloration and foreign object. It describes filename and text pairs in `GT.csv`. | **UNVERIFIED** annotator independence, review of negatives, mixed defects, ambiguous cases, disagreement resolution and scratch masks. The annotation lead should supply instructions and adjudication records. A class name or caption cannot establish a referral decision. |
+
+Do not treat the other two defect categories as confirmed scratch negatives.
+Keep any reference text separate from inputs to a future image-only method.
+The reported crop and resize do not demonstrate sensitivity to a physical
+scratch size. No model or evaluation split is selected.
+
 ### Next scientific decision
+
+For the [metal scratch question](#metal-surface-scratch-eligibility), first
+confirm a representative face and a normal mark in words. The smallest
+external clarification, if later authorized, is a text-only request to the
+collection custodian for the revision, permitted use, finish and distinct
+plate counts linked to views. No request has been sent. Preserve both metal
+reviews as **NOT CLEARED** pending the remaining evidence. Do not start 5F-B.
 
 The Cashew review asks whether a frozen method can be assessed on independently
 acquired kernels. To reconsider the named candidate, document prior exposure

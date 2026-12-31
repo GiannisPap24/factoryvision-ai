@@ -54,6 +54,7 @@ def _report(result):
     print(f"Runs {info.runs} | Manual cases {info.manual_cases} | Visual cases {info.visual_cases}")
     print(f"Links {info.links} | Crops {info.crops} | Repairs {info.repairs}")
     print(f"Follow-up/cause revisions {info.revisions} | Blind review records {info.blind_records}")
+    print(f"Quality rule versions {info.quality_rules} | Quality actions {info.quality_actions}")
     print(f"Account IDs {result.identities} | Source audit events {result.events}")
     print("Keep this SHA-256 separately:", result.fingerprint)
     if result.restored:

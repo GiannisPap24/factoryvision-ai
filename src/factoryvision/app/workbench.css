@@ -364,6 +364,27 @@
 .st-key-fv-batch-thumbnails img {height:96px;background:var(--fv-nav);}
 .st-key-fv-report-exports {border-color:var(--fv-border);}
 .st-key-fv-input-viewer {border-top:1px solid var(--fv-control);padding:9px 0 0;min-width:0;container-type:inline-size;}
+.st-key-fv-golden-views {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;max-width:528px;align-items:start;}
+.st-key-fv-golden-views > * {min-width:0;}
+.st-key-fv-difference-layout {display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:22px;align-items:start;}
+.st-key-fv-difference-layout > * {min-width:0;}
+.st-key-fv-difference-preview img {max-height:28rem;object-fit:contain;image-rendering:pixelated;}
+.fv-difference-scale {display:grid;grid-template-columns:repeat(6,1fr);gap:3px;text-align:center;font-size:.875rem;font-variant-numeric:tabular-nums;}
+.fv-difference-scale i {display:block;height:.7rem;border-radius:2px;box-shadow:inset 0 0 0 1px var(--fv-control);margin-bottom:3px;}
+.fv-difference-grid caption {caption-side:top;color:inherit;text-align:left;font-weight:600;}
+.st-key-fv-shell table.fv-difference-grid :is(th,td) {font-size:.875rem;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;}
+@container(max-width:46rem){
+.st-key-fv-difference-layout {grid-template-columns:minmax(0,1fr);gap:12px;}
+.st-key-fv-difference-preview {max-width:28rem;}
+}
+.fv-golden {width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;}
+.fv-golden caption {caption-side:top;text-align:left;font-weight:600;color:inherit;}
+.st-key-fv-shell table.fv-golden :is(td,th) {padding:8px;border-bottom:1px solid var(--fv-border);text-align:right;overflow-wrap:anywhere;}
+.st-key-fv-shell table.fv-golden th:first-child {text-align:left;}
+@container(max-width:30rem){
+.st-key-fv-shell table.fv-golden :is(td,th) {padding-inline:3px;font-size:.875rem;}
+.st-key-fv-golden-views {gap:8px;}
+}
 .fv-readings {display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) minmax(0,1.35fr);padding:12px 0;border-block:1px solid var(--fv-control);margin:0;}
 .fv-readings div {padding-inline:clamp(10px,2vw,32px);border-left:1px solid var(--fv-border);}
 .fv-readings div:first-child {padding-left:0;border:0;}
@@ -380,6 +401,14 @@
 .fv-readings {grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:6px 0;}
 .fv-readings div:last-child {grid-column:span 2;display:flex;gap:12px;align-items:center;border:0;padding:0;}
 .fv-readings dt,.fv-readings div:last-child dd {font-size:.875rem;}
+}
+/* Reports can put a trace inside a narrower card than the workspace. */
+.fv-trace-metrics {container-type:inline-size;width:100%;min-width:0;}
+.fv-trace-metrics .fv-readings dt {overflow-wrap:anywhere;}
+@container(max-width:25rem){
+  .fv-trace-metrics .fv-readings {grid-template-columns:minmax(0,1fr);gap:8px;}
+  .fv-trace-metrics .fv-readings div {grid-column:1;display:flex;align-items:baseline;justify-content:space-between;gap:8px;border:0;padding:0;}
+  .fv-trace-metrics .fv-readings div dd {font-size:1.125rem;margin:0;text-align:right;}
 }
 /* Keep the live shutter unavailable until the local observer sees a fresh frame.
    The still view's Clear photo control stays independent. */
@@ -519,6 +548,24 @@
 .st-key-fv-shell .fv-region-grid .fv-share-2 {background:var(--fv-selected);}
 .st-key-fv-shell .fv-region-grid .fv-share-3 {background:var(--fv-hover);color:var(--fv-surface);}
 .st-key-fv-shell .fv-region-grid .fv-share-4 {background:var(--fv-nav);color:var(--fv-navText);}
+/* Counts use a common scale across lots. The numeric table remains usable without colour. */
+.st-key-fv-card-surface-stats [data-testid="stText"] > span {color:var(--fv-text) !important;}
+.st-key-fv-shell table.fv-metal-grid {table-layout:fixed;width:100%;max-width:38rem;margin:0 auto;border-collapse:separate;border-spacing:4px;font-variant-numeric:tabular-nums;}
+.st-key-fv-shell table.fv-metal-grid :is(th,td) {text-align:center;vertical-align:middle;border:0;padding:.35rem 0;}
+.st-key-fv-shell .fv-metal-grid th {color:var(--fv-muted);background:transparent;}
+.st-key-fv-shell .fv-metal-grid tr>:first-child {width:1.75rem;background:transparent;}
+.st-key-fv-shell .fv-metal-grid tbody td {height:clamp(2.6rem,6vw,4rem);font-size:1.125rem;font-weight:650;border-radius:6px;}
+.st-key-fv-shell .fv-metal-grid .fv-heat-0 {background:var(--fv-surfaceSecondary);color:var(--fv-muted);}
+.st-key-fv-shell .fv-metal-grid .fv-heat-1 {background:#D5F5F1;color:#103B42;}
+.st-key-fv-shell .fv-metal-grid .fv-heat-2 {background:#70DED2;color:#103B42;}
+.st-key-fv-shell .fv-metal-grid .fv-heat-3 {background:#117774;color:#FFFFFF;}
+.st-key-fv-shell .fv-metal-grid .fv-heat-4 {background:#084743;color:#FFFFFF;}
+.st-key-fv-shell :is(.fv-metal-grid,.fv-surface-bars) caption {caption-side:top;text-align:left;color:var(--fv-text);font-size:1rem;font-weight:600;padding:.5rem 0;}
+.st-key-fv-shell table.fv-surface-bars tr th:first-child {width:44%;}
+.st-key-fv-shell table.fv-surface-bars :is(th,td) {padding:.5rem .25rem;}
+.st-key-fv-shell table.fv-surface-week tr th:first-child {width:30%;}
+.st-key-fv-shell .fv-surface-week td span {display:block;margin:.35rem 0 .35rem auto;background:var(--fv-primary);height:.4rem;border-radius:.125rem;}
+.st-key-fv-shell .fv-surface-week td small {display:block;color:var(--fv-muted);font-size:.875rem;}
 /* Ranked counts and production coverage share the same compact table. */
 .st-key-fv-shell .fv-causes {width:100%;table-layout:fixed;border-collapse:collapse;font-size:.9375rem;font-variant-numeric:tabular-nums;}
 .st-key-fv-shell .fv-causes th,.st-key-fv-shell .fv-causes td {border:0;border-bottom:1px solid var(--fv-border);padding:.6rem;text-align:right;vertical-align:middle;overflow-wrap:anywhere;}

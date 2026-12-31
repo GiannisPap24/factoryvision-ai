@@ -11,7 +11,7 @@ from pathlib import Path
 from factoryvision.station_check import DIST, _plain, check_local_root, read_member
 
 _REFERENCE = Path(__file__).with_suffix(".json")
-_REFERENCE_SHA256 = "c24a3bba588a72bf331ca5e5e2f1a8f9ba729b86a68b5ec4284ff6633d0e4aa6"
+_REFERENCE_SHA256 = "f65c81ffa07bedae4c0be9967add5d042e5922b19a7677a533e8892f782eec64"
 _NOTICE = re.compile(r"(?:AUTHORS|LICENSE|COPYING|NOTICE|COPYRIGHT|LICENCE)(?:[.-].+)?", re.I)
 
 
@@ -25,7 +25,7 @@ def _reference():
     raw = read_member(_REFERENCE.parent, _REFERENCE.name, 64 * 1024)
     _require(hashlib.sha256(raw.replace(b"\r\n", b"\n")).hexdigest() == _REFERENCE_SHA256)
     profile = json.loads(raw)
-    _require(type(profile) is dict and len(profile) == 48)
+    _require(type(profile) is dict and len(profile) == 49)
     for name, row in profile.items():
         _require(re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", name))
         _require(type(row) is dict and row.keys() == {"version", "notices", "digest"})

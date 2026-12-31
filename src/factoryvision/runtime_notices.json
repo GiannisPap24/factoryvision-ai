@@ -149,6 +149,11 @@
     "notices": 1,
     "version": "0.37.0"
   },
+  "reportlab": {
+    "digest": "2592cd8a355d851fc1ef2797460a41646dcd424e170129a5c8fc9f625a4e4ab0",
+    "notices": 1,
+    "version": "5.2.0"
+  },
   "requests": {
     "digest": "c13a3bb8a625a7999f31e04e5f96be499c73a82ce2abbc560513113333b3682c",
     "notices": 2,

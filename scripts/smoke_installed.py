@@ -132,7 +132,7 @@ for command in ("notices", "supervisor"):
     assert not result["deployment_allowed"]
     if command == "notices":
         assert result["status"] == "INVENTORY_MATCH"
-        assert len(result["components"]) == 48 and result["matching_notices"] == 165
+        assert len(result["components"]) == 49 and result["matching_notices"] == 166
         assert result["without_notice"] == 1 and result["redistribution_review_required"]
     else:
         assert len(result["scenarios"]) == 5 and not result["supervisor_retained"]
