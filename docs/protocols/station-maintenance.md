@@ -55,7 +55,7 @@ python -I -B -m factoryvision.maintenance notices
 ```
 
 The reference comes from a clean installation of the locked Windows AMD64
-CPython 3.14.10 app extra. It contains 48 dependencies and 165 accompanying
+CPython 3.14.10 app extra. It contains 49 dependencies and 166 accompanying
 files. For each expected distribution the check compares its directory
 version and a digest over its `METADATA` file and scoped notices.
 [Scope and reference maintenance](../licensing.md#runtime-inventory-reference)

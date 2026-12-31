@@ -364,6 +364,436 @@ An input must be at least 64 pixels on each axis.
 There is no automatic production release, threshold adjustment, inspection
 run, calibration certificate or retained image in this workflow.
 
+## Metal Surface Inspection
+
+Open **Inspect → Manual inspection**. Choose **MetalParts** in the product
+picker and **Matte aluminium · flat plate** under **Surface profile**.
+Choose a permitted frame. The standard manual profile remains available.
+This workflow records a human observation without running a model.
+
+1. Open **Station setup**. The dashed rectangle is the inspection area.
+   Adjust X and Y in percentages of the original frame. The area starts
+   at the full image and must cover at least two pixels on each axis.
+   Record the angle above the plate only if known. This changes no hardware.
+2. Set optional limits for mean brightness, minimum edge RMS and maximum
+   near-white area. Leave unknown fields blank. Use up to two decimals.
+   These settings belong to a bench and have no effect on model thresholds.
+   No industrial limits have been validated.
+3. Use **Pin setup for next part** to reuse settings on matching frames in
+   this session. After saving, the source returns to Upload. Select Camera
+   yourself to resume a camera setup. Clearing the inspection, switching
+   profiles or leaving the workspace removes the pin. **Save setup JSON**
+   requires export permission. **Load setup JSON** accepts the same profile,
+   source and image dimensions. Verify its origin and physical setup.
+   A loaded file takes precedence over a pin. Pin edits to reuse them.
+4. Check the original under **View without markings**. Readings come from
+   the full-resolution inspection area. Brightness uses 8-bit luma. Edge RMS
+   measures local contrast, which can vary with focus, texture and noise.
+   The near-white percentage counts pixels at luma 250–255. A white object
+   may look bright without glare. A reflection may also fall below 250.
+   Inspect the actual surface. Full-frame readings remain separate.
+5. Confirm the part and orientation. If identity is uncertain, stop.
+   With no measurable edge contrast, a breached limit or an unconfirmed
+   view, only **Unable to assess** is available. If a possible scratch is
+   visible in this situation, mark it in the crop and request human review.
+   For an adequate view choose **Suspected scratch**, **No visible scratch**
+   or **Unable to assess**. Always record another visible defect separately
+   from a negative scratch observation. No result accepts or rejects a part.
+6. The solid rectangle is the evidence crop. Keep a suspected scratch inside
+   the inspection area. Changing the setup or crop requires confirmation
+   again. On a protected station a finding or unresolved case requests a
+   different supervisor automatically on save. Owner mode has no such queue.
+   Use the existing human process if the supervisor or crop cannot resolve it.
+   Open the saved case in Reports to see the original outcome and settings.
+
+**Compatibility.** The first surface case adds a table to the manual store.
+Older builds cannot open this upgraded store or restore its new backups.
+Keep an appropriate recovery point before using an existing station.
+See [storage](../SECURITY.md#owner-mode-storage) and the
+[first-use sheet](protocols/metal-scratch-review.md).
+
+### Golden reference and calibration
+
+1. In the matte aluminium profile, start with a permitted view of a part
+   independently checked as good. Use synthetic frames during development.
+   Include distinctive stationary features on the part along both axes.
+   Check for glare, focus and correct orientation before proceeding.
+2. Expand **Golden reference**. Check the sampling step and measurable range.
+   Optionally set a maximum absolute displacement per axis in original pixels,
+   an absolute brightness change and a maximum drop in edge RMS. Leave these
+   blank until the site has measured repeatability. Confirm the reference
+   and choose **Set golden reference**. This pins the setup and starts a
+   fresh observation. It does not create a case or update an AI model.
+3. Replace the image in the same input without clearing the inspection.
+   Confirm permission for the new frame. The source, dimensions, inspection
+   area, angle and all setup limits must still match. An identical grayscale
+   area cannot serve as a new observation with this reference active.
+   A different area alone cannot prove a different part or a new acquisition.
+4. Compare the grayscale areas and signed changes. Positive X points right
+   and positive Y points down. Values are estimates on the displayed grid.
+   Near-white differences use percentage points. All readings use the fixed
+   original area. Movement, finish and noise can also affect contrast.
+   Confirm alignment visually even at zero estimated shift. A stationary
+   background can dominate and large movements can produce false matches.
+5. If the position is uncertain or a change exceeds a limit, restore the
+   view and retake. While this comparison is active the form only offers
+   **Unable to assess** in that situation. The underlying station checks
+   always apply. No comparison certifies focus, identifies a scratch or
+   authorizes release. Check the original and make a human observation.
+
+**Remove golden reference** clears the reference and the current observation
+while keeping the setup. Use this before replacing a reference. Upload
+references survive **Next manual inspection**. Saving a camera case returns
+to Upload and drops the camera reference. Stopping the camera, changing
+source, profile, product, mode or workspace, clearing the inspection, signing
+out or ending the session clears the reference. The reference, comparison
+limits and comparison results are absent from setup JSON, cases and backups.
+The [implementation notes](architecture.md#matte-aluminium-profile) describe
+the algorithm and its limits.
+
+### Surface difference visualization
+
+After [setting a reference](#golden-reference-and-calibration), load a new
+permitted frame and confirm its use. In **View golden reference** open
+**Surface difference map**. It requires a different view, the same setup,
+a usable shift estimate and no image quality or comparison failures.
+When a warning prevents comparison, check the original and retake the frame.
+Never loosen limits to make a map appear.
+
+1. **Overlay** blends differences into the current grayscale inspection
+   area. Adjust opacity or set it to zero to see the grayscale overlap.
+   Diagonal stripes mark edges without a corresponding reference sample.
+   They are excluded from the calculations.
+2. **Map only** shows absolute luma differences on a fixed colour scale.
+   The labelled stops are 0, 8, 24, 64, 128 and 255+. Small changes are
+   easier to see in this view. The overlay fades smaller differences and
+   blends the colours with the image. No colour is a defect category.
+3. Check the overlap percentage and mean absolute difference. The 3 × 3
+   table gives the largest difference in each third of the current area.
+   A single noisy sample can dominate a cell. Check the original image
+   before selecting the manual crop.
+4. To explore a uniform change in light, use **Subtract median brightness
+   change**. Inspect the signed amount shown beside the readings. The
+   adjustment can suppress broad surface changes. Switch it off to compare
+   with the original differences. It cannot correct reflections or shadows.
+
+The map uses the same small sample grid as placement estimation. Resizing
+may erase narrow lines. Small alignment errors can produce bright outlines.
+Neither a bright area nor an empty map establishes the presence or absence
+of a scratch. The controls reset on image replacement. No map, overlay or
+adjusted reading is stored with the manual observation.
+
+### Interactive defect annotation
+
+1. In **Inspect → Manual inspection → MetalParts**, select **Matte aluminium
+   · flat plate**. Check the original image, confirm permission and complete
+   the quality checks. Select a crop wholly inside the inspection area.
+   Record a named finding such as **Suspected scratch**. The first
+   observation supplies the line's type. A clear or unclear observation
+   alone has no line. A quality warning still limits the manual outcome.
+2. Switch on **Annotate finding** and follow **Edit line on crop**.
+   The enlargement uses the exact RGB crop to be saved, at most 256 pixels
+   per side. Widen very narrow crops. If a fine mark has disappeared, adjust
+   the region or leave annotation off. A reference image is optional.
+3. Drag the first segment or tap successive points along the mark. On the
+   keyboard, focus the crop, move with the arrow keys and press Enter to
+   add a point. Use **Enter exact coordinates** to add or replace the last
+   point. The top left pixel is (0, 0). X increases right and Y down.
+   **Line coordinates** lists the points in order. **Undo last point** and
+   **Clear line** are available until saving.
+4. Use 2–32 distinct points for one line. Check both endpoints against the
+   original crop. Changing the image, region, setup or finding, or turning off
+   annotation, discards the draft. Confirm permission for the final crop,
+   line and observation, then choose **Save manual case**. Saving the first
+   line upgrades the manual store. Older builds cannot read the upgraded
+   store or backups containing it.
+5. In **Reports**, compare the unmarked crop with **Show marked crop**.
+   On a protected station a different supervisor records a second observation
+   and selects **Location matches**, **Location differs** or **Cannot verify
+   location** before confirming. The original line stays unchanged. Agreement
+   on type and severity can coexist with disagreement on location. Owner
+   mode has no in-app second review.
+
+The line and location review expire with the crop 30 days after the initial
+save. The case and observations expire after 90 days. The line expresses a
+human suspicion. On its own it gives no physical dimensions, automatic
+disposition or approval to reuse the image or label for training.
+
+### Defect measurement and severity assessment
+
+After marking at least two points, follow **Review measurements** in Inspect.
+In Reports the same readings appear on saved lines, including older ones
+while their crop is available. The readout describes the line drawn by a
+person. A short or incomplete trace can underestimate the extent of a mark.
+
+1. **Traced length** sums the segments in original image pixels. **End to
+   end** is the straight distance. The axis joins those ends and runs
+   clockwise from horizontal right over [0°, 180°). Reversing the trace
+   leaves this axis unchanged. The halfway point follows the pixel path.
+   Its X and Y percentages refer to the inspection area. Expand **Position
+   in original image** for the frame coordinates and original crop size.
+   If a point touches the crop edge, check for missing portions.
+2. Leave **Use physical calibration** off unless an independent physical
+   standard was verified for this capture in the same plane. For each axis
+   enter the span between pixel centres at original resolution and the
+   corresponding distance in millimetres. Use whole pixels and positive
+   distances with up to three decimals. A comma or a point marks decimals.
+   Never enter thousands separators. Confirm perpendicular or validated
+   rectified imaging with orthogonal axes and uniform scale along the
+   trace. The app relies on that declaration. It cannot verify the setup,
+   correct perspective or infer depth. A golden reference, matching image
+   dimensions and DPI provide no scale. The displayed precision does not
+   establish measurement accuracy.
+3. Separate X and Y scales can change the physical angle. Read the
+   millimetre row together with its own axis. Changes to reference values
+   or the trace require renewed verification. Calibration applies to this
+   capture only and never follows a setup pin or a setup file.
+4. **Record a provisional severity** is optional. Only an authorized person
+   with an approved work instruction or comparison sample should select
+   Minor, Major or Critical and confirm applying the criteria. Leave it off
+   when uncertain. No level is inferred from size. **Unable to assess**
+   permits pixel readings only and leaves severity undetermined.
+5. Saving with an incomplete option is blocked. Confirm the final selection
+   or turn the option off. Reports preserves the initial observation and
+   shows the provisional assessment separately. Compare the supervisor's
+   severity only for the same finding type and a confirmed matching location.
+   Disagreement needs human review. Follow the site procedure for disposition.
+
+The first save with reference spans or a provisional assessment upgrades
+the manual store. Use a compatible build for recovery. Both expire with
+the line at 30 days. The two ordinary observations retain their original
+90-day deadline. These options confer no training or production approval.
+
+### Measurement verification and repeatability
+
+Use **Inspect → Manual inspection → MetalParts → Matte aluminium · flat
+plate**. Load a permitted image of a flat reference and switch on **Check
+measurement repeatability**. Use generated fixtures for software rehearsal.
+Changing modes discards the current draft and resets its region. Clearing a
+manual inspection unchecks and disables permission until a frame is loaded. Remove any
+golden reference first. Resolve image quality flags before continuing.
+
+1. Verify horizontal and vertical spans in the original frame as for
+   [physical measurements](#defect-measurement-and-severity-assessment).
+   Verify both axes across the whole check area. The scale stays fixed
+   for this image. Select one straight mark of independently known length.
+   Never use a calibration span as the mark to verify. Include a margin on
+   every side within the inspection area. Confirm visibility, independence
+   and length. **Start three readings** locks the crop and known length.
+2. Select both ends of that same mark by dragging, tapping, using the
+   arrow keys and Enter, or typing coordinates. The two pixels must be
+   distinct and inside the crop, away from its edges. Correct or undo
+   before **Record reading**. Each reading starts with an empty overlay.
+   Earlier traces and measurements remain hidden until all three are
+   recorded. This reduces prompting. The exercise is not a blind study.
+3. Check all three lengths, axes and midpoint locations. A signed error is
+   measured length minus known length. Compare the mean error, largest
+   absolute error, range, sample standard deviation and largest distance
+   between midpoints. Even identical lengths can lie at different locations.
+   The displayed precision does not quantify measurement uncertainty.
+4. **Check another mark** starts a separate series in the same frame
+   with the same scale. Choose another position or direction. Up to nine
+   completed series are available. Numbers identify series only. The app
+   cannot verify which physical marks were used. **Discard current mark**
+   counts one unfinished series and keeps completed results. **Restart
+   check** clears every series and the scale. Changing setup, permission,
+   input or mode, leaving Inspect or signing out ends the check.
+5. After a complete series, an owner or authorized supervisor can download
+   [numeric JSON](../SECURITY.md#owner-mode-storage) for local review.
+   Keep that file protected. No case, grade, station calibration or model
+   result is created. Values never populate another capture or inspection.
+
+Example with a generated mark of 10 mm and readings of 9.9, 10.0 and
+10.1 mm gives a mean error of 0 mm, a worst absolute error of 0.1 mm,
+a range of 0.2 mm and a sample standard deviation of 0.1 mm. A mean
+error of zero alone cannot justify an acceptance decision. Repeat the
+exercise separately for each person and capture. The check cannot measure
+recapture variability, lens distortion, depth or operator agreement on its own.
+
+## Multi-defect inspection and surface mapping
+
+Use **Inspect → Manual inspection → MetalParts** and the matte aluminium
+profile. Rehearse on a permitted synthetic image of one part. Complete the
+[first line](#interactive-defect-annotation) and any [measurements](#defect-measurement-and-severity-assessment)
+before opening **Surface map**. Finding 1 anchors the observation and the
+case. A single line still works on its own.
+
+1. Choose **Add another finding**. Select a type and mark a different line
+   using the pointer or exact coordinates. A second scratch can share the
+   first crop. Use **Use another region** and the two sliders for a distant
+   mark. Keep each box within the inspection area. A new crop is limited
+   to 128 × 128 px. The sum of distinct crop areas is limited to 75% of
+   the original frame, counting overlaps. Reusing the same box costs no
+   extra area.
+2. Verify both scales for every new location before using millimetres.
+   If uncertain, work in pixels from finding 1. Each grade needs its own
+   human assessment against approved criteria. An unresolved view supports
+   pixel traces only. A negative scratch observation precludes scratch
+   lines. The map makes no inference or disposition.
+3. Choose **Add to map** or **Cancel edit**. An open edit blocks saving.
+   Check **Focus finding** against the unmarked crop, number, length,
+   provisional severity and position. X and Y are the halfway point along
+   the trace relative to the inspection area. Select a secondary finding
+   to redraw or remove it. Removal renumbers subsequent entries. The limit
+   is five including finding 1. An identical path, even reversed or with
+   extra points along straight segments, is refused. Nearby lines still
+   require human comparison.
+4. Finish the first setup before adding lines. Changing the primary
+   crop, observation, setup or scale, or clearing its line resets the map.
+   Check permission for **all** listed crops. Confirm coverage of both
+   scales across the final map if used. **Save manual case** creates one
+   case. The first multi-finding save upgrades the store and requires
+   V1.6 support for reading, backup, recovery and migration.
+5. In **Reports**, select each finding to check its retained pixels, marked
+   line and measurements. Blank areas have no retained image. The map is
+   a location aid and the individual crop is the evidence. A different
+   signed-in supervisor records an observation for finding 1 and one
+   location verdict per line. Cause investigation and reinspection also
+   concern finding 1. Additional findings have no separate reviewer grade.
+   Crops, lines, map details and location verdicts expire together after
+   30 days. The case and primary observations expire after 90 days.
+
+## Defect analytics and spatial heatmaps
+
+In **Reports → Statistics**, choose **Open surface analytics**. The local
+owner or a signed-in inspection supervisor on a protected station can use
+this view. Save a manual plate inspection with a traced finding to start.
+Use **Refresh surface analytics** after another person updates the cases.
+
+1. Select the surface setup. Check the image dimensions, inspection area,
+   lighting settings and production details. With production codes, select
+   all lots, one lot or two different lots side by side. Inspections without
+   codes stay separate and may include the same physical part several times.
+2. Select a finding type, provisional severity or only locations matched
+   by a supervisor. The summaries and shared weekly table update immediately.
+   Check **Counting and coverage** and the exclusions for each lot.
+3. Before combining locations, verify equivalent parts, orientation and
+   framing across the selected inspections. Leave the box clear if you
+   cannot verify this. The totals remain available. A new selection or
+   a change in the selected records requires a fresh check.
+4. Read columns A–E from left to right and rows 1–5 from top to bottom
+   within the inspection area. A line contributes at its midpoint along
+   the path. Three lines from one inspection in C3 give three findings
+   and a cell count of one. A second inspection in C3 makes it a repeated
+   zone. The colour uses each lot's mapped baseline.
+5. Under **Inspect a zone**, select C3, then choose a **Source finding**
+   and **Open source finding**. Check the numbered trace in its manual case
+   before investigating any apparent pattern.
+
+See [how the counts work](reporting.md#manual-surface-analytics) for
+retention, repeat inspections and the limits of these comparisons.
+
+## Surface patterns and early warnings
+
+The local owner or a protected station supervisor opens **Reports →
+Statistics → Open surface analytics**. Select a setup with production codes
+and check the orientation and framing. For comparable parts, confirm
+alignment. **Early warnings** appears above the heatmaps. Use **Refresh
+surface analytics** after another operator adds or reviews a case. Warnings
+are calculated only while viewing the report. There is no background monitor.
+
+1. Check **Warning rules and lot coverage**. Each lot needs five eligible
+   mapped items. Ten allow a comparison with the previous five. A gap in
+   coverage can prevent detection even when another lot has a warning.
+2. Select a **Warning to inspect**. Check the zone, type, lot and counts.
+   The same pattern can prompt a warning in more than one lot. Compare the
+   columns for recent and earlier items. A missing group has no fraction.
+3. Check pending locations and whether the supervisor filter is on.
+   Review type and provisional severity separately from position.
+   Change the filters to see how much the observations depend on them.
+4. Open **Items behind the comparison** to reconcile save times in UTC,
+   case prefixes and finding numbers. A dash means there is no matching
+   line for that item. If the previous group has matching lines, use
+   **Evidence group** to switch between the two groups. Select a
+   **Warning finding** and use **Open warning finding** to inspect the
+   original trace. If it changed or expired, refresh and check again.
+
+These [exploratory rules](reporting.md#early-warning-rules) help decide
+what to review. A warning cannot establish a cause, reject a part or stop a
+line. The absence of a warning does not clear a lot.
+
+## Metal quality report and inspection record
+
+1. In **Reports → Daily work → Open manual cases**, select a saved matte
+   aluminium inspection. Check the part and lot on the station. The local
+   owner or a signed-in supervisor on a protected station can export while
+   the original crop is retained (up to 30 days).
+2. Expand **Quality report and inspection record**. Choose **EN** or **ΕΛ**
+   in the app. Check the reference and the second observation. Confirm
+   permission to handle copies, then choose **Download draft PDF**. Changing
+   the selected revision or language requires fresh confirmation.
+3. Check that the [two A4 pages](reporting.md#manual-metal-pdf) match the
+   reference on screen. Print both at actual size. If either page is missing,
+   the file is empty or the reference changed, discard the copy, refresh the
+   case and check access before trying again.
+4. The authorized reviewer checks the original evidence and local criteria.
+   The blank fields on page two are for completion on paper under the site's
+   procedure. The application cannot issue a certificate or record this
+   signature. Protect every saved, printed or completed copy separately.
+
+## Inspection workflow and quality rules
+
+Open **Reports → Daily work → Open manual cases**. Select a saved matte
+aluminium inspection and use **Open quality workflow**. The workflow concerns
+the inspected area only. Keep the approved site procedure in force for
+part identity, applicability of the instruction, release, rejection and
+escalation. The app supplies no default limits, model verdict or release signal.
+
+### Configure an instruction
+
+1. In local owner mode, preview criteria without saving. On a protected
+   station, a supervisor enters a unique instruction and revision code.
+   Use 3–24 uppercase ASCII letters, digits or hyphens starting with a
+   letter. Keep actual instructions, names and signatures off the form.
+2. Select the maximum number of traces (0–5), maximum provisional grade
+   (Minor or Major), and whether a physical limit is required for each
+   trace. Enter a positive length in mm with up to three decimals using a
+   comma or point. No physical limit means that only the length check is
+   omitted. The count, grade and evidence checks still apply.
+3. Check the preview and verify that the instruction applies across this
+   station's **entire matte plate profile**. Do not mix parts needing
+   different instructions. Only a supervisor with site authority may
+   confirm and choose **Activate new rule**. **Configure a replacement rule**
+   creates a new revision. Previous decisions become historical and every
+   retained plate needs review again. Other product groups are unaffected.
+
+### Review a case
+
+Use **Open quality reviews only** to show live plate cases under an active
+instruction without a current completed decision. This intersects the
+second-review filter. Turn it off to inspect earlier actions or reopen a
+completed decision. Check the actual item, production link, view, evidence
+and applicable rule. Readers and operators can inspect the history. Only
+a signed-in supervisor other than the original author can record actions.
+
+| Evidence or current state | Human options |
+|---|---|
+| Missing production link, unusable view, pending or conflicting assessment, non-scratch finding, open cause investigation or repair | Hold for quality review or request a fresh inspection. A repair needs a separate fresh case. |
+| Scratch without a trace, location disagreement, crop edge, absent or excessive grade, or missing required scale | Hold or request fresh inspection. A confirmed scratch above the severity limit can also require rework if the remaining evidence is complete. |
+| Complete evidence and no exceeded limits | A supervisor may approve the inspected area. A confirmed scratch may also require rework. Hold and fresh inspection remain available. |
+| Only the count or per-trace length exceeds the rule | Hold, request inspection, require rework or request a documented exception from a separate supervisor. |
+| Area approval, exception or rework recorded | Choose **Reopen quality review** and record a reason before changing a current completed decision. |
+
+For a graded scratch, the second reviewer independently assesses the primary
+line. A different or undetermined grade blocks approval. The first
+observation itself keeps its original undetermined severity. For additional
+lines the independent check concerns location. A clear observation without
+a requested second review still needs a different supervisor's explicit
+action. Review of a suspected scratch always requires a second observation.
+
+Choose **Quality action**, select its basis and explicitly confirm authority
+and evidence. **Approve by exception** additionally needs a written concession
+reference and confirmation covering the part and every exceeded limit. The
+supervisor must differ from the original author, second reviewer and rule
+issuer. There is no exception to evidence or severity requirements. Use
+**Record quality action** and verify the resulting entry in **Quality history**.
+If the case changes, refresh and reassess before submitting anything else.
+
+Case history is available until case expiry or deletion. New actions stop
+at crop expiry. The [station history](architecture.md#manual-quality-workflow-v110)
+is bounded. Use the site procedure if a limit is reached, authority is
+unavailable or the evidence is unsuitable.
+
 ## Manual inspection (5G.8)
 
 1. Open **Inspect → Manual inspection**. Choose **General**, **Cashew**
@@ -376,7 +806,8 @@ run, calibration certificate or retained image in this workflow.
 3. Drag a rectangle or adjust the start and end of both sliders with the
    arrow keys. The initial rectangle covers the middle half on each axis.
    Choose 1–75% on each axis and check **Selected region**. The case retains
-   exactly this crop, reduced to at most 256 pixels per side.
+   this primary crop, reduced to at most 256 pixels per side. Additional
+   crops require the [surface map](#multi-defect-inspection-and-surface-mapping).
 4. Choose **Defect type** and **Severity**. Use **No visible defect** for
    severity **None** or **Unclear** for **Undetermined**. On a protected
    station, select **Request second review** before saving if needed.
@@ -526,8 +957,9 @@ one-time request per case. Arrange enough eligible reviewers before starting.
    The account that saved the original and the requester cannot participate.
    Known involvement with the retained part or item can also exclude a reviewer.
    At selection and submission the station checks linked visual cases,
-   manual authors, second reviewers, repair and cause records and operators
-   on traced inspection runs. It follows product, lot and serial across
+   manual authors, second reviewers, repair and cause records, supervisors
+   who recorded a quality action on the item, and operators on traced
+   inspection runs. It follows product, lot and serial across
    views, plus linked visual part numbers. A new matching action can
    invalidate an open task. The [trial checklist](protocols/workflow-trials.md)
    covers prior exposure outside the recorded history.

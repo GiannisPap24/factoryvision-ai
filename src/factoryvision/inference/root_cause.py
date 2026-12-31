@@ -4,7 +4,15 @@ from dataclasses import dataclass
 from uuid import uuid4
 
 from factoryvision.inference import inspection_access as access
-from factoryvision.inference import reinspection, traceability
+from factoryvision.inference import (
+    metal_surface,
+    reinspection,
+    surface_annotation,
+    surface_map,
+    surface_measurement,
+    surface_workflow,
+    traceability,
+)
 from factoryvision.inference.probe_accounts import valid_alias
 
 DEFECTS = (
@@ -118,7 +126,21 @@ def _schema(kind):
 
 def schema_matches(db, kind, base):
     version = traceability.version(db)
-    if kind == "visual" and version >= 1000:
+    if kind == "manual" and version >= 5000:
+        base = [*base, surface_workflow.RULES, surface_workflow.STEPS]
+        version -= 1000
+    if kind == "manual" and version >= 4000:
+        base = [*base, surface_map.TABLE]
+        version -= 1000
+    if kind == "manual" and version >= 3000:
+        base = [*base, surface_measurement.TABLE]
+        version -= 1000
+    if kind == "manual" and version >= 2000:
+        base = [*base, surface_annotation.TABLE]
+        version -= 1000
+    if version >= 1000:
+        if kind == "manual":
+            base = [*base, metal_surface.TABLE]
         version -= 1000
     if version >= 100:
         base = [*base, _schema(kind)]

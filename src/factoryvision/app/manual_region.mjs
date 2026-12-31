@@ -3,6 +3,13 @@ export default function manualRegion({parentElement, data, setTriggerValue}) {
     const frame = parentElement.querySelector(".frame");
     const image = frame.querySelector("img");
     const box = frame.querySelector(".box");
+    const roi = frame.querySelector(".roi");
+    roi.hidden = !data.roi;
+    box.style.boxShadow = data.roi ? "inset 0 0 0 1px #111827" : "";
+    if (data.roi) {
+        const [x,y,right,bottom] = data.roi;
+        Object.assign(roi.style, {left:x+"%", top:y+"%", width:(right-x)+"%", height:(bottom-y)+"%"});
+    }
     const status = parentElement.querySelector("output");
     image.alt = data.greek
         ? "Εικόνα χειροκίνητου ελέγχου. Επίλεξε περιοχή με τα παρακάτω ρυθμιστικά."

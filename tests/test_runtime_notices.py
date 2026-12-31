@@ -14,8 +14,10 @@ def test_profile_uses_locked_windows_versions():
     locked = tomllib.loads((Path(__file__).parents[1] / "uv.lock").read_text(encoding="utf-8"))
     pairs = {(pkg["name"], pkg["version"]) for pkg in locked["package"]}
     profile = notices._reference()
-    assert len(profile) == 48
-    assert sum(r["notices"] for r in profile.values()) == 165
+    assert len(profile) == 49
+    assert profile["reportlab"]["version"] == "5.2.0"
+    assert profile["reportlab"]["notices"] == 1
+    assert sum(r["notices"] for r in profile.values()) == 166
     assert [k for k, v in profile.items() if not v["notices"]] == ["streamlit"]
     assert all((name, row["version"]) in pairs for name, row in profile.items())
     for name, pin in station_check.PROFILE.items():

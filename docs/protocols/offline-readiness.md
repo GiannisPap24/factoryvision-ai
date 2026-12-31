@@ -17,6 +17,11 @@ python -I -B -m factoryvision.readiness station
 
 ## 5F-A evidence triage
 
+**Scope warning.** The `evidence` command accepts only the documented Cashew
+release. Use the [metal scratch dossier](../reproduction.md#metal-surface-scratch-eligibility)
+for the first use case. Do not enter metal part records as Cashew or interpret
+a Cashew report as evidence for another product.
+
 The [Cashew dossier](../reproduction.md#cashew-genuinely-independent-confirmation)
 remains authoritative. The command starts with an **empty** evidence register
 for the single documented release. It does not look up the deposit. A missing
@@ -114,8 +119,10 @@ No command authorizes production or commercial use.
 
 ## Σύντομος οδηγός
 
-* Το `evidence` ξεκινά με κενό μητρώο και δείχνει ποια τεκμήρια λείπουν και
-  ποιος μπορεί να τα επιβεβαιώσει. Το 5F-B παραμένει κλειστό.
+* Το `evidence` καλύπτει μόνο τη συγκεκριμένη συλλογή Cashew. Ξεκινά με κενό
+  μητρώο και αναφέρει τα κενά και τους αρμόδιους. Για τη γρατζουνιά σε μέταλλο
+  δες το [δελτίο πρώτης χρήσης](metal-scratch-review.md#δελτίο-πρώτης-χρήσης).
+  Το 5F-B παραμένει κλειστό.
 * Το `integration` εκτελεί τέσσερα σενάρια με πλασματικά αιτήματα. Σε
   εκκρεμή απάντηση χρειάζεται χειροκίνητος έλεγχος πριν από τη συνέχεια.
 * Το `station` ελέγχει την εγκατεστημένη έκδοση. Για ανεξάρτητη σύγκριση

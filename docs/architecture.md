@@ -326,13 +326,250 @@ A version identifies the reviewed state for crop access, second review and
 deletion. Review requires a pending request, a live crop and a different
 supervisor ID from the bound session. First observations remain intact.
 Expiry invalidates stale versions. Protected stations use the manual store
-in the station file. Each protected crop has its own sealed payload and
-random handle. Expiry and listing check the handle index without opening
+in the station file. The primary crop has its own sealed payload and random
+handle. Expiry and listing check the handle index without opening
 every image. Viewing a crop and submitting a second observation each
 verify the selected payload. The station transaction removes expired
 or deleted regions with their references. Owner mode stores the crop
 inline in a separate database. Both modes exclude manual observations
 from model results, model history, map retrieval and training.
+
+### Matte aluminium profile
+
+`app/metal_surface_ui.py` adds a manual MetalParts profile. The dashed ROI
+and solid evidence box use separate integer percentages. The preview has
+no authority over pixel values. `inference/metal_surface.py` measures original
+ROI luma and neighbour RMS, checks optional limits and validates a bounded
+settings file. Saving through the manual store decodes the upload again,
+recomputes warning flags and checks the outcome against the observation.
+
+`app/golden_ui.py` holds an optional reference in Streamlit session state.
+`inference/golden_reference.py` samples the fixed original ROI and retains
+its full-resolution readings, luma digest and a grayscale thumbnail up to
+256 pixels per side. It requires a minimum of 32 sampled pixels per axis.
+It computes overlap-normalized, zero-mean cross-correlation with zero-padded
+FFT products and integral sums over integer translations up to one fifth
+of each side. Search-edge peaks, correlations below 0.75 or a rival within
+0.015 outside the peak's 5 × 5 neighbourhood give no usable estimate.
+The baseline must first match itself unambiguously. These are engineering
+guards for the estimator, with no established field accuracy. They do not
+alter research thresholds. A displacement limit must cover at least one
+sample step on both axes and fit inside both searchable ranges.
+
+The estimate assumes translation with shared landmarks. It does not rotate,
+warp, align evidence, compute physical dimensions or distinguish part motion
+from camera motion. Delta limits are optional and inclusive. Comparison
+warnings constrain the current form only. The store continues to validate
+the original station rules independently and cannot reconstruct a comparison.
+
+#### Surface difference display
+
+`inference/surface_difference.py` consumes the matched reference and current
+sample from the same comparison. Registration retains the integer thumbnail
+shift alongside its original-pixel interpretation. For a current coordinate
+`(x, y)`, the signed difference is current luma minus reference luma at
+`(x − dx, y − dy)`. Only the intersecting rectangles contribute. Signed
+subtraction prevents byte wrap. Missing margins are marked with NaN, excluded
+from the statistics and rendered as neutral stripes.
+
+The default view uses absolute differences. An optional view subtracts
+the signed median over the overlap before taking the absolute value. The
+fixed palette interpolates between the displayed stops and saturates at
+255. Computed values remain unclipped. Overlay alpha is the user's opacity
+fraction times the smaller of one and the magnitude divided by 24. The 3 × 3
+peaks group sample centres by thirds of the current area. All cells retain
+overlap within the estimator's search range. No per-image normalization,
+scientific threshold or model output is involved.
+
+`app/surface_difference_ui.py` builds the view on demand inside the golden
+reference panel. No derived arrays enter shared caches or case storage.
+Placement, quality readings, observation choices and the evidence crop
+remain independent of display controls.
+
+#### Manual surface storage
+
+The first surface save adds the strict `fv_surface` table in the parent
+transaction and adds 1000 to the manual version. Lower digits retain trace,
+repair and cause meanings. The foreign key cascades on deletion and expiry.
+The logical backup rebuilds and checks this optional table with its manual
+parent. Blind eligibility only consults attribution. The setup JSON contains
+no image, outcome, frame digest, filename, free text or identity.
+
+#### Human line on a retained crop
+
+`app/annotation_ui.py` and `surface_line.mjs` draw over the final RGB crop.
+The component sends only the draft revision and one point, or two points
+for an initial drag. The server validates the edit and binds confirmation
+to the resulting line. The save path re-creates the crop from the input.
+`inference/surface_annotation.py` validates 2–32 distinct integer (x, y)
+pairs at pixel centres. Each coordinate fits in one byte. The first
+observation owns the finding type. Neither pixels nor coordinates from
+the difference map participate.
+
+The first annotated save adds another 1000 to the manual version and creates
+`fv_annotations` in the same transaction. Each row references one
+`fv_surface` parent and contains the ordered bytes and a nullable location
+verdict. The second review writes the verdict with the reviewer's observation
+under the same version check. The snapshot reader verifies the schema,
+parent, crop bounds and review state. Case deletion cascades. At crop expiry
+the next access removes the line and verdict alongside the original crop,
+leaving the ordinary observation history until the case expires.
+
+#### Measurement of a manual trace
+
+`inference/surface_measurement.py` maps each retained pixel centre to the
+original half-open crop. For example, the frame X coordinate is
+`left + (x + 0.5) * original_width / retained_width - 0.5`. The two ratios
+are independent because thumbnail dimensions are rounded. Length is the
+sum of segment norms and the chord joins the endpoints. The axis uses
+the chord angle modulo 180°. The position follows half the pixel path
+and measures percentages from the outer edges of the inspection region.
+Verified spans scale each segment separately before physical length and
+axis calculations. Derived readings are recomputed from the original
+evidence. The display never feeds back into the stored line.
+
+The first optional scale or human grade adds another 1000 to the manual
+version. The strict `fv_line_details` table references `fv_annotations`
+with cascading deletion. A row can hold two whole pixel spans and two
+integer micrometre distances, a grade and its basis, or both groups.
+Presence of a group records the author's explicit confirmation. No partial
+group, arbitrary text, unassessable outcome or unverified declaration is
+accepted. The same validation applies to logical restores. Legacy traces
+remain readable in pixels. The provisional grade does not alter either
+case observation, review status, asset eligibility or model decisions.
+
+### Temporary reference measurement checks
+
+`app/measurement_check_ui.py` branches before the observation and save
+controls. It binds a temporary session to the current manual entry and
+validated setup. Losing permission or changing the capture, mode or
+profile drops this state. A new component key for each attempt, together
+with the drawing revision, prevents late point events or a second button
+click from recording the next reading. Switching modes resets the crop.
+
+`inference/measurement_check.py` uses the same original-pixel geometry
+as V1.4 with exactly two interior, distinct endpoints. The check holds
+the scale fixed. Each series locks the crop and nominal length for three
+redraws. No inspection outcome is synthesized. Summary calculations use
+unrounded millimetre lengths, sample SD with divisor two and the greatest
+pairwise midpoint distance after converting inspection-area percentages
+back to the two physical axes. There is no pooling across marks.
+
+The optional `factoryvision.measurement-check.v1` JSON describes one
+frame, inspection area, operator-confirmed axis spans, the number of
+discarded series and up to nine completed series. Each includes the crop
+box in frame percentages, displayed pixel size, nominal length in integer
+micrometres, three numeric readings and their summary. The midpoint
+coordinates are percentages of the inspection area. Angles use the
+physical axes. It has no import path or persistent case schema.
+
+## Surface map on one manual case
+
+`app/surface_map_ui.py` binds the draft to the first finding's capture,
+crop, assessment and optional scale. Only the server derives crops from the
+original validated input. The first line remains in `fv_annotations`.
+`inference/surface_map.py` adds `fv_surface_maps` on the first multi-finding
+save, using the next manual schema tier (4000 plus the existing suffix).
+Its parent is the original annotation with cascading deletion. Additional
+entries use an ordered, bounded canonical array of fixed choices, integer
+boxes, points, optional grades and location verdicts. The verified pair of
+scales is shared. Each path is measured against its own thumbnail geometry.
+Duplicate checks compare paths in full-frame coordinates in both directions,
+discarding redundant straight-line samples. Neither proximity nor a crossing
+proves that two entries describe the same physical mark.
+
+The renderer projects pixel centres through the original rounded bounds and
+uses the original frame only in the live draft. Reports start with a blank
+canvas. Distinct secondary crops are packed once in first-appearance order
+as bounded RGB, at most four times 128 × 128 × 3 bytes. A protected station
+uses one additional sealed payload with a random handle only if needed.
+The map shares the original crop's version, 30-day deadline and deletion.
+The snapshot reader validates the combined length and counts unique regions.
+Second review updates the primary observation and every location in one
+transaction. Cause, reinspection and case counts stay case-based.
+
+### Manual surface analytics (V1.7)
+
+`inference/surface_analytics.py` requires operations access before
+reading validated case metadata. It resolves repeat identity before
+excluding expired traces. Each eligible line uses the measurement module's
+path midpoint in the original inspection area. Internal boundaries belong
+to the next cell along the axis. The outside edge stays in the fifth cell.
+The [counting rules](reporting.md#manual-surface-analytics) separate
+per-line distributions from per-inspection zone and week counts.
+
+`app/surface_analytics_ui.py` rebuilds the open report on each rerun.
+Spatial pooling requires confirmation bound to the setup, lot selection,
+case keys, versions and repeat flags. Filter changes preserve that scope.
+Opening a finding passes its case key, version and ordinal to the manual
+queue. No image payload, stored aggregate, new schema or background job
+is needed for the report.
+
+### Surface patterns and early warnings (V1.8)
+
+`inference/surface_warnings.py` consumes the authorized V1.7 snapshot.
+The map and warning view share the same validated selection, alignment
+token and item identity. Both exclude ambiguous first saves. The warning
+calculation keeps every item in each group of five for reconciliation,
+including nonmatches. It groups qualifying lines by zone and type, counts
+distinct eligible case keys and links patterns across lots only after
+checking each lot separately. See the [rules](reporting.md#early-warning-rules).
+
+`app/surface_analytics_ui.py` renders the current review in the existing
+operations panel. It uses opaque widget keys and the same version-checked
+manual queue transition for either group. Warning data live only for the
+current calculation. There is no new job, data store, network call or
+change to a model threshold.
+
+### Manual quality drafts (V1.9)
+
+`app/surface_report_ui.py` scopes consent to one version and language.
+`inference/inspection_access.deferred_export` binds a fresh check of the
+initiating handle to the download thread. `manual_store.surface_download`
+loads the exact retained revision under the usual view transaction, renders
+outside the lock, then compares it to a new snapshot under export permission.
+Both reads run the normal retention checks. A protected station records
+authorization and the final `manual.export` check with a masked target.
+These events cannot establish receipt, printing or signature.
+
+`app/surface_report.py` uses ReportLab from the app extra. It serializes
+font registration and rendering for the bundled IBM Plex Sans subsets.
+The callback carries the selection and locale, with no cached case or PDF.
+Only the selected fields in the [PDF contract](reporting.md#manual-metal-pdf)
+reach the canvas. No additional persistence, model call or backup format
+is involved.
+
+### Manual quality workflow (V1.10)
+
+`app/surface_workflow_ui.py` presents the manual queue filter, rule preview,
+explicit confirmations and history. `inference/surface_workflow.py` validates
+the limits, calculates the reasons and enforces the available transitions.
+The displayed actions are hints. `manual_store` uses protected storage grants
+for `quality_rules` and `quality_decision`, reads the exact current revision
+and verifies the retained regions before a decision. The actor comes from
+the bound station session. The unprotected owner has preview access only.
+
+First activation lazily creates the missing surface tables and two strict
+tables in manual schema 5000 plus the existing lower-order schema flags.
+The station keeps at most 64 numbered instructions in `fv_quality_rules`.
+Each stores a unique code, timestamp, actor, count, grade and optional
+positive integer micrometre limit. Compare the unrounded planar length to
+that inclusive limit with eight floating-point units in the last place
+at the limit for arithmetic noise. This tolerance says nothing about
+physical measurement uncertainty.
+
+Each case can have 32 append-only `fv_quality_steps`. A row binds the
+source and resulting case versions, rule revision, actor, time, reason
+flags, action, basis and optional concession code. No coordinates or
+measurements are copied. The current action requires a retained crop, the
+latest rule and the exact resulting case version. Publishing rotates the
+versions of all retained matte cases, also invalidating deferred PDFs.
+Reinspection, second observation, cause changes and crop expiry invalidate
+previous actions through the existing version mechanism. A new review can
+then start without rewriting the earlier history. Validation checks the
+ordered history and re-evaluates the latest current entry against live facts.
+Case deletion or expiry removes its steps. Rules remain station configuration.
+See [backup compatibility](protocols/inspection-backup-v1.md) for recovery.
 
 ## Production identity (5G.9)
 

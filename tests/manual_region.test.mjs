@@ -4,8 +4,11 @@ import test from "node:test";
 
 import manualRegion from "../src/factoryvision/app/manual_region.mjs";
 
-for (const greek of [false, true]) {
-    test(`Manual region keeps numeric coordinates and localizes feedback (${greek ? "el" : "en"})`, () => {
+for (const [greek, roi] of [
+    [false, null], [true, null], [false, [5, 15, 85, 90]], [true, [5, 15, 85, 90]],
+]) {
+    const profile = roi ? "plate" : "standard";
+    test(`Manual region keeps numeric coordinates and localizes feedback (${greek ? "el" : "en"}, ${profile})`, () => {
         let captured = null;
         const frame = {
             style: {},
@@ -17,14 +20,18 @@ for (const greek of [false, true]) {
         };
         const img = {naturalWidth: 200};
         const output = {};
-        const elements = {".frame": frame, ".box": {style: {}}, img, output};
+        const area = {style: {}};
+        const elements = {".frame": frame, ".box": {style: {}}, ".roi": area, img, output};
         const changes = [];
         const close = manualRegion({
             parentElement: {querySelector: selector => elements[selector]},
-            data: {greek, width: 200, height: 100, preview: "", box: [10, 10, 20, 20]},
+            data: {greek, roi, width: 200, height: 100, preview: "", box: [10, 10, 20, 20]},
             setTriggerValue: (key, value) => changes.push([key, value]),
         });
         assert.match(img.alt, greek ? /^Εικόνα/ : /^Manual/);
+        const expectedArea = roi ? {left: "5%", top: "15%", width: "80%", height: "75%"} : {};
+        assert.equal(area.hidden, !roi);
+        assert.deepEqual(area.style, expectedArea);
         assert.match(output.textContent, greek ? /^Αριστερά 10%/ : /^Left 10%/);
         const point = (clientX, clientY) => ({
             clientX, clientY, pointerId: 7, isPrimary: true, button: 0, preventDefault() {},
@@ -44,6 +51,8 @@ for (const greek of [false, true]) {
         frame.onpointerdown(point(130, 90));
         frame.onpointerup(point(50, 40));
         assert.deepEqual(changes, [["region", [20, 20, 60, 70]]]);
+        // Moving the retained crop must not move the reference measurement area.
+        assert.deepEqual(area.style, expectedArea);
         assert.match(output.textContent, greek ? /Πλάτος 40%/ : /Width 40%/);
         frame.onpointerdown(point(10, 20));
         frame.onpointerup(point(210, 120));

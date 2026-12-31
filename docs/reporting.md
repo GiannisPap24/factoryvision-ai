@@ -165,6 +165,120 @@ Quantization and resizing can change a peak or create ties. These are
 descriptive locations in selected cases. They cannot establish production
 rates, causation, verified defects or generalization to independent data.
 
+### Manual surface analytics
+
+The [surface heatmap](interface.md#defect-analytics-and-spatial-heatmaps)
+summarizes retained manual plate inspections. It uses no model scores.
+Each group shares one setup, including the image source, dimensions,
+inspection area, light angle and quality limits. Linked groups also share
+product, line, station and view. Verify physical alignment separately.
+
+- Within a linked group, the earliest retained case for each product,
+  lot and serial takes precedence across shifts. A later inspection cannot
+  substitute for an unresolved, unmarked or expired first observation.
+  The case history lasts 90 days. The lines expire with their crops at
+  30 days. Reopening the report can therefore change historical counts.
+- The mapped baseline counts assessable first inspections with a live
+  line before applying filters. Unlinked groups count inspections only.
+  The baseline includes inspections whose locations were later disputed.
+  Matching inspections have at least one included line. Each matching
+  line counts separately in the type and provisional severity tables.
+  Missing assessments appear as **Undetermined**. A location review does
+  not establish defect type or severity. Differing or unverifiable
+  locations contribute no findings. Pending locations count by default.
+- Each cell counts distinct mapped inspections with a matching line
+  midpoint in that zone. A part can contribute in several zones. Do not
+  sum cells to obtain a part total. The five colour bands represent zero,
+  positive shares below 25%, 25% to below 50%, 50% to below 75% and 75%
+  or more. Repetition starts at two inspections, without a significance test.
+- Weeks start on Monday using the UTC save date. The fraction counts
+  matching inspections over mapped inspections in each week. A zero
+  numerator means no match. **No data** means no baseline for that lot
+  in that week. Weeks missing from both lots are omitted. Boundary weeks
+  may be partial.
+
+Selection, marking practice and retention affect all comparisons. These
+shares cannot estimate a production defect rate, prove a cause or justify
+automatic rejection. The report adds no fields to exports.
+
+### Early warning rules
+
+The [surface warning view](interface.md#surface-patterns-and-early-warnings)
+uses the same 30-day traces, setup, eligibility and filters as the maps.
+It requires production codes and a current alignment confirmation. A tie
+for the earliest retained save time of one item excludes that item from
+both views. Its other inspections still count as repeats.
+
+Within each selected lot, take the latest five mapped items in save order
+and, if available, the five immediately before them. Do this before
+applying the type, provisional severity and supervisor filters. Different
+lots never fill gaps in each other's groups. A tie in save time across a
+cutoff makes that group and any earlier comparison unavailable. An
+incomplete group differs from a complete group with zero matches.
+
+Each item contributes at most once to each combination of zone and finding
+type. These initial limits are exploratory and have no statistical or
+production acceptance claim.
+
+| Signal | Trigger for the same type and zone |
+|---|---|
+| Concentration | At least 3 of the latest 5 mapped items in one lot. |
+| Increase | Concentration plus at least 2 more matching items than in the previous 5. |
+| Across lots | At least 2 of the latest 5 mapped items in each of at least two selected lots. |
+
+With the supervisor filter, only matching location reviews contribute
+to the numerator. For the increase check, add earlier pending-only items
+to the earlier count as a conservative comparison. For example, 3/5
+against 0/5 with two earlier items pending could become 3/5 against 2/5.
+Show concentration and withhold the increase. An item with a matched and
+a pending trace for the pattern contributes only once as matched.
+
+Count one warning per lot, type and zone. Increase takes precedence over
+concentration in the label. Cross-lot recurrence can appear alongside
+either. Warnings can change as observations expire, reviews arrive or
+filters change. No alert history, delivery service or decision is created.
+
+### Manual metal PDF
+
+This [separate download](interface.md#metal-quality-report-and-inspection-record)
+is a snapshot of one retained matte aluminium case. Both pages are marked
+unsigned draft. Their reference uses the first 20 uppercase hex characters
+of SHA-256 over ASCII `fv-metal-v1.9/{key}/{version}`, grouped in fives
+after `FV-`. Use it to compare a copy to the displayed revision. It stays
+the same across languages and changes on a new revision. It cannot prove
+authenticity, current validity, part identity or reviewer authority.
+
+- Page one shows the human outcome, first and optional second observations
+  with UTC times, frame dimensions, source, inspection area and presence
+  of a production link. A second observation concerns the primary region.
+  Agreement alone cannot authorize release.
+- Up to five numbered lines use the same path geometry and midpoint as
+  the map. X and Y are percentages of the inspection area from its upper
+  left. A mark at the crop boundary may continue outside it. A missing
+  trace is inconclusive. The report distinguishes the case observation
+  from provisional line severity, its basis and each location check.
+- Length uses original image pixels. An operator-verified pair of axis
+  spans enables a planar estimate in mm for that view only. Positive
+  lengths below 0.001 mm display as `<0.001 mm` in English. Greek uses a
+  decimal comma. A dash means no physical estimate. Display precision
+  does not establish accuracy.
+- Page two lists stored image warnings and any reinspection of the primary
+  region. It leaves space for part and lot, criteria and revision, decision,
+  reasoning, follow-up, reviewer, role, date and signature. Review unresolved
+  items on the station. The document has no electronic approval or signature.
+
+With V1.10 active, page two shows the station rule number and current
+human action, or indicates that there is no current decision. A new rule or
+case edit invalidates a prepared download. Check the current record in
+[Quality history](interface.md#inspection-workflow-and-quality-rules).
+The instruction code, concession reference and historical actions stay on
+the station. The PDF remains an unsigned draft even after area approval.
+
+The report excludes images, raw identifiers, production codes, account names,
+notes, causes, warnings about other items, and model outputs. No image
+measurements are reconstructed from a retained thumbnail. Downloaded copies
+fall outside [station retention](../SECURITY.md).
+
 ### Cost simulator
 
 **Cost simulator · Hypothetical shift** in Reports works with or without a
@@ -380,7 +494,7 @@ network calls, telemetry, background jobs, services or persistence are introduce
 Installed metadata is reread only for validation; no dataset payload is opened.
 Bytes are prepared eagerly and download buttons use `on_click="ignore"`, supported
 by [Streamlit's download API](https://docs.streamlit.io/develop/api-reference/widgets/st.download_button).
-No callable deferred generation or thread-based export job is used.
+The research report uses no callable deferred generation or thread-based export job.
 
 Cashew remains historical research on an observed official test set. Frozen
 threshold flags are not certified industrial PASS/FAIL. Feature-memory and
@@ -388,4 +502,4 @@ student-teacher independent defect accuracy is not established. MetalParts remai
 exploratory source-domain diagnostics with continuous scores only; target-domain
 independent evaluation is NOT CLEARED. PCB1 remains BLOCKED and PCB2 INCONCLUSIVE.
 Scores are not probabilities and unrelated scales are not combined. Low scores
-do not establish defect absence. No PDF export or later milestone is included.
+do not establish defect absence. The research report has no PDF export.

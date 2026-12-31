@@ -97,12 +97,32 @@ that console and cannot be restored by this command.
 ## Contents, limits and failure handling
 
 - The encrypted stream contains saved scalar runs, manual and visual cases,
-  retained crops and repair pairs, review and follow-up history, cause
+  retained crops and repair pairs, optional manual lines, reference spans,
+  provisional line grades and their basis, location reviews, review and
+  follow-up history, cause
   revisions, blind reviews, product links, recorded actor IDs, the role
   roster, supervisor ID, source marker digest and recent inspection activity.
   It cannot supply attribution missing from the source. It excludes original
   full inputs, unsaved work, models, diagnostic data, passwords, verifiers,
   session grants and the old station key material.
+  Lines, scales, provisional grades and location reviews share the original
+  crop deadline. After the first annotated save use a build supporting the
+  updated manual schema for backup, restore and station migration, even
+  after the line expires. Saving a scale or a provisional grade requires
+  V1.4 support. Restored spans apply only to the original capture.
+  The first [multi-finding save](../interface.md#multi-defect-inspection-and-surface-mapping)
+  requires V1.6 support at both ends, including after expiry. One mapped
+  case counts once. Inventory counts each retained crop once even when
+  several traces use it. During a drill check each number, type, grade,
+  position and location verdict against the source before its deadline.
+  Confirm that only selected regions appear in the reconstructed view.
+- First activation of [station quality rules](../interface.md#inspection-workflow-and-quality-rules)
+  requires V1.10 support at both ends. Check the rule and action counts
+  separately from cause and follow-up revisions. Verify rule numbers, codes,
+  dates, actors, actions and concession references on the restored station.
+  The rule history alone is meaningful backup content after the last case
+  expires. A genuinely empty station is still refused. Reconfirm applicability
+  and site authority before use on another computer.
 - The `FVINS001` format uses the existing [Windows CNG](https://learn.microsoft.com/en-us/windows/win32/api/bcrypt/ns-bcrypt-bcrypt_authenticated_cipher_mode_info)
   AES-GCM provider with a random 32-byte key per copy. Authenticated blocks
   bind a snapshot identifier and position. The reader checks the file

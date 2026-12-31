@@ -25,6 +25,7 @@ from factoryvision.app import (
     review_ui,
     root_cause_ui,
     station_center,
+    surface_analytics_ui,
     trace_ui,
     visual_memory_ui,
 )
@@ -276,6 +277,7 @@ def _reports(root):
         _daily_reports(root)
     if area in ("All", "Statistics"):
         st.subheader("Statistics")
+        surface_analytics_ui.reports(root)
         root_cause_ui.reports(root)
         lot_recurrence_ui.reports(root)
         blind_ui.reports(root)

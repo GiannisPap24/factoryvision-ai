@@ -28,12 +28,22 @@ separately prepared, verified research artifacts.
 | Prepare an approved, versioned offline dataset proposal | [Dataset builder](dataset-builder.md) |
 | Inspect dependency notices or test loss of the supervisor process | [Runtime inventory](protocols/station-maintenance.md#6c-runtime-packages-and-notices) and [supervisor recovery](protocols/station-maintenance.md#6b-supervisor-loss) |
 | Compare releases, rehearse rollback, review incidents and check proposal custody | [Station maintenance and handover](protocols/station-maintenance.md) |
-| Check evidence gaps, simulate handoffs and verify an installed app | [5F-A, 6B and 6C offline checks](protocols/offline-readiness.md) and [attended checks](roadmap.md#attended-checks) |
+| Plan assisted scratch inspection on flat aluminium parts | [Metal Surface Inspection](roadmap.md#metal-surface-inspection) · [First-use sheet](protocols/metal-scratch-review.md) · [Δελτίο πρώτης χρήσης](protocols/metal-scratch-review.md#δελτίο-πρώτης-χρήσης) · [5F-A.2 evidence](reproduction.md#aluminium-plate-scratch-evidence) |
+| Repeat a known straight length three times in one frame | [Measurement Verification & Repeatability](interface.md#measurement-verification-and-repeatability) · [Έλεγχος επαναληψιμότητας](protocols/metal-scratch-review.md#έλεγχος-επαναληψιμότητας-μετρήσεων) |
+| Check Cashew evidence gaps, simulate handoffs and verify an installed app | [5F-A, 6B and 6C offline checks](protocols/offline-readiness.md) and [attended checks](roadmap.md#attended-checks) |
 | Rehearse linked workflows and prepare an attended trial | [5G / 5H / 5J trial checklist](protocols/workflow-trials.md) |
 | Estimate review capacity from completed review times | [Timed reviews (5I)](reporting.md#timed-reviews-5i) |
 | Collect a first observation without revealing the model or earlier answers | [Blind review](interface.md#blind-review-5j) |
 | Compare registered map peaks across production lots | [Lot recurrence](reporting.md#recurrence-by-production-lot-5h1) |
 | Record a region without AI and request a supervisor review | [Manual inspection](interface.md#manual-inspection-5g8) |
+| Set up a matte aluminium plate, check the view and record a scratch observation | [Station setup and image quality](interface.md#metal-surface-inspection) |
+| Trace a suspected scratch and verify the location with a supervisor | [Interactive defect annotation](interface.md#interactive-defect-annotation) |
+| Measure a traced line and record a provisional human judgement | [Defect measurement and severity assessment](interface.md#defect-measurement-and-severity-assessment) |
+| Mark several findings on one part and check their locations | [Multi-defect inspection and surface mapping](interface.md#multi-defect-inspection-and-surface-mapping) |
+| Find recurring zones and compare two production lots | [Defect analytics and spatial heatmaps](interface.md#defect-analytics-and-spatial-heatmaps) |
+| Investigate a recent concentration or increase in a specific zone | [Early warnings](interface.md#surface-patterns-and-early-warnings) · [Counting rules](reporting.md#early-warning-rules) |
+| Print a draft quality report and a blank review form for one plate | [Download a draft](interface.md#metal-quality-report-and-inspection-record) · [PDF contents and limits](reporting.md#manual-metal-pdf) |
+| Preview a station rule and record, reopen or review a human decision | [Inspection workflow and quality rules](interface.md#inspection-workflow-and-quality-rules) · [Review trail](architecture.md#manual-quality-workflow-v110) |
 | Link repeat views and find a product, lot or serial | [Product traceability](interface.md#product-traceability-5g9) |
 | Check the same part after repair and record a human conclusion | [Before and after reinspection](interface.md#before-and-after-reinspection-5g10) |
 | Investigate a defect and compare cause counts across production groups | [Root cause analysis](interface.md#root-cause-analysis-5g11) |

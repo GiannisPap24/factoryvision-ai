@@ -77,6 +77,11 @@ The source is an isolated app-only installation matching the project's
 itself and development tools. The historical 4D inventory above stays
 separate. Neither inventory conveys distribution rights.
 
+The app extra includes ReportLab 5.2.0 for local PDF generation. Its installed
+metadata identifies a BSD license and includes `licenses/LICENSE`. The PDFs
+embed subsets of the existing IBM Plex Sans fonts. Review the package and
+font terms for the intended distribution before releasing a bundle.
+
 The comparison covers `METADATA`, files under `licenses/` and top-level
 AUTHORS, LICENSE, LICENCE, COPYING, COPYRIGHT and NOTICE files, including
 dot or dash suffixes, in each expected `.dist-info` directory. Names of

@@ -11,6 +11,7 @@ from PIL import Image
 from factoryvision.app import (
     activity,
     appearance,
+    golden_ui,
     history_ui,
     language,
     pixel_ui,
@@ -847,10 +848,14 @@ def permitted_input(upload, category, key):
     if st.session_state.get("input_digest") != digest:
         changed_capture(key)
         st.session_state["input_digest"] = digest
+    empty_manual = key == "manual_ack" and payload is None
+    if empty_manual:
+        # Explicitly reset the mounted checkbox in the browser as well as the server.
+        st.session_state[key] = False
     confirmed = st.checkbox(
         f"I confirm this is a permitted {category} image, not an official test image.",
         key=key,
-        disabled=st.session_state.get("camera_paused", False),
+        disabled=empty_manual or st.session_state.get("camera_paused", False),
     )
     return payload, digest, confirmed
 
@@ -878,12 +883,23 @@ def changed_capture(permission_key):
     st.session_state[permission_key] = False
 
 
-def clear_inspection(*, reset_source=True, pause_camera=False):
+def clear_inspection(*, reset_source=True, pause_camera=False, keep_setup=False):
     from factoryvision.app import review_ui
 
     review_ui.clear("single")
     st.session_state.pop("fv_camera_at", None)
     _clear_manual()
+    pin = st.session_state.get(golden_ui.PIN)
+    if not keep_setup or not pin or pin.source != "Upload":
+        golden_ui.remove()
+    # Next part returns to Upload. Only an explicit switch back to the
+    # matching camera may reuse a camera pin. Never reopen the camera here.
+    if (
+        not keep_setup
+        and pin
+        and (reset_source or pin.source != st.session_state.get("inspect_source"))
+    ):
+        st.session_state.pop(golden_ui.PIN, None)
     if pause_camera:
         # Unmount the widget. Keep only the numeric series available for review.
         st.session_state["camera_paused"] = True
@@ -1085,6 +1101,14 @@ def availability(statuses):
 
 def navigation_notice(state):
     """Describe existing cleanup without retaining data or reading review content."""
+    notice = _navigation_notice(state)
+    if golden_ui.STATE in state:
+        removal = "Changing workspace, product, mode or source clears the golden reference."
+        return notice + "\n" + removal if notice else removal
+    return notice
+
+
+def _navigation_notice(state):
     extra = ""
     if state.get("fv_dataset_open") or state.get("fv_lot_marks"):
         extra = "Changing category or workspace clears draft dataset rows and lot registrations. "
@@ -1151,6 +1175,7 @@ def switch_category(category):
 
     review_ui.clear()
     _clear_manual()
+    golden_ui.remove()
     st.session_state["batch_ack"] = False
     trace_ui.clear("batch")
     set_capture_reference()

@@ -30,6 +30,7 @@ Issues = "https://github.com/GiannisPap24/factoryvision-ai/issues"
 app = [
     "streamlit==1.66.1",
     "pandas==3.0.6",
+    "reportlab==5.2.0",
 ]
 
 [dependency-groups]

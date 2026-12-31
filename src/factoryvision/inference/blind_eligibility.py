@@ -6,7 +6,7 @@ from factoryvision.inference import inspection_access as access
 from factoryvision.inference import inspection_history as history
 from factoryvision.inference import inspection_vault as vault
 from factoryvision.inference import manual_store as manual
-from factoryvision.inference import reinspection, root_cause
+from factoryvision.inference import reinspection, root_cause, surface_workflow
 from factoryvision.inference import traceability as trace
 
 
@@ -17,7 +17,6 @@ def _check(ok):
 
 def _manual(db, items, actor, roster):
     _check(db.execute("PRAGMA application_id").fetchone() == (manual._APP,))
-    _check(trace.version(db) in (1, 11, 21, 101, 111, 121))
     _check(root_cause.schema_matches(db, "manual", [manual._SCHEMA]))
     if trace.case_version(db) < 10:
         return set()
@@ -41,9 +40,14 @@ def _manual(db, items, actor, roster):
     sources = []
     if reinspection.enabled(db):
         sources.append(("SELECT parent,author FROM fv_reinspection", manual.LIMIT))
-    if trace.version(db) >= 100:
+    version = trace.version(db)
+    if version % 1000 >= 100:
         sources.append(
             ("SELECT parent,actor FROM fv_causes", manual.LIMIT * root_cause.MAX_REVISIONS)
+        )
+    if version >= 5000:
+        sources.append(
+            ("SELECT parent,actor FROM fv_quality_steps", manual.LIMIT * surface_workflow.MAX_STEPS)
         )
     for sql, limit in sources:
         for index, (key, alias) in enumerate(db.execute(sql + " LIMIT ?", (limit + 1,))):
