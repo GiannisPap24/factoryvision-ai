@@ -150,7 +150,26 @@ independently of the list of available modes. Absent or throwing metadata
 must leave the shutter guard operational. Pause, still capture, permission
 loss and track changes must remove previous values.
 
-Run `node --test tests/camera_signal.test.mjs` separately with Node 24 for
+The separate [Camera Control Center](interface.md#camera-control-center)
+in `camera_center.mjs` shares the live widget selectors. It requires the
+observer's live marker before adjustment. Keep the two shutter checks
+independent. Routine display updates are limited to once per second.
+State transitions update immediately. Recheck the shutter every 250 ms
+and synchronously on capture even between display updates. Only explicit actions call
+[`applyConstraints()`](https://developer.mozilla.org/en-US/docs/Web/API/MediaStreamTrack/applyConstraints).
+Preserve unrelated constraints when building a replacement request, then
+read back settings and frame dimensions. The original constraint policy
+and initial observed values serve different purposes during restoration.
+Do not treat a fulfilled promise as confirmation. Check rejection, silent
+refusal, timeout, subsequent drift and stale callbacks on track replacement.
+Verification waits up to five seconds. An unresolved write blocks retries
+on that track. Test this separately from the signal observer's two-second
+freshness check. Rehearsal supplies fabricated inputs to the same controller.
+During overlapping language or theme renders, retire the preceding observer
+and panel before attaching replacements. Exercise delayed teardown and verify
+that a pending request remains bound only to its original track.
+
+Run `node --test tests/camera_signal.test.mjs tests/camera_center.test.mjs` separately with Node 24 for
 the simulated stream, clock and permission checks. No npm installation is needed.
 The Python suite checks mounting, teardown and both product categories.
 For a device-free denial check, serve a separate loopback test instance with

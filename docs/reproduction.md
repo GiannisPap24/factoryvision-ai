@@ -184,6 +184,15 @@ predeclared protocol. Public/common research use alone establishes neither.
 | Stop condition | Observed official test reused as fresh confirmation; unresolved overlap/labels/rights; post-test model or threshold selection; absent independent-source evidence. |
 | Current eligibility classification | **BLOCKED** for independent confirmation. The evidence for this candidate is insufficient. Reconsider after acquisition-group and prior-exposure evidence is documented. Pixel-level evaluation would also require suitable defect labels. |
 
+**Metadata refresh · 2026-12-30.** The
+[Zenodo record](https://zenodo.org/records/18785303/export/json) still
+identified version 1 as the latest deposit, with public metadata, restricted
+files and the CC BY 4.0 declaration. The
+[companion README](https://github.com/pmduc2404/CSTAR-Det/blob/main/README.md)
+supplied no item-to-recording map. Exposure across the full decision-making
+roster remains **UNVERIFIED**. No access or independence decision changed.
+This is a separate Cashew question and cannot establish metal scratch coverage.
+
 ### PCB1 integrity blocker
 
 | Required field | Evidence and prerequisite |

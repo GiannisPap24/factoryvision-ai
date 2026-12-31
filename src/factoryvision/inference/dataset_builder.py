@@ -111,6 +111,17 @@ def _dimensions(w, h):
     )
 
 
+def _exposure_allowed(row, split):
+    return row.exposure == NEW or (row.exposure == USED and split == DEV)
+
+
+def eligible_split(row, split):
+    """Split restrictions shared by validation and the group planner."""
+    return (
+        split in SPLITS and _exposure_allowed(row, split) and (split != EVAL or row.method == TWO)
+    )
+
+
 def _validate(row, protected):
     _check(type(row) is Record)
     _check(
@@ -119,11 +130,11 @@ def _validate(row, protected):
     )
     _check(row.method in REVIEWS and row.split in SPLITS)
     _check(
-        row.exposure == NEW or (row.exposure == USED and row.split == DEV),
+        _exposure_allowed(row, row.split),
         "Prior exposure is unresolved or incompatible. Historical test inputs are excluded.",
     )
     _check(
-        row.split != EVAL or row.method == TWO,
+        eligible_split(row, row.split),
         "Evaluation candidates require two agreeing reviews.",
     )
     _check(
@@ -213,8 +224,8 @@ def audit(records):
 
             if (
                 current.pixels == earlier.pixels
-                or current.original == earlier.original
-                or current.png == earlier.png
+                or current.original in (earlier.original, earlier.png)
+                or current.png in (earlier.original, earlier.png)
             ):
                 flag("Duplicate image")
             elif sum(abs(a - b) for a, b in zip(sample, samples[j], strict=True)) <= 4 * len(

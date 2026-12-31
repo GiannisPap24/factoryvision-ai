@@ -18,8 +18,13 @@ During live preview it displays known exposure and focus modes and whether
 the browser lists manual exposure. These labels and permission status stay
 in the browser, outside the measurements and exports. The component never
 reads pixels, changes settings, requests another device or sends telemetry.
-Its shutter guard is a user
-interface aid. Keep validating the actual scene and every received input.
+The separate [Camera Control Center](docs/interface.md#camera-control-center)
+can adjust only the current preview track after an explicit Apply or Restore.
+It keeps constraints and readings in browser memory. It never requests a
+device, reads image pixels or sends settings to the server. An operator must
+check the frame, approve adjustments and verify restoration before leaving.
+Ending a stream does not guarantee that the hardware resets. Both shutter
+checks are interface aids. Keep validating the scene and every received input.
 Select Upload or clear the inspection to leave camera mode.
 Count and aggregate upload limits apply after reception and are not operating-system
 memory quotas. Do not expose the server publicly or upload sensitive images.
@@ -199,6 +204,13 @@ through the application. Treat imported files as untrusted. Their checksums
 cannot establish approval, authenticity, custody or chronology. The guide
 has no machine control or release authority.
 
+The [Model Management Center](docs/model-catalog-demo.md#model-management-center)
+compares public 5B exports by exact bytes, without deserializing uploads.
+The file picker allows up to 1 MiB and the comparison accepts at most
+64 KiB. Only use public registry metadata. A match does not establish
+authorship, runtime compatibility or rights to the underlying data.
+Switch and rollback practice has no link to model execution or storage.
+
 [Dataset proposals](docs/dataset-builder.md) need their own documented
 permission to use and retain the actual images, review evidence and codes.
 The ZIP contains full-size pixels. Both ZIP and JSON contain the complete
@@ -206,6 +218,14 @@ record history with recoverable 8 × 8 RGB thumbnails and account aliases
 where present. They are private and unencrypted. Use a controlled destination
 and enforce the earliest deletion deadline across all copies. A download
 cannot be recalled. Never commit a proposal or import a historical test.
+
+AI Dataset Manager restricts the proposal and review controls to the local
+owner or a signed-in inspection supervisor. Keep both receipts separate
+from the manifest. The read-only review checks the supplied study, history,
+expiry and receipts. The builder checks internal consistency only. A matching
+digest cannot identify the custodian, prove rights or rule out earlier use.
+Keep source release, acquisition, reviewer and group evidence separately.
+Practice uses generated rows in session memory and has no proposal export.
 
 [Blind review](docs/interface.md#blind-review-5j) isolates the review
 session. Individual accounts and honest declarations are essential.
@@ -395,6 +415,15 @@ This clears the app view and results without guaranteeing memory erasure
 or removing downloaded files. Technical administrators have no route to
 the proposal and workload tools. An unenrolled workspace assumes a trusted
 single owner.
+
+The [stability command](docs/protocols/stability.md) uses the same local
+6A.20 transport with disposable principals and a separate temporary
+journal per request. Review the schedule and limits before starting.
+The UI cannot dispatch work from a report or plan. It accepts a bounded
+synthetic report only after the owner or supervisor requests a check.
+An exact plan digest establishes consistency, not authorization or file
+authenticity. Keep reports under controlled access. Incomplete cleanup
+requires local reconciliation before another run.
 
 The opt-in [6A.20 rehearsal](docs/protocols/inference-rehearsal-v1.md)
 runs one fixed synthetic measurement with separate operator and supervisor

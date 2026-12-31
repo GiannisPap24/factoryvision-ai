@@ -20,6 +20,7 @@ from factoryvision.app import (
     manual_ui,
     memory_ui,
     metalparts_ui,
+    physical_testing_ui,
     presentation,
     probe_ui,
     review_ui,
@@ -27,6 +28,7 @@ from factoryvision.app import (
     station_center,
     surface_analytics_ui,
     trace_ui,
+    virtual_lab_ui,
     visual_memory_ui,
 )
 from factoryvision.app.localized import st
@@ -418,6 +420,13 @@ def render(engine, metal_engine=None):
         st.session_state.pop(language.CHANGED, None)
 
 
+def _overview_actions(role, center, wizard):
+    if not wizard:
+        station_center.toggle(role, disabled=presentation.navigation_locked())
+    if not center:
+        physical_testing_ui.toggle(role)
+
+
 def _workbench(engine, metal_engine):
     role = access.dashboard_role(engine.root)
     if role == "researcher":
@@ -450,11 +459,14 @@ def _workbench(engine, metal_engine):
         visual_memory_ui.housekeeping(engine.root)
         manual_ui.housekeeping(engine.root)
     previous = st.session_state.get("active_page")
+    was_lab = st.session_state.get("fv_showing_lab", False)
+    launch_lab = st.session_state.pop("fv_lab_request", False)
     if previous != page or st.session_state.get("active_category") != category:
         station_center.clear()
         demo_ui.clear()
         lot_recurrence_ui.clear()
         dataset_ui.clear()
+        catalog_ui.center.clear()
     presentation.switch_category(category)
     if previous != page:
         trace_ui.clear("search")
@@ -519,17 +531,40 @@ def _workbench(engine, metal_engine):
             "Capture diagnostics",
             "Generated checkerboards · No camera or model inference.",
         )
+    if (
+        launch_lab
+        and page == "Synthetic demo"
+        and not diagnostics
+        and "synthetic_demo" not in st.session_state
+    ):
+        st.session_state[virtual_lab_ui.OPEN] = True
+    lab = page == "Synthetic demo" and st.session_state.get(virtual_lab_ui.OPEN, False)
+    if lab:
+        st.session_state["fv_showing_lab"] = True
+        titles[page] = ("Virtual Inspection Lab", "Practise on generated metal parts.")
+    else:
+        st.session_state.pop("fv_showing_lab", None)
     center = page == "Overview" and station_center.opened(role)
+    wizard = (
+        page == "Overview" and not center and st.session_state.get(physical_testing_ui.OPEN, False)
+    )
+    was_wizard = st.session_state.get("fv_showing_pt", False)
+    st.session_state["fv_showing_pt"] = wizard
+    focus_step = st.session_state.pop("fv_pt_focus", False)
+    if was_wizard and not wizard:
+        st.session_state.pop("fv_pt_values", None)
     if center:
         titles[page] = ("Station Health Center", "Maintenance and recovery")
+    elif wizard:
+        titles[page] = ("Physical Testing Wizard", "Metal V1 · Human review only")
     with content:
         history_status = presentation.page_header(
             titles[page][0],
             titles[page][1],
             "Local station"
-            if center
+            if center or wizard
             else "Synthetic only"
-            if diagnostics
+            if diagnostics or lab
             else (
                 st.session_state["manual_group"]
                 if manual
@@ -538,12 +573,16 @@ def _workbench(engine, metal_engine):
                 else category
             ),
             can_save=not manual and page in {"Image inspection", "Compare", "Batch inspection"},
-            action=(lambda: station_center.toggle(role, disabled=presentation.navigation_locked()))
+            action=(lambda: _overview_actions(role, center, wizard))
             if page == "Overview"
+            else virtual_lab_ui.close_button
+            if lab
             else None,
         )
         if center:
             station_center.render(engine.root, role)
+        elif wizard:
+            physical_testing_ui.render(role)
         elif manual:
             manual_ui.inspect(engine.root)
         elif page == "Overview":
@@ -561,6 +600,8 @@ def _workbench(engine, metal_engine):
                     ),
                 ]
             dashboard_ui.dashboard(engine.root, role, category, statuses)
+        elif lab:
+            virtual_lab_ui.render()
         elif page == "Synthetic demo":
             demo_ui.render(engine.root)
         elif page == "Model Catalog":
@@ -623,8 +664,10 @@ def _workbench(engine, metal_engine):
                 key="fv_navigation_lock",
                 help="Disable workspace and category changes. Clear and refresh still remove work.",
             )
-    if previous is not None and previous != page:
-        presentation.focus_workspace(page)
+    if previous is not None and (
+        previous != page or was_lab != lab or was_wizard != wizard or focus_step
+    ):
+        presentation.focus_workspace(page, lab=lab, wizard=wizard)
 
 
 if __name__ == "__main__":
