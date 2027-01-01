@@ -790,10 +790,13 @@ work. This includes a committed transition whose HTTP reply never arrived.
 The same recovery instructions apply. Returning the exact originals and
 refreshing never resubmits a request. Older journals stay read-only.
 
-The process remembers at most 128 distinct locations with a hashed path,
+The process remembers at most 128 distinct retained locations with a hashed path,
 slot count and digest per location. At that limit it refuses new locations
 without evicting earlier evidence. This does not change the 64 slots per log.
 This additional check covers only history the process observed at that path.
+The [disposable checks](stability.md#disposable-journals-and-interrupted-cycles)
+have one separate reservation for a fresh, runner-owned journal. A submitted
+path, temporary-looking name or missing file cannot opt into that lifecycle.
 
 ### Continuity after restart
 

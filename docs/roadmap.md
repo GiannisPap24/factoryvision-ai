@@ -283,8 +283,11 @@ The [software protocol](protocols/stability.md) proposes six slots in a
 minute or sixty in thirty minutes. The [Demo view](interface.md#synthetic-stability-checks)
 can show generated readings, review a plan and check a report. It has no
 start control. The local command binds execution to a selected plan.
-Simulated schedules and individual worker tests cover software behavior.
-Timed station acceptance, representative load and real-model budgets remain open.
+The built-in checks now share one [disposable journal reservation](protocols/stability.md#disposable-journals-and-interrupted-cycles).
+Completed cycles no longer consume the 128 retained history locations. The
+storage regression covers 240 serial cycles and checks the oldest retained
+record. A new timed run needs a fresh plan fingerprint. Representative load,
+production acceptance and real-model budgets remain open.
 
 ### FactoryVision Development Toolkit
 

@@ -4,11 +4,9 @@ import argparse
 import json
 import sys
 import time
-from pathlib import Path
-from tempfile import TemporaryDirectory
 
 from factoryvision import inference_rehearsal as api
-from factoryvision.inference import probe_accounts, probe_service
+from factoryvision.inference import api_rehearsal, probe_service
 from factoryvision.inference import stability as report
 from factoryvision.robustness import windows_isolation
 
@@ -69,11 +67,11 @@ def _request(channel, owner, cancel):
 
 def _cycle(cancel):
     """One new disposable authority and ledger. Reopen for status, never resubmit on recovery."""
-    with TemporaryDirectory(prefix="fv-stability-") as directory:
-        root = Path(directory)
-        operator, supervisor = api._accounts(root)
-        try:
+    try:
+        with api._disposable_accounts() as (workspace, operator, supervisor):
+            root = workspace.root
             with api._serve(root, operator, supervisor) as (channel, owner):
+                workspace.remember_files(channel.receipt.request_id)
                 result, latency, cancel_ms, cpu, peak = _request(channel, owner, cancel)
                 receipt = channel.receipt
             _check(not probe_service.cleanup_uncertain(), "cleanup")
@@ -87,9 +85,8 @@ def _cycle(cancel):
                 )
                 recovery = _elapsed(start)
             return result["state"], latency, cancel_ms, recovery, cpu, peak
-        finally:
-            probe_accounts.logout(operator)
-            probe_accounts.logout(supervisor)
+    except api_rehearsal.CleanupUnconfirmed:
+        raise _Stop("cleanup") from None
 
 
 def _sample():

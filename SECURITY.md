@@ -423,7 +423,10 @@ The UI cannot dispatch work from a report or plan. It accepts a bounded
 synthetic report only after the owner or supervisor requests a check.
 An exact plan digest establishes consistency, not authorization or file
 authenticity. Keep reports under controlled access. Incomplete cleanup
-requires local reconciliation before another run.
+requires local reconciliation before another run. The two built-in checks
+share a single [disposable reservation](docs/protocols/stability.md#disposable-journals-and-interrupted-cycles).
+Retained workspaces keep their full continuity protection. If disposal fails,
+preserve the remaining files privately. They can include account verifiers.
 
 The opt-in [6A.20 rehearsal](docs/protocols/inference-rehearsal-v1.md)
 runs one fixed synthetic measurement with separate operator and supervisor

@@ -101,6 +101,35 @@ Missing values stay unavailable. A trend in a short session cannot establish
 a memory leak or an improvement. The longer session and production limits
 require their own review.
 
+## Disposable journals and interrupted cycles
+
+Each cycle creates its own accounts and journal. The two built-in checks share
+one temporary reservation per process, separate from the
+[128 retained locations](local-probe-api-v1.md#continuity-across-sessions). Only the runner
+can create that reservation. A caller-supplied workspace keeps the ordinary
+continuity rules regardless of its name or location. The same digest checks
+cover the first request, duplicate reply, cancellation and status-only reopen.
+
+After the last listener closes and the accounts log out, the runner checks
+the original directory and file identities, verifies the sealed terminal
+record and removes only the expected files and empty directories. It releases
+the temporary reservation and its account registration after confirming the
+directory is gone. It never evicts an older retained location.
+
+If the cycle fails during execution, recovery or disposal, stop. A retained
+reservation blocks another disposable cycle in that process. A failure during
+removal can leave only part of the tree. Treat a cleanup warning as unresolved
+even if the worker has already stopped. Ask the station owner to match the run
+time and Windows account to the private `fv-rehearsal-` directory under the
+local temporary folder. Preserve remaining files locally, including account
+data and seals. Never publish them or delete directories by prefix. Check
+worker termination and reconcile the incident before a new approved run.
+The CLI discards its temporary login grants and receipt. It cannot resume
+that request. A process restart alone does not resolve an interruption.
+
+The program fingerprint changes with this implementation. Keep earlier plans
+and reports with their matching build. Review a new plan before a timed run.
+
 ## Ελληνικά
 
 Στην **Επίδειξη → Έλεγχοι απόδοσης και σταθερότητας** μπορείς να δοκιμάσεις
@@ -111,3 +140,10 @@ require their own review.
 Ο χρόνος αφορά συνθετικά αιτήματα. Δεν μετρά ταχύτητα μοντέλου AI.
 Σε διακοπή έλεγξε πρώτα την αιτία. Μην επανεκκινήσεις τη διαδικασία αν δεν
 έχει επιβεβαιωθεί ο τερματισμός της προηγούμενης εργασίας.
+
+Οι προσωρινοί κύκλοι μοιράζονται μία χωριστή θέση. Οι 128 θέσεις για
+ιστορικά που πρέπει να διατηρηθούν εξακολουθούν να προστατεύονται.
+Αν η απομάκρυνση του προσωρινού φακέλου δεν επιβεβαιωθεί, κράτησε τα
+αρχεία τοπικά για τον υπεύθυνο του σταθμού. Μην τα κοινοποιήσεις και
+μην επαναλάβεις το αίτημα. Η επανεκκίνηση της εφαρμογής από μόνη της
+δεν επιβεβαιώνει ότι η προηγούμενη εργασία έκλεισε με ασφάλεια.

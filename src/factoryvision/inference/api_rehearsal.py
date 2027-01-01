@@ -5,10 +5,13 @@ import json
 import math
 import re
 import secrets
+import stat
 from contextlib import contextmanager
 from dataclasses import dataclass, field, replace
 from importlib.resources import files
 from pathlib import Path
+from tempfile import gettempdir, mkdtemp
+from threading import Event, Lock
 
 from factoryvision.inference import capture_probe
 from factoryvision.inference import probe_accounts as accounts
@@ -41,6 +44,139 @@ SEAL = DIRECTORY.parent / "inference-rehearsal-v1.sqlite3-seal"
 def _require(ok):
     if not ok:
         raise service.Refused("forbidden")
+
+
+class CleanupUnconfirmed(Exception):
+    """Keep the original reservation when safe disposal could not be verified."""
+
+
+# Only the two built-in checks can allocate this workspace. The public serve()
+# path always uses ordinary retained continuity, even for a temporary-looking name.
+_DISPOSABLE_OWNER = Lock()
+_UNCONFIRMED_DIRECTORY = Event()
+_FILES = (
+    JOURNAL,
+    JOURNAL.with_name(JOURNAL.name + "-guard"),
+    SEAL,
+    accounts.DIRECTORY / "accounts.sqlite3",
+    accounts._MARKER,
+)
+_FOLDERS = (DIRECTORY, accounts.DIRECTORY, DIRECTORY.parent, Path("."))
+
+
+def _identity(path, *, folder):
+    info = checked_local_path(path).lstat()
+    _require(info.st_ino)
+    if folder:
+        _require(stat.S_ISDIR(info.st_mode))
+    else:
+        _require(stat.S_ISREG(info.st_mode) and info.st_nlink == 1)
+    return info.st_dev, info.st_ino
+
+
+def _inventory(root):
+    entries = {}
+    for part in reversed(_FOLDERS):
+        path = root / part
+        entries[part] = _identity(path, folder=True)
+        expected = {p.name for p in (*_FILES, *_FOLDERS) if p != part and p.parent == part}
+        _require({child.name for child in path.iterdir()} == expected)
+    for part in _FILES:
+        entries[part] = _identity(root / part, folder=False)
+    return entries
+
+
+@dataclass(slots=True)
+class _Workspace:
+    root: Path = field(repr=False)
+    original: tuple[int, int]
+    _entries: dict | None = field(default=None, init=False, repr=False)
+    _journal_id: str | None = field(default=None, init=False, repr=False)
+
+    def remember_files(self, journal_id):
+        """Bind the runner's files before the first request can be submitted."""
+        _require(self._entries is None)
+        self._entries = _inventory(self.root)
+        _require(self._entries[Path(".")] == self.original)
+        self._journal_id = journal_id
+
+    def remove_verified_files(self):
+        # Preflight the entire tree. Never recursively delete a directory or
+        # follow a replacement, including an unexpected junction or hard link.
+        _require(self._entries is not None and _inventory(self.root) == self._entries)
+        seal = store.RehearsalSeal(self.root / SEAL)
+        with store.open_store(self.root / JOURNAL, self._journal_id, checkpoint=seal) as log:
+            _require(set(log.records) == {1} and log.records[1].state in ("succeeded", "cancelled"))
+        for part in (*_FILES, *_FOLDERS):
+            path = self.root / part
+            folder = part in _FOLDERS
+            _require(_identity(path, folder=folder) == self._entries[part])
+            if folder:
+                path.rmdir()
+            else:
+                path.unlink()
+        try:
+            self.root.lstat()
+        except FileNotFoundError:
+            return
+        raise CleanupUnconfirmed()
+
+
+def _reserve_workspace():
+    parent = checked_local_path(Path(gettempdir()))
+    root = Path(mkdtemp(prefix="fv-rehearsal-", dir=parent))
+    original = None
+    try:
+        original = _identity(root, folder=True)
+        key = store._location(root / JOURNAL)
+        folder = root / accounts.DIRECTORY
+        with store._lock, accounts._LOCK:
+            _require(not store._disposable and key not in store._observed)
+            _require(folder not in accounts._PROTECTED)
+            store._disposable[key] = None
+            accounts._PROTECTED.add(folder)
+    except (Exception, KeyboardInterrupt):
+        try:
+            _require(original is not None and _identity(root, folder=True) == original)
+            root.rmdir()
+        except (Exception, KeyboardInterrupt):
+            # There may be no registered key yet. Pin the lane independently.
+            _UNCONFIRMED_DIRECTORY.set()
+            raise CleanupUnconfirmed() from None
+        raise
+    return _Workspace(root, original)
+
+
+@contextmanager
+def _disposable_workspace():
+    """Reserve through both listeners. Failures leave the evidence and reservation intact."""
+    if not _DISPOSABLE_OWNER.acquire(blocking=False):
+        raise service.Refused("busy")
+    try:
+        if _UNCONFIRMED_DIRECTORY.is_set() or store._disposable or service.cleanup_uncertain():
+            raise CleanupUnconfirmed()
+        workspace = _reserve_workspace()
+        yield workspace
+
+        # A normal return requires verified status-only recovery and logout.
+        try:
+            key = store._location(workspace.root / JOURNAL)
+            folder = workspace.root / accounts.DIRECTORY
+            with store._lock, accounts._LOCK:
+                observed = store._disposable[key]
+                _require(observed is not None and observed[0] == 1)
+                _require(all(grant.path.parent != folder for grant in accounts._SESSIONS.values()))
+            _require(not service.cleanup_uncertain())
+            workspace.remove_verified_files()
+            with store._lock, accounts._LOCK:
+                _require(store._disposable[key] == observed)
+                accounts._PROTECTED.remove(folder)
+                del store._disposable[key]
+        except (Exception, KeyboardInterrupt):
+            _UNCONFIRMED_DIRECTORY.set()
+            raise CleanupUnconfirmed() from None
+    finally:
+        _DISPOSABLE_OWNER.release()
 
 
 @dataclass(frozen=True, slots=True)

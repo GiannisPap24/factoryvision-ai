@@ -3400,7 +3400,7 @@
   "Without production codes": "Χωρίς κωδικούς παραγωγής",
   "Work by team": "Εργασίες ανά ομάδα",
   "Work queue": "Ουρά εργασιών",
-  "Worker cleanup could not be confirmed.": "Δεν επιβεβαιώθηκε η απελευθέρωση πόρων της διεργασίας.",
+  "Worker or workspace cleanup could not be confirmed. Check the station before running again.": "Δεν επιβεβαιώθηκε το κλείσιμο της διεργασίας ή η αφαίρεση του προσωρινού φακέλου. Ελέγξτε τον σταθμό πριν από νέα δοκιμή.",
   "Workflow": "Διαδικασία",
   "Workspace": "Χώρος εργασίας",
   "Workspace and Windows profile checks passed.": "Επιτυχείς έλεγχοι χώρου και προφίλ Windows.",
