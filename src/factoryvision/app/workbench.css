@@ -815,7 +815,7 @@
 .st-key-fv-health-tools label:has(input:checked) {background:var(--fv-selected);}
 .st-key-fv-health-tools label:has(input:checked) p {font-weight:600;}
 .st-key-fv-health-tools label:focus-within {outline:2px solid var(--fv-primary);outline-offset:1px;}
-.st-key-fv-shell :is(.st-key-fv-health-status,.st-key-fv-health-operations,.st-key-fv-health-updates,.st-key-fv-health-recovery,.st-key-fv-health-custody) {
+.st-key-fv-shell :is(.st-key-fv-health-status,.st-key-fv-health-operations,.st-key-fv-health-updates,.st-key-fv-health-restore,.st-key-fv-health-recovery,.st-key-fv-health-custody) {
   display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start;gap:16px;
 }
 .st-key-fv-shell [class*="st-key-fv-health-"] > [data-testid="stLayoutWrapper"] {min-width:0;}
@@ -824,7 +824,7 @@
   border-radius:10px;border-color:var(--fv-border);min-width:0;padding:clamp(14px,1.4vw,24px);
 }
 @media(max-width:940px) {
-  .st-key-fv-shell :is(.st-key-fv-health-status,.st-key-fv-health-operations,.st-key-fv-health-updates,.st-key-fv-health-recovery,.st-key-fv-health-custody) {
+  .st-key-fv-shell :is(.st-key-fv-health-status,.st-key-fv-health-operations,.st-key-fv-health-updates,.st-key-fv-health-restore,.st-key-fv-health-recovery,.st-key-fv-health-custody) {
     grid-template-columns:minmax(0,1fr);
   }
   .st-key-fv-health-tools [role="radiogroup"] label {padding-inline:6px;}

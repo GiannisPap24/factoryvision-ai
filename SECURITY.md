@@ -79,6 +79,15 @@ earliest deadline independently. A verified file alone cannot prove
 recovery. Invalidate outdated copies after deletions and enforce disposal
 of all retained material including isolated drills.
 
+The [Recovery Status Center](docs/protocols/inspection-backup-v1.md#check-a-destination-after-an-interruption)
+uses a sealed local receipt and a live inspection administrator grant.
+It reports counts and checks without exposing inspection contents. A
+custodian with the original copy, separate key and fingerprint can check
+a locked destination in a private console under its Windows profile.
+Neither check changes access or proves freshness against a rollback of
+the whole station. Keep unresolved destinations offline and preserve
+any SQLite sidecars.
+
 For [5G.13 station migration](docs/protocols/station-migration-v1.md),
 use generated data only. Keep the two installations and their custody
 records independent. Normal sign-in remains closed on receipt until the

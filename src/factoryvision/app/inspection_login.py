@@ -9,6 +9,7 @@ from factoryvision.app import (
     demo_ui,
     language,
     presentation,
+    recovery_ui,
     station_center,
 )
 from factoryvision.app.localized import st
@@ -77,6 +78,8 @@ def _form(root):
                 icon=":material/login:",
             )
         st.caption("Sessions last 15 minutes. Five failed attempts pause sign-in for one minute.")
+        with st.expander("Cannot sign in after a restore?"):
+            recovery_ui.offline_help()
 
 
 def _manage(root, action, target):

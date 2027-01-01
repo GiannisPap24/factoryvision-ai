@@ -35,6 +35,7 @@ from the machine under review. Work only on a trusted local station.
 | Status | Enter the independently approved station baseline ID and verify it. Resolve mismatches before handover. Review the backup checklist with the custodian. |
 | Operations | Supply consecutive aggregate windows (JSON up to 48 KiB) and compare with the reference from Status. Check the first affected window for each issue. Use the incident checklist for manual follow-up. |
 | Releases | Select the two unmodified wheels (up to 8 MiB each in the app) and enter both independent file digests. Compare before choosing a rehearsal or verifying the expected installed side. Identical builds and protected changes stop the rehearsal. |
+| Recovery status | As administrator, check the isolated inspection destination. The owner can practice with examples. For interrupted or older restores use the [offline comparison](inspection-backup-v1.md#check-a-destination-after-an-interruption). |
 | Recovery tests | Run the four simulated handoffs or explicitly start the three interrupted sender cases. The supervisor process stays active. Follow up ambiguous outcomes manually. |
 | Data custody | Select the authorized canonical manifest JSON (up to 512 KiB). Supply the approved version ID and the parent ID after revision one. Confirm permission for this file. Recheck after a file change or new UTC day. |
 

@@ -94,6 +94,51 @@ the source on this evidence. Use the separate [5G.13 rehearsal](station-migratio
 synthetic cross-station handover. Generated migration copies require
 that console and cannot be restored by this command.
 
+## Check a destination after an interruption
+
+An application exit can occur on either side of the activation commit.
+Keep the destination isolated. Do not retry in place. Check authorization,
+the independent register and the earliest deadline first.
+
+**With administrator access** open **Station Health Center → Recovery
+status → Check restored station**. New restores save a sealed receipt
+in the same transaction as the administrator activation and audit event.
+The read-only scan authenticates the protected stores and crops, checks
+the event, compares store versions and checks account IDs, roles and
+enabled flags against that receipt. The screen shows only aggregate
+account counts, check results, time and guidance. It never needs a key.
+Normal login activity does not change the access comparison. Password
+values, temporary login delays and later changes that were reversed
+are outside this comparison. Review the audit separately.
+
+**Without login, with an older restore or for an independent comparison**,
+stop the app and use the private console under the destination Windows
+profile. Supply the original portable copy and the **existing** isolated
+directory. Enter the independently recorded fingerprint and the key
+when prompted.
+
+~~~powershell
+python -I -m factoryvision.inspection_backup status --file D:\Custody\shift.fvi5 --station E:\Drills\station-01
+~~~
+
+The console verifies the archive, origin, retained audit continuity,
+logical records, crops and roster. It checks any present receipt. Older
+destinations without one require matching original evidence. The
+`FVINS001` archive format is unchanged.
+
+| Console outcome | Exit | Next action |
+|---|---|---|
+| Restore confirmed | 0 | Only the administrator is enabled and data match. Verify custody and perform the attended review before any handover. |
+| Interrupted before activation | 1 | All accounts remain disabled. Preserve the destination. If authorized, verify the copy and rehearse in a new location. |
+| Access or data differ | 1 | Review later records, role grants and deletions. A difference alone does not establish damage. Never overwrite later work. |
+| Activation unconfirmed | 1 | The retained log may no longer cover the transition. Seek independent evidence. |
+| Check could not finish | 2 | Keep all files and journals in place. Check the Windows profile, copy, key, fingerprint, permissions, deadlines and storage with the custodian. |
+
+The check never repairs a database, removes a journal, retries the restore
+or unlocks accounts. A missing success reply alone is inconclusive. The
+receipt is local to this destination and cannot detect a rollback of the
+entire station or establish that a copy is still the latest authorized one.
+
 ## Contents, limits and failure handling
 
 - The encrypted stream contains saved scalar runs, manual and visual cases,
