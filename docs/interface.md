@@ -169,6 +169,7 @@ returns to the dashboard or account management.
 | Status | Yes | Yes | Yes |
 | Operations | Yes | Yes | — |
 | Releases | Yes | — | Yes |
+| Recovery status | Examples only | — | Live check |
 | Recovery tests | Yes | — | Yes |
 | Data custody | Yes | Yes | — |
 
@@ -202,6 +203,16 @@ and additional distributions. The first table shows items needing separate
 attention. Expand **All expected packages** for the full list and expected
 versions. A missing separate notice can be part of the baseline. A match
 does not clear redistribution. Run this check again after any changes.
+
+For 5G.12.1 open **Recovery status → Check restored station** as the
+administrator on the isolated destination. The Recovery Status Center
+checks the protected data and initial account policy on request. After a
+successful read it shows the activation time in UTC and counts by role.
+Run the check again after a rerender. The result is never cached. The
+owner view uses examples only. When sign-in fails, open **Cannot sign in
+after a restore?** on the login screen and follow the
+[offline procedure](protocols/inspection-backup-v1.md#check-a-destination-after-an-interruption).
+Keep the copy, key and independent fingerprint outside the browser.
 
 Under **Recovery tests → Run handoff simulation**, select a **Practice
 scenario**. Check the pending number and expand **Events so far**. Choose

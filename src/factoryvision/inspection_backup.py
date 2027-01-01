@@ -8,6 +8,7 @@ from pathlib import Path
 from factoryvision import inspection_accounts as console
 from factoryvision.inference import inspection_access as access
 from factoryvision.inference import inspection_backup as backup
+from factoryvision.inference import recovery_status
 from factoryvision.inference.inspection_vault import check
 from factoryvision.inference.visual_store import utc
 
@@ -62,15 +63,26 @@ def _report(result):
         print("Keep this drill separate. Do not use it as the live station.")
 
 
+_STATUS = {
+    "complete": "Restore confirmed. Data match. Only the administrator is enabled.",
+    "interrupted": "Restore interrupted before activation. All accounts are disabled.",
+    "unconfirmed": "Activation cannot be confirmed from the retained audit.",
+    "access_changed": "Access differs from the initial restore policy. Review accounts.",
+    "data_changed": "Destination data differ from the copy. Reconcile later changes.",
+}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
-    parser.add_argument("action", choices=("create", "verify", "restore"))
+    parser.add_argument("action", choices=("create", "verify", "restore", "status"))
     parser.add_argument("--file", required=True, type=Path, help="Absolute private .fvi5 file")
-    parser.add_argument("--station", type=Path, help="New isolated directory for restore only")
+    parser.add_argument(
+        "--station", type=Path, help="New directory for restore, existing for status"
+    )
     args = parser.parse_args()
     try:
         check(sys.stdin.isatty() and sys.stdout.isatty() and sys.stderr.isatty())
-        check((args.action == "restore") == bool(args.station))
+        check((args.action in ("restore", "status")) == bool(args.station))
         if args.action == "create":
             result = _create(args.file)
         else:
@@ -79,6 +91,11 @@ def main():
             key = _key()
             if args.action == "verify":
                 result = backup.verify(args.file, key, expected)
+            elif args.action == "status":
+                status = recovery_status.compare(args.station, args.file, key, expected)
+                print(_STATUS[status])
+                print("Read-only check. Keep the destination isolated. No handover approval.")
+                return 0 if status == "complete" else 1
             else:
                 print("Restore only in a new private location. Keep both stations stopped.")
                 print("Confirm current authorization, retention and no later deletions.")

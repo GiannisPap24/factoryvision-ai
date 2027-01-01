@@ -8,13 +8,16 @@ from test_app import local_event_loop_ipc as local_event_loop_ipc
 from test_dataset_builder import issue, row
 from test_inspection_access import station as station
 from test_inspection_access_ui import labels, sign_in
+from test_inspection_backup import paths as paths
 from test_language import switch
 from test_launch_readiness import PAGES
 from test_launch_readiness import source_app as source_app
 from test_operations_ui import html
+from test_recovery_status import activated as activated
 from test_review_app import button
 from test_update_drill import package
 
+from factoryvision.app import recovery_ui
 from factoryvision.app import station_center as center
 from factoryvision.inference import inspection_access as access
 
@@ -264,10 +267,63 @@ def test_scoped_tools_and_signout(source_app, station, role):
         click(at, "Back to administration")
         assert "Add account" in labels(at)
     else:
+        assert "Recovery status" not in at.radio("fv_hc_tool").options
         tool(at, "Data custody")
         assert "Compare packages" not in labels(at)
     click(at, "Sign out of station")
     assert labels(at) == {"Sign in"} and "fv_hc_open" not in at.session_state
+
+
+def test_recovery_examples_are_isolated_and_localized(source_app, monkeypatch):
+    at, engine = source_app
+    monkeypatch.setattr(recovery_ui.recovery, "inspect", lambda *_: pytest.fail("live read"))
+    click(open_center(at.run()), "Check recovery status")
+    assert "Example only" in at.info[0].value
+    assert "Check restored station" not in labels(at)
+    assert not at.file_uploader and not at.get("download_button")
+    at.selectbox("fv_hc_restore_example").set_value("Interrupted before activation").run()
+    assert "Activation interrupted" in at.warning[0].value
+    switch(at, "el")
+    assert "Η ενεργοποίηση διακόπηκε" in at.warning[0].value
+    assert "Όλοι ανενεργοί" in str(at.table[0].value)
+    assert "Μόνο παράδειγμα" in at.info[0].value
+    switch(at, "en")
+    click(at, "Clear session checks")
+    assert at.radio("fv_hc_tool").value == "Status"
+    assert not list(engine.root.iterdir())
+
+
+def test_live_restore_check_does_not_cache_results(source_app, activated, monkeypatch):
+    at, engine = source_app
+    dest, _, _, fp, password = activated
+    engine.root = dest
+    sign_in(at.run(), "admin", password)
+    open_center(at)
+    tool(at, "Recovery status")
+    assert not at.success and not at.table
+    assert not at.text_input and not at.file_uploader
+    assert any("factoryvision.inspection_backup status --help" in code.value for code in at.code)
+    click(at, "Check restored station")
+    assert at.success[0].value == "Restore confirmed"
+    assert len(at.table) == 2 and "administrator" in str(at.table[1].value)
+    assert not any("shift-" in str(t.value) or fp[:16] in str(t.value) for t in at.table)
+    switch(at, "el")
+    assert not at.success and not at.table
+    click(at, "Έλεγχος σταθμού μετά την επαναφορά")
+    assert at.success[0].value == "Η επαναφορά επιβεβαιώθηκε"
+    assert "Διαχειριστής" in str(at.table[1].value)
+    switch(at, "en")
+
+    def failed(*args):
+        raise recovery_ui.backup.Unavailable("private")
+
+    monkeypatch.setattr(recovery_ui.recovery, "inspect", failed)
+    click(at, "Check restored station")
+    assert not at.table and not at.success
+    assert at.warning[0].value == "Check unavailable"
+    click(at, "Sign out of station")
+    assert not at.table and labels(at) == {"Sign in"}
+    assert not at.code and any("private console" in note.value for note in at.markdown)
 
 
 def test_cannot_invoke_tools_as_another_role(tmp_path):

@@ -17,7 +17,7 @@ from factoryvision import (
     supervisor_drill,
     update_drill,
 )
-from factoryvision.app import handoff_practice, language, presentation
+from factoryvision.app import handoff_practice, language, presentation, recovery_ui
 from factoryvision.app.localized import st
 from factoryvision.domain import incident_brief, station_health
 from factoryvision.inference import inspection_access as access
@@ -28,8 +28,15 @@ _TOOL = _PREFIX + "tool"
 _RECOVERY_RESULTS = ("handoff", "restart", "supervisor")
 _TOOL_RESULTS = ("custody", "pair", "drill", "verification", "demo", "notices", *_RECOVERY_RESULTS)
 _TOOLS = {
-    "owner": ("Status", "Operations", "Releases", "Recovery tests", "Data custody"),
-    "administrator": ("Status", "Releases", "Recovery tests"),
+    "owner": (
+        "Status",
+        "Operations",
+        "Releases",
+        "Recovery status",
+        "Recovery tests",
+        "Data custody",
+    ),
+    "administrator": ("Status", "Releases", "Recovery status", "Recovery tests"),
     "supervisor": ("Status", "Operations", "Data custody"),
 }
 _INSTALL = {
@@ -298,6 +305,8 @@ def _status(role, profile, cells):
             _next("Review operations", "Operations")
         if "Releases" in _TOOLS[role]:
             _next("Compare releases", "Releases")
+        if "Recovery status" in _TOOLS[role]:
+            _next("Check recovery status", "Recovery status")
     with st.expander("Backup and recovery checklist"):
         st.write("1. Check the last file match and any later station changes.")
         st.write(
@@ -921,6 +930,8 @@ def render(root, role):
         _operations(root, role, profile)
     elif tool == "Releases":
         _releases(root, role)
+    elif tool == "Recovery status":
+        recovery_ui.render(root, role, _panels("restore"))
     elif tool == "Recovery tests":
         _recovery(root, role)
     else:

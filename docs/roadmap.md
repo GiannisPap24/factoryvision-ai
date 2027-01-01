@@ -69,7 +69,7 @@ All five priorities carry a score of **10/10**.
 | 2 | [5F-C · First use case](protocols/metal-scratch-review.md) · Bench design and human authority selected. | Confirm one actual part, matte finish, inspected face and permitted surface mark with quality. Assign site roles. | Agree the [six parameters](protocols/metal-scratch-review.md#what-to-decide-first), sampling, error costs, review capacity, escalation, stop conditions and manual fallback. The pilot decision stays at rank 12. |
 | 3 | 5E.1–5E.4 · Repeatable capture. Partial device evidence. | Repeat one fixed-target lighting series with the operator, controlled exposure and recorded settling time. | Reproducible readings, physical blur and motion checks, validated pose, registration, recipes and pre-shift references. Record recovery, capture-to-decision time, retries and errors under the intended conditions. |
 | 4 | 5F-B · Independent model validation. **Blocked.** | After rank 1 and separate approval, freeze methods, thresholds, splits and acceptance criteria for the use case at rank 2. | Independent results for missed defects, false alarms, localization where supported, acquisition changes, out-of-distribution behavior and uncertainty. Require an independent review against the agreed criteria. |
-| 5 | 5G.7, [5G.12](protocols/inspection-backup-v1.md), [5G.13](protocols/station-migration-v1.md) and 6A.18–19 · Access and recovery. Software rehearsals available. | Assign the administrator, supervisor and custodian. Check denied access and restore a verified synthetic copy into isolation. | Check attribution, history, product links, retention, recovery time and interrupted transfer. Verify new credentials, reboot and handover on a second physical PC. Exercise diagnostic recovery separately. Preserve the active station. |
+| 5 | 5G.7, [5G.12 and 5G.12.1](protocols/inspection-backup-v1.md), [5G.13](protocols/station-migration-v1.md) and 6A.18–19 · Access and recovery. Software rehearsals available. | Assign the administrator, supervisor and custodian. Check denied access and restore a verified synthetic copy into isolation. | Check attribution, history, product links, retention, recovery time and interrupted transfer. Verify new credentials, reboot and handover on a second physical PC. Exercise diagnostic recovery separately. Preserve the active station. |
 
 ### P1 · Station and release acceptance
 
@@ -422,6 +422,18 @@ The dashboard cold-copy check and 6A diagnostic recovery remain separate.
 Real custody and disposal practices and an attended recovery exercise
 remain open.
 
+### 5G.12.1 Recovery Status Center
+
+**Local software implemented.** In [Station Health Center](interface.md#station-health-center)
+the administrator can check the activation record, protected inspection
+data and enabled accounts by role. A [read-only console check](protocols/inspection-backup-v1.md#check-a-destination-after-an-interruption)
+compares an existing destination with the independently held copy even
+when login is locked. A missing reply alone cannot distinguish an
+interruption from a committed restore. Preserve unresolved destinations.
+
+The attended exercise still needs the site custodian to verify authority,
+timing, the latest copy and disposal. A local match never authorizes cutover.
+
 ### 5G.13 review scope
 
 The [station migration console](protocols/station-migration-v1.md)
@@ -517,7 +529,7 @@ release and access decisions separate from attendance.
 | 6C.2 | The owner approves the trial. A tester confirms a clean standard-user Windows profile and completes the [eleven checks](#windows-installer-checkpoints). No camera, production data or trained model is needed. |
 | 5E and 5E.4 | An operator confirms a safe frame for each session with the HP 320, a fixed reference and controlled lighting. Check exposure, motion, blur, device recovery and pre-shift positioning. |
 | V3.2 and V3.3 | Operators review terminology. A tester verifies speech with NVDA, actual 200% and 400% browser zoom, and targeting on a physical touch screen in both themes and languages. |
-| 5G.12 and 5G.13 | Administrator, supervisor and custodian rehearse protected recovery in isolation. Transfer synthetic records between two physical Windows PCs, reboot, verify credentials and obtain operator sign-off. Keep 6A diagnostic recovery separate. |
+| 5G.12, 5G.12.1 and 5G.13 | Administrator, supervisor and custodian rehearse protected recovery in isolation. Transfer synthetic records between two physical Windows PCs, reboot, verify credentials and obtain operator sign-off. Keep 6A diagnostic recovery separate. |
 | 5G, 5H, 5I and 5J | Operator and supervisor check approved parts, scanner, repair, lots, alignment and timings. Two eligible reviewers work separately. Real retrieval requires an independently labelled study. |
 | Later 5F-C and 6B | A supervised pilot or live equipment test needs site-specific authorization, on-site operators and agreed stop conditions. |
 

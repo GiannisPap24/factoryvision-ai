@@ -326,6 +326,26 @@ def _stage(dest, path, key, image):
         yield state
 
 
+def _receipt(state, deadline, event):
+    """Bind the verified destination and its initial access policy to this activation."""
+    origin = state["recovery"]
+    roster = [[a, r["role"], r["enabled"]] for a, r in sorted(state["accounts"].items())]
+
+    # Only compact commitments enter the local sealed state. Never export credentials,
+    # the receipt or the disabled roster into the portable archive.
+    def digest(value):
+        return hashlib.sha256(_line([origin, deadline, event, value])).hexdigest()
+
+    return {
+        "version": 1,
+        "activated": event[0],
+        "deadline": deadline,
+        "activation": digest("backup.restore"),
+        "data": digest(sorted(state["stores"].items())),
+        "access": digest(roster),
+    }
+
+
 def restore(station, path, key, expected, password, *, confirmed=False):
     """Recover into a private, absent directory only. Never merge with an existing station."""
     with _guard():
@@ -339,4 +359,8 @@ def restore(station, path, key, expected, password, *, confirmed=False):
         with _stage(dest, path, key, image) as state:
             state["accounts"][admin] = fresh
             access._event(state, admin, "backup.restore", "ok", expected[:16])
+            state["restore_receipt"] = _receipt(
+                state, image.summary.inventory.deadline, state["events"][-1]
+            )
+            _fresh(image.summary)
         return replace(image.summary, restored=True)

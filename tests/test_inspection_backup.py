@@ -448,6 +448,16 @@ def test_console_distinguishes_a_copy_from_a_drill(tmp_path, station, paths, mon
     assert status == 0 and "Isolated restore passed" in output
     assert secret not in output and fresh not in output
     assert contents(tmp_path) == before and vault.protected(dest)
+    restored = contents(dest)
+    status, output = invoke("status", [receipt], "--station", str(dest))
+    assert status == 0 and "Restore confirmed" in output and "Read-only" in output
+    for private in (receipt, secret, fresh, "shift-admin", str(dest)):
+        assert private not in output
+    assert restored == contents(dest)
+    assert invoke("status", [receipt])[0] == 2
+    with vault.open_station(dest) as (_, state):
+        state["events"].pop()
+    assert invoke("status", [receipt], "--station", str(dest))[0] == 1
 
 
 def test_history_preserves_same_timestamp_order_and_snapshot(tmp_path, station, paths):
