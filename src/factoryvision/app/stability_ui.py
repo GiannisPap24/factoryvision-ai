@@ -26,7 +26,10 @@ _STOPS = {
     "worker": "The diagnostic worker did not succeed.",
     "cancel": "Cancellation could not be confirmed.",
     "reopen": "Read-only recovery could not be verified.",
-    "cleanup": "Worker cleanup could not be confirmed.",
+    "cleanup": (
+        "Worker or workspace cleanup could not be confirmed. "
+        "Check the station before running again."
+    ),
     "interrupted": "The test was interrupted.",
     "station": "The station check failed.",
 }

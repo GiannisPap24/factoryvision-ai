@@ -21,6 +21,12 @@ duplicate submission and a late cancellation, and a matching status after
 reopening without action credentials. Exit 2 reports `check_failed`. Treat a
 failure or incomplete output as unresolved.
 
+The CLI and the stability runner share [one disposable reservation](stability.md#disposable-journals-and-interrupted-cycles).
+They release it only after verified recovery and removal of the temporary
+files. A failed CLI check can leave sensitive local evidence. It does not
+export a recovery receipt. The owner-managed recovery example below applies
+to callers that kept their original receipt and live sessions.
+
 Look for `state: succeeded`, `source: synthetic`, `inference_executed: false`,
 `duplicate_preserved: true` and `reopened_status_only: true`. The report gives
 the policy, elapsed time from submission through polling and the worker's

@@ -4,10 +4,8 @@ import json
 import re
 import secrets
 import time
-from contextlib import contextmanager
+from contextlib import ExitStack, contextmanager
 from dataclasses import asdict, dataclass
-from pathlib import Path
-from tempfile import TemporaryDirectory
 
 from factoryvision import probe_api
 from factoryvision.inference import api_rehearsal as rehearsal
@@ -101,62 +99,62 @@ def _check(ok):
         raise ValueError("Rehearsal did not complete.")
 
 
-def _accounts(root):
-    password = secrets.token_urlsafe(27)
-    probe_accounts.initialize(root, "demo-admin", password)
-    admin = probe_accounts.login(root, "demo-admin", password)
-    try:
-        for role in ("operator", "supervisor"):
-            secret = secrets.token_urlsafe(27)
-            probe_accounts.provision(root, admin, "demo-" + role, role, secret)
-            yield probe_accounts.login(root, "demo-" + role, secret)
-    finally:
-        probe_accounts.logout(admin)
+@contextmanager
+def _disposable_accounts():
+    with rehearsal._disposable_workspace() as workspace, ExitStack() as sessions:
+        root = workspace.root
+        password = secrets.token_urlsafe(27)
+        probe_accounts.initialize(root, "demo-admin", password)
+        admin = probe_accounts.login(root, "demo-admin", password)
+        try:
+            roles = []
+            for role in ("operator", "supervisor"):
+                alias = "demo-" + role
+                secret = secrets.token_urlsafe(27)
+                probe_accounts.provision(root, admin, alias, role, secret)
+                session = probe_accounts.login(root, alias, secret)
+                sessions.callback(probe_accounts.logout, session)
+                roles.append(session)
+        finally:
+            probe_accounts.logout(admin)
+        yield workspace, *roles
 
 
 def self_check():
     """Short-lived loopback, disposable credentials and no retained inspection state."""
-    with TemporaryDirectory(prefix="fv-rehearsal-") as directory:
-        root = Path(directory)
-        operator, supervisor = _accounts(root)
-        try:
-            with _serve(root, operator, supervisor) as (channel, owner):
-                code, limits = channel.policy()
-                _check(
-                    code == 200
-                    and limits
-                    == {"source": "synthetic", "inference_executed": False, **rehearsal.policy()}
-                )
-                start = time.monotonic()
-                _check(channel.submit()[0] == 202)
-                while time.monotonic() - start < 12:
-                    code, report = channel.status()
-                    if code != 202:
-                        break
-                    time.sleep(0.025)
-                _check(
-                    code == 200 and report["state"] == "succeeded" and report["dispatch_possible"]
-                )
-                elapsed = round((time.monotonic() - start) * 1000)
-                _check(channel.submit() == (200, report) and channel.cancel() == (200, report))
-                usage = asdict(owner.usage)
-                receipt = channel.receipt
-            with serve(root, operator, supervisor, previous=receipt) as review:
-                _check(
-                    review.endpoint.submit_token is None and review.endpoint.cancel_token is None
-                )
-                _check(review.status() == (200, report))
-            return {
-                **limits,
-                "state": "succeeded",
-                "reopened_status_only": True,
-                "duplicate_preserved": True,
-                "observed_round_trip_ms": elapsed,
-                "worker_observed": usage,
-            }
-        finally:
-            probe_accounts.logout(operator)
-            probe_accounts.logout(supervisor)
+    with _disposable_accounts() as (workspace, operator, supervisor):
+        root = workspace.root
+        with _serve(root, operator, supervisor) as (channel, owner):
+            workspace.remember_files(channel.receipt.request_id)
+            code, limits = channel.policy()
+            _check(
+                code == 200
+                and limits
+                == {"source": "synthetic", "inference_executed": False, **rehearsal.policy()}
+            )
+            start = time.monotonic()
+            _check(channel.submit()[0] == 202)
+            while time.monotonic() - start < 12:
+                code, report = channel.status()
+                if code != 202:
+                    break
+                time.sleep(0.025)
+            _check(code == 200 and report["state"] == "succeeded" and report["dispatch_possible"])
+            elapsed = round((time.monotonic() - start) * 1000)
+            _check(channel.submit() == (200, report) and channel.cancel() == (200, report))
+            usage = asdict(owner.usage)
+            receipt = channel.receipt
+        with serve(root, operator, supervisor, previous=receipt) as review:
+            _check(review.endpoint.submit_token is None and review.endpoint.cancel_token is None)
+            _check(review.status() == (200, report))
+        return {
+            **limits,
+            "state": "succeeded",
+            "reopened_status_only": True,
+            "duplicate_preserved": True,
+            "observed_round_trip_ms": elapsed,
+            "worker_observed": usage,
+        }
 
 
 def main():

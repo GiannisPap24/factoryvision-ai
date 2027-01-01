@@ -77,9 +77,12 @@ class Record:
         return data
 
 
-def _paths(path, *, new):
+def _paths(path, *, new, checkpoint=None):
     path = checked_local_path(Path(path))
     _require(path.suffix.lower() == ".sqlite3")
+    if not isinstance(checkpoint, RehearsalSeal):
+        with _lock:
+            _require(_location(path) not in _disposable)
     guard = path.with_name(path.name + "-guard")
     for suffix in ("", "-guard", "-journal", "-wal", "-shm"):
         candidate = checked_local_path(path.with_name(path.name + suffix))
@@ -188,11 +191,25 @@ def _verify(file, expected):
 # to admit a different workspace. This is not a durable recovery authority.
 _MAX_LOCATIONS = 128
 _observed: dict[bytes, tuple[int, bytes]] = {}
+# One additional, process-wide reservation for a runner-owned temporary journal.
+# A pending reservation has no digest until the first sealed commit.
+_disposable: dict[bytes, tuple[int, bytes] | None] = {}
 _lock = Lock()
 
 
 def _location(path):
     return hashlib.sha256(os.fsencode(os.path.normcase(path))).digest()
+
+
+def _history(key):
+    """Resolve under _lock, including writes from the supervisor thread."""
+    return _disposable if key in _disposable else _observed
+
+
+def _admissible(key):
+    if key in _disposable:
+        return _disposable[key] is None
+    return key not in _observed and len(_observed) < _MAX_LOCATIONS
 
 
 def profile_seal(path):
@@ -211,31 +228,33 @@ def require_unused_location(path):
     """Check before provisioning either folder, including from a fresh session."""
     key = _location(checked_local_path(Path(path)))
     with _lock:
-        _require(key not in _observed and len(_observed) < _MAX_LOCATIONS)
+        _require(key not in _disposable and _admissible(key))
 
 
 def _observe(path, identity, binding, records, digest, *, remember=True):
     """Verify the previous prefix under the SQLite owner lock, before recovery."""
     key = _location(path)
     with _lock:
-        prior = _observed.get(key)
+        history = _history(key)
+        prior = history.get(key)
         if prior is None:
-            _require(not remember or len(_observed) < _MAX_LOCATIONS)
+            _require(not remember or _admissible(key))
         else:
             count, expected = prior
             _require(len(records) >= count)
             prefix = {slot: records[slot] for slot in sorted(records)[:count]}
             _require(_digest(identity, binding, prefix) == expected)
         if remember:
-            _observed[key] = len(records), digest
+            history[key] = len(records), digest
     return key
 
 
 def initialize(path, *, checkpoint=None):
     """Provision a new journal. A missing file is never recreated on reopen."""
-    path, witness = _paths(path, new=True)
+    path, witness = _paths(path, new=True, checkpoint=checkpoint)
     if checkpoint is not None:
-        require_unused_location(path)
+        with _lock:
+            _require(_admissible(_location(path)))
     identity = uuid4().hex
     with path.open("xb"):
         pass
@@ -324,7 +343,7 @@ class _Store:
         # The exclusive owner holds this location through all state transitions.
         if self.location is not None:
             with _lock:
-                _observed[self.location] = len(records), digest
+                _history(self.location)[self.location] = len(records), digest
         self.available = True
 
 
@@ -410,7 +429,7 @@ def earlier_records(path, identity, *, checkpoint=None, observe=None, remember=T
 @contextmanager
 def open_store(path, identity, *, checkpoint=None):
     _require(type(identity) is str and re.fullmatch("[a-f0-9]{32}", identity))
-    path, witness = _paths(path, new=False)
+    path, witness = _paths(path, new=False, checkpoint=checkpoint)
     with (
         _exclusive(path) as db,
         witness.open("r+b", buffering=0) as guard,

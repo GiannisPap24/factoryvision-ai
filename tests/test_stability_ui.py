@@ -82,7 +82,10 @@ def test_review_does_not_reuse_prior_status(source_app):
     assert any("original report" in w.value for w in at.warning)
     upload(report.encode(spec, (), "cleanup"))
     button(at, "Check stability report").click().run()
-    assert any("cleanup could not be confirmed" in w.value for w in at.error)
+    assert any("Worker or workspace cleanup could not be confirmed" in w.value for w in at.error)
+    switch(at, "el")
+    assert any("αφαίρεση του προσωρινού φακέλου" in w.value for w in at.error)
+    switch(at, "en")
     assert not any(w.label == "Inspect cycle" for w in at.selectbox)
     at.toggle(ui.OPEN).set_value(False).run()
     assert ui.PREFIX + "checked" not in at.session_state and not at.file_uploader
