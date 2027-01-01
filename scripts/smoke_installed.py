@@ -105,6 +105,9 @@ if len(sys.argv) > 1:
     assert release.baseline == profile["baseline_id"], "Wheel and installation disagree."
     print("PASS: release comparison accepted the wheel and matched the fresh installation.")
 assert offline_report("evidence")["document_status"] == "GAPS"
+aluminium = offline_report("aluminium")
+assert aluminium["schema"] == "aluminium-evidence-report-v1"
+assert aluminium["eligibility"] == "NOT CLEARED" and aluminium["evaluation_allowed"] is False
 assert len(offline_report("integration")["scenarios"]) == 4
 # Start via the installed entry point so Windows spawn imports just the worker.
 recovery = subprocess.run(

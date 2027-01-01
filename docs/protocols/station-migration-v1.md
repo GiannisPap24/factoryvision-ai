@@ -11,8 +11,9 @@ Use only stations and media approved by the owner.
 Μεταφέρετε μόνο το κρυπτογραφημένο αρχείο της δοκιμής. Φυλάξτε το κλειδί
 χωριστά και καταγράψτε ανεξάρτητα το Transfer ID. Στον δεύτερο υπολογιστή
 το `receive` αφήνει τους λογαριασμούς κλειδωμένους. Κρατήστε το Destination ID.
-Μετά την επανεκκίνηση εκτελέστε `handover`. Μόνο η τελική απόδειξη επιβεβαιώνει
-τον έλεγχο της παράδοσης. Κρατήστε τον αρχικό σταθμό ανέπαφο.
+Μετά την επανεκκίνηση εκτελέστε `handover`. Φυλάξτε την τελική απόδειξη
+και κρατήστε τον αρχικό σταθμό ανέπαφο. Αν διακοπεί η διαδικασία, αφήστε
+την εφαρμογή κλειστή και ακολουθήστε την [ενότητα 5](#5-interruption-and-acceptance).
 
 ## 1. Prepare both installations
 
@@ -110,7 +111,8 @@ permitted and denied operations. The two accounts become available in one
 transaction with the handover event. The source operator and supervisor
 remain disabled. Record the **Handover receipt** only after readback succeeds.
 
-Check the result manually in the receiving directory if authorized.
+Only after a confirmed handover, check the result manually in the receiving
+directory if authorized. If the receipt is missing, go to [section 5](#5-interruption-and-acceptance).
 Use the same `$py` and keep the original app stopped.
 
 ~~~powershell
@@ -127,12 +129,78 @@ events. The administrator cannot read cases. Sign out and close the app.
 
 ## 5. Interruption and acceptance
 
-| Observation | Action |
+**Σε διακοπή κρατήστε τον σταθμό εκτός λειτουργίας και όλα τα αρχεία ανέπαφα.**
+Ειδοποιήστε τον υπεύθυνο φύλαξης. Μη δοκιμάσετε σύνδεση για να δείτε αν
+ολοκληρώθηκε η ενεργοποίηση.
+
+- Αν υπάρχει αρχείο `-journal`, `-wal` ή `-shm`, ακόμη και κενό, αν απέτυχε
+  έλεγχος ή αν η πρόσβαση είναι αβέβαιη, σταματήστε. Καμία επανάληψη,
+  επιδιόρθωση ή διαγραφή, ακόμη κι αν έχετε και τα δύο ID.
+- Αν διακόπηκε η παραλαβή πριν καταγράψετε το Destination ID, διατηρήστε τον
+  παλιό φάκελο ανέπαφο. Μετά τον έλεγχο επαναλάβετε το `receive` με το
+  επαληθευμένο αντίγραφο μόνο σε νέο φάκελο.
+- Για επανάληψη του `handover` στον ίδιο προορισμό ο υπεύθυνος πρέπει να
+  επιβεβαιώσει την πρόσβαση, την ακεραιότητα, τα δύο καταγεγραμμένα ID
+  και τους υπόλοιπους ελέγχους της ενότητας και να εγκρίνει την επανάληψη.
+  Αν η ενεργοποίηση εκκρεμεί, η επιτυχής επανάληψη ενεργοποιεί τους δύο
+  λογαριασμούς μία φορά. Αν είχε ολοκληρωθεί, επιστρέφει την ίδια απόδειξη.
+- Όσο ο σταθμός είναι κλειδωμένος, η κανονική σύνδεση απορρίπτεται πριν από
+  τον έλεγχο κωδικού, χωρίς νέο συμβάν ή αλλαγή μετρητή. Η αποτυχία κατά
+  τον έλεγχο κωδικού γνωστού λογαριασμού και η απόρριψη ενέργειας λόγω
+  δικαιωμάτων καταγράφονται ως διαφορετικά συμβάντα.
+
+**Stop first.** Keep the app closed and the station offline. Preserve the
+entire station directory in place, including the marker and all SQLite files.
+Keep the encrypted copy intact and the key separate. Never test the state by
+signing in. A missing reply alone cannot establish whether activation
+committed. After a sudden exit, read the instructions without opening a station.
+
+~~~powershell
+& $py -I -m factoryvision.station_migration --help
+~~~
+
+**Stop conditions take precedence over both IDs.** Refer failed checks,
+uncertain access or custody, an unreadable station or **any** SQLite sidecar
+(`-journal`, `-wal`, `-shm`, even empty) to the custodian for
+[offline review](../../SECURITY.md#inspection-station-recovery). Do not
+retry, sign in, open the database for repair, delete files or overwrite
+the station. Preserve an unresolved destination. If the state cannot be
+verified, reject the run and use a new synthetic source only after review.
+Never truncate a full history, bypass a denial, accept changed records
+or reuse expired material.
+
+**Before a manual handover retry**, the custodian must verify an intact,
+readable destination under the same Windows profile, no sidecars, both
+independently recorded IDs, the original file digest and build, key and
+account custody, UTC clock and deadline. Check the independent record of
+the restart. If the evidence is insufficient, stop. The 5G.12 backup status
+command cannot verify a migration. The console does not diagnose the
+interruption or retry automatically. A repeated handover checks credentials
+and roles again and can add audit events even if activation already committed.
+
+| Interruption | Action after review |
 |---|---|
-| Preparation or receipt interrupted before its ID was recorded | Keep any partial files and station offline. Investigate and repeat the interrupted step with unused names. |
-| Wrong key, ID, build, account or damaged data | Stop. Check custody, source record, installed versions and clock. Do not bypass a denial or substitute an unverified receipt. |
-| Handover interrupted with both IDs available | Keep the app stopped. Retry `handover` on the same station. Until commit normal accounts stay disabled. If commit already succeeded the check reuses the event and receipt. Normal login attempts are audited and throttled. |
-| History full, audit prefix changed, material expired or access uncertain | Reject the rehearsal. Repeat from a new generated source after review. Never truncate the original history to obtain a pass. |
+| `prepare` stopped before the Transfer ID was recorded | Leave the partial source and file alone. Use a new source directory and a new file for a fresh drill. |
+| `receive` stopped before the Destination ID was recorded | Preserve the partial destination offline. Use the verified transfer and its recorded Transfer ID with `receive` in a new directory only. Record the new Destination ID and restart the receiving PC. |
+| Role checks finished, activation had not started | The accounts remain locked. Only with the checks above and custodian approval, repeat `handover` on the same destination. It can activate the two accounts once. |
+| A write was interrupted and a SQLite journal remains | **Stop.** The outcome is unknown. Preserve everything offline, even with both IDs. No retry or repair. |
+| Activation committed before confirmation reached the operator | The two accounts are already enabled. With the checks above and custodian approval, repeat `handover` on the same destination to obtain the original receipt without a second activation. |
+
+### What the audit can show
+
+- **Locked destination.** Ordinary sign-in stops before account lookup and
+  password verification. There is no new login event, failure count change
+  or retry delay from that refusal. An empty log of refusals cannot show
+  that nobody tried to sign in.
+- **Account checks.** Only `handover` can test the pending accounts while
+  locked. During these checks and after activation, a failed password
+  comparison for a known account records a denied login without attributing
+  an identity and counts toward that account's retry limit.
+- **Role checks.** A signed-in reader denied export or an administrator
+  denied case access leaves a separate denial for that action. These events
+  can occur during handover itself. They do not prove activation.
+
+### Acceptance record
 
 Use an independent private log for the two physical asset references,
 witnesses, UTC times, both installation digests, receipt IDs, observed

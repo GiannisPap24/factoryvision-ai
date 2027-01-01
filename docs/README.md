@@ -36,7 +36,8 @@ separately prepared, verified research artifacts.
 | Practise on a generated metal plate without hardware | [Virtual Inspection Lab](interface.md#virtual-inspection-lab) · [Engineering upgrades](roadmap.md#engineering-upgrades-alongside-metal-v1) |
 | Rehearse or document an attended Metal V1 trial | [Physical Testing Wizard](interface.md#physical-testing-wizard) · [First-use sheet](protocols/metal-scratch-review.md) |
 | Repeat a known straight length three times in one frame | [Measurement Verification & Repeatability](interface.md#measurement-verification-and-repeatability) · [Έλεγχος επαναληψιμότητας](protocols/metal-scratch-review.md#έλεγχος-επαναληψιμότητας-μετρήσεων) |
-| Check Cashew evidence gaps, simulate handoffs and verify an installed app | [5F-A, 6B and 6C offline checks](protocols/offline-readiness.md) and [attended checks](roadmap.md#attended-checks) |
+| Track documents needed before an aluminium scratch study | [Aluminium Evidence Register in Reports](dataset-builder.md#aluminium-evidence-register) · [5F-A.2 / 5K offline checks](protocols/offline-readiness.md#aluminium-evidence-register) |
+| Check Cashew evidence gaps, simulate handoffs and verify an installed app | [5F-A, 6B and 6C offline checks](protocols/offline-readiness.md#5f-a-evidence-triage) and [attended checks](roadmap.md#attended-checks) |
 | Rehearse linked workflows and prepare an attended trial | [5G / 5H / 5J trial checklist](protocols/workflow-trials.md) |
 | Estimate review capacity from completed review times | [Timed reviews (5I)](reporting.md#timed-reviews-5i) |
 | Collect a first observation without revealing the model or earlier answers | [Blind review](interface.md#blind-review-5j) |

@@ -1,15 +1,13 @@
 """Two A4 sheets for the same retained manual inspection. Never a disposition."""
 
 from hashlib import sha256
-from importlib.resources import files
 from io import BytesIO
-from threading import Lock
 
 from reportlab.lib.pagesizes import A4
 from reportlab.pdfbase import pdfmetrics
-from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen.canvas import Canvas
 
+from factoryvision.app import report_fonts
 from factoryvision.app.language import GREEK
 from factoryvision.inference import (
     metal_surface,
@@ -19,10 +17,6 @@ from factoryvision.inference import (
 )
 from factoryvision.inference.visual_store import utc
 
-# ReportLab's dynamic TrueType subsets have per-document state.
-_RENDER = Lock()
-_REGULAR = "FactoryVisionPlex"
-_BOLD = "FactoryVisionPlexSemiBold"
 _INK = "#142F48"
 _MUTED = "#41586C"
 _TEAL = "#00665E"
@@ -36,13 +30,6 @@ def reference(case):
     text = f"fv-metal-v1.9/{case.key}/{case.version}"
     code = sha256(text.encode("ascii")).hexdigest()[:20].upper()
     return "FV-" + "-".join(code[i : i + 5] for i in range(0, 20, 5))
-
-
-def _fonts():
-    for name, weight in ((_REGULAR, "Regular"), (_BOLD, "SemiBold")):
-        if name not in pdfmetrics.getRegisteredFontNames():
-            resource = files("factoryvision.app").joinpath("fonts", f"IBMPlexSans-{weight}.ttf")
-            pdfmetrics.registerFont(TTFont(name, BytesIO(resource.read_bytes())))
 
 
 class _Sheets:
@@ -64,7 +51,7 @@ class _Sheets:
         return result.replace(".", ",") if self.greek else result
 
     def text(self, x, top, value, width, size=10, color=_INK, bold=False):
-        font = _BOLD if bold else _REGULAR
+        font = report_fonts.BOLD if bold else report_fonts.REGULAR
         length = pdfmetrics.stringWidth(value, font, size)
         if length > width:
             size *= width / length
@@ -442,8 +429,7 @@ class _Sheets:
 
 def render(case, *, greek):
     """Render a validated snapshot in memory without invoking any session APIs."""
-    with _RENDER:
-        _fonts()
+    with report_fonts.rendering():
         stream = BytesIO()
         pdf = Canvas(stream, pagesize=A4, pageCompression=1)
         sheets = _Sheets(pdf, case, greek)

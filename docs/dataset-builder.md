@@ -2,11 +2,40 @@
 
 The local owner or a signed-in inspection supervisor can open **Reports →
 Research → AI Dataset Manager**. Choose an exercise, check a delivered
-version or prepare a private proposal for offline review. Changing tasks
-clears the draft and exercise. Check an existing version before starting
+version, review aluminium evidence or prepare a private proposal for
+offline review. Changing tasks clears the draft, exercise and reference
+selection. Check an existing version before starting
 new work. This workflow has no training, scoring, deployment or promotion step.
 Saved inspection consent does not grant permission to build a dataset.
 Never use a historical test image, including a crop or transformed copy.
+
+## Aluminium Evidence Register
+
+For aluminium scratch referrals, start with the
+[5F-A.2 evidence register](protocols/offline-readiness.md#aluminium-evidence-register)
+before considering a proposal. It indexes missing documents without opening
+images. Its codes cannot serve as study permission, review records or version
+receipts. The candidate remains **NOT CLEARED**.
+
+1. Select **Aluminium Evidence Register**. No file is needed. The totals
+   cover the whole collection subset. The number of distinct physical
+   plates is unknown. A scratch label describes an image.
+2. Select **Responsible role** to filter the 13 open checks by one of
+   eight roles. For example, **Collection custodian** shows checks 01,
+   06 and 07 on the release, plates and acquisition groups. Filtering
+   assigns no permissions. The original numbers survive a language change.
+3. Optionally turn on **Use document references** and download the blank
+   JSON template. The same template works with the offline command.
+   Keep every key, use `null` or integer codes from 1 to 999999999 and
+   keep the codebook separate. Supply only a neutrally named UTF-8 JSON
+   file without a BOM. The register enforces **16 KiB** even if the native
+   uploader displays a 1 MB transport limit. While a file is missing or
+   invalid, the filter remains available and the report is withheld.
+4. Choose **Download report (PDF)** to save the filtered checks in English
+   or Greek. Only the presence of a reference is shown. Neither filenames
+   nor codes appear in the report. References never close checks. Turn
+   off references to return to the public checklist. The register writes
+   no proposal, receipt or inspection record.
 
 ## Practise with examples
 

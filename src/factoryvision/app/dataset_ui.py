@@ -5,8 +5,8 @@ from datetime import timedelta
 from hashlib import sha256
 from uuid import uuid4
 
+from factoryvision.app import aluminium_ui, language, manual_ui, shift_ui
 from factoryvision.app import dataset_manager_ui as panel
-from factoryvision.app import language, manual_ui, shift_ui
 from factoryvision.app.localized import st
 from factoryvision.inference import dataset_builder as ds
 from factoryvision.inference import dataset_manager as manager
@@ -346,6 +346,8 @@ def reports(root):
                 panel.rehearse()
             elif task == panel.REVIEW:
                 panel.review_version(root)
+            elif task == panel.ALUMINIUM:
+                aluminium_ui.render(root)
             else:
                 _build_panel(root)
         except ds.Rejected as exc:

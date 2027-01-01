@@ -11,7 +11,12 @@ from factoryvision.inference import dataset_manager as manager
 
 PREFIX = "fv_dataset_"
 TASK = PREFIX + "task"
-BUILD, REVIEW, PRACTISE = TASKS = ("Build a proposal", "Review a version", "Practise with examples")
+BUILD, REVIEW, PRACTISE, ALUMINIUM = TASKS = (
+    "Build a proposal",
+    "Review a version",
+    "Practise with examples",
+    "Aluminium Evidence Register",
+)
 
 
 def _summary(rows):

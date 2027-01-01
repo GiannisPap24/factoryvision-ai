@@ -361,6 +361,12 @@ tasks clears pending work.
   Check access, permitted retention and evidence with the custodian first.
   Only new images can be added. Changing a group's destination requires
   a separate rights check and clears final confirmation.
+- **Aluminium Evidence Register** (**Μητρώο τεκμηρίων αλουμινίου**) opens
+  the [13 outstanding checks](dataset-builder.md#aluminium-evidence-register).
+  Select **Responsible role** (**Υπεύθυνος ρόλος**) and expand a check
+  to see what is missing, what is known and the source. **Download report
+  (PDF)** (**Λήψη αναφοράς (PDF)**) includes all checks matching the filter
+  in the current language, even when collapsed.
 
 ## Model Management Center
 
