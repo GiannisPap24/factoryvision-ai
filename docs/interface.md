@@ -203,6 +203,15 @@ attention. Expand **All expected packages** for the full list and expected
 versions. A missing separate notice can be part of the baseline. A match
 does not clear redistribution. Run this check again after any changes.
 
+Under **Recovery tests → Run handoff simulation**, select a **Practice
+scenario**. Check the pending number and expand **Events so far**. Choose
+the next action and select **Check my answer** to see a hint or the rest
+of the original sequence. **Final handoff results** reveals all four
+outcomes separately. **Try again** clears the answer. Switching
+language keeps your place. Changing the scenario starts a fresh attempt.
+Running the simulation again resets the picker to **Duplicate request**.
+See the [four cases](protocols/offline-readiness.md#6b-simulated-handoffs).
+
 Under **Recovery tests → Test supervisor restart**, the app stops a test
 supervisor at five points. A new process inspects the saved evidence for
 each case. Expect three manual starts and two holds. The sender-only test
@@ -315,7 +324,7 @@ Tab to reach the selector and the arrow keys to move between choices.
 |---|---|
 | Daily work | Trace search, saved inspection history, manual and visual cases and Defect Memory |
 | Statistics | Human findings, lot comparisons, reviewer agreement and the cost simulator where permitted |
-| Research | Dataset proposals and the current batch report, subject to station permissions |
+| Research | AI Dataset Manager and the current batch report, subject to station permissions |
 
 Opening a case from the Statistics section takes you to Daily work. The
 case is checked again for changes. The dashboard still opens the selected
@@ -323,6 +332,37 @@ queue first. The selector does not change station permissions. Leaving a
 section discards its temporary registration marks or dataset draft. Save
 any pending review edits before switching. A completed batch remains
 available under Research during section changes.
+
+### AI Dataset Manager
+
+The local owner or a signed-in inspection supervisor can open **Reports →
+Research → AI Dataset Manager**. In Greek, use **Αναφορές → Έρευνα →
+Διαχείριση δεδομένων AI**. Choose a task before entering data. Switching
+tasks clears pending work.
+
+- **Practise with examples** uses six generated records. Try **Physical
+  item in two splits**, expand **Plan a group move** and inspect the
+  locked and editable rows. Choose **Development**, move both linked
+  rows and record the second practice version for this session.
+- **Review a version** checks the cumulative JSON against separate
+  receipts. Select a revision to browse its records and annotations.
+- **Build a proposal** opens the [5K workflow](dataset-builder.md).
+  Check access, permitted retention and evidence with the custodian first.
+  Only new images can be added. Changing a group's destination requires
+  a separate rights check and clears final confirmation.
+
+## Model Management Center
+
+In **Models**, choose **Open Model Management Center**. In Greek, use
+**Μοντέλα → Άνοιγμα κέντρου διαχείρισης μοντέλων**. Select a catalog
+method to view its record. Expand **Results for this exact registration**
+to see which observations belong to that method. Local file availability
+does not validate the current runtime or support a new evaluation.
+
+The local owner and inspection supervisors can
+[compare registry exports or rehearse a rollback](model-catalog-demo.md#model-management-center).
+Changing the task clears its temporary comparison or exercise. Leaving
+the catalog, changing category or signing out clears the center.
 
 ## Pre-shift check (5E.4)
 
@@ -363,6 +403,126 @@ An input must be at least 64 pixels on each axis.
 
 There is no automatic production release, threshold adjustment, inspection
 run, calibration certificate or retained image in this workflow.
+
+## Virtual Inspection Lab
+
+Open **Demo → Virtual Inspection Lab** before generating a demo, or use the
+shortcut on an empty **Inspect → Upload** screen. Both open the same exercise
+inside Demo. Leaving Inspect clears its setup. The header category does not
+select a model or change the simulated metal.
+
+1. Select **Clean plate → Difference map** with all effects at zero. The
+   grayscale frames should match. Keep the same specimen ID and finish.
+   Try **Single scratch**, **Round dent**, **Scuffed patch**, **Three
+   scratches** or **Mixed marks**. **Show mark locations** adds numbered
+   guides to the specimen preview only.
+2. Compare **Specimen** and **Clean reference**. Both use the same generated
+   grain. The clean view stays fixed while you vary the light, reflection,
+   blur, noise or position. Change one value at a time. Compare the applied
+   shift with the estimate. The difference map uses the Metal comparison
+   grid. Bright regions may also come from the simulated capture. Striped
+   margins have no matching pixels. Uncertain alignment withholds the map.
+3. Choose **Measure a scratch**. For three scratches, pick the number first.
+   Trace the two ends in either direction by dragging, using arrows and Enter,
+   or adding two points under **Enter exact coordinates**. The crop is
+   192 × 192 pixels. Coordinates start at zero at its top left. The answer
+   key under **Generated positions and lengths** distinguishes crop inputs
+   from positions in the full 768 × 480 frame.
+4. For a check with a known answer, reset, set the angle to **0°** and keep
+   the length at **120 px**. Enter **(36, 96)** and **(156, 96)**. Both errors
+   should be zero. Move both points down by four pixels. The length still
+   matches, but the largest endpoint error becomes **4 px**. The signed
+   length error is your length minus the generated length. Integer endpoints
+   can shift that length slightly from the slider target. Blur and glare may
+   hide a mark without changing the original geometry.
+5. To repeat a trial, use the same ID and settings in the same version.
+   Changing the plate, effects or selected scratch clears the trace. Changing
+   views keeps it. **Reset experiment** restores defaults. Closing the lab,
+   switching workspace or changing category clears the exercise.
+
+The lab uses generated pixels in the current session. It needs no camera,
+uploaded file or model. It adds no inspection, visual memory, report or
+dataset row. Normal station access and expiry checks still apply on workbench
+reruns. Measurements are in pixels only. These exercises cannot establish
+real-world accuracy or satisfy [physical acceptance](protocols/metal-scratch-review.md).
+
+**Γρήγορη άσκηση.** Άνοιξε **Επίδειξη → Εικονικό εργαστήριο επιθεώρησης**.
+Κράτησε τη μία γρατζουνιά στα **120 px**, όρισε γωνία **0°** και επίλεξε
+**Μέτρηση γρατζουνιάς**. Στο απόκομμα πρόσθεσε τα σημεία **(36, 96)** και
+**(156, 96)**. Περίμενε μηδενικό σφάλμα και στα δύο πεδία. Αύξησε μόνο την
+αντανάκλαση και δοκίμασε ξανά με το χέρι. Τα σημεία της άσκησης παραμένουν
+στη συνεδρία. Η φυσική δοκιμή με πραγματικό τεμάχιο εκκρεμεί.
+
+## Physical Testing Wizard
+
+Open **Overview → Physical Testing Wizard**. The seven steps follow the
+[Metal V1 first-use sheet](protocols/metal-scratch-review.md). The wizard
+records declarations and figures typed by the user. It never opens a
+camera, reads images or retrieves cases. It cannot verify that an operator
+attended, that two codes represent independent lots or that a part is safe.
+
+**Start rehearsal** uses fabricated data only. **Fill example numbers**
+is available at numerical steps. These examples are arbitrary practice
+values. A local owner can only rehearse. A signed-in operator or supervisor
+at a protected station can also start a separate attended worksheet after
+confirming presence and permission. Obtain site approval first. Record
+the decision and real identifiers in the independent site log.
+
+1. **Scope and permissions.** Agree the six first-use parameters. Set
+   the error, range and handling budgets before examining results.
+   Enter whole numbers, including an explicit zero when appropriate.
+   Changing a number clears the stage confirmations.
+2. **Bench and golden reference.** Check identity, framing, light and the
+   fresh view against the approved [reference](#golden-reference-and-calibration).
+   Record the setup externally before leaving Inspect. The attended shortcut
+   opens manual MetalParts on Upload. It grants no capture permission.
+3. **Scale and repeatability.** Take a fresh view and use the
+   [three-reading check](#measurement-verification-and-repeatability).
+   Transcribe the independent known length and one triplet in whole μm.
+   The signed errors equal reading minus known length. The largest absolute
+   error or range above its limit stops the worksheet and preserves the
+   series. Check unrounded source data, uncertainty and other planned
+   series separately before proceeding. Stop when precision is inadequate.
+4. **First lot.** Use an anonymous local number. Reconcile distinct parts
+   against three exclusive outcomes. An obscured view takes priority.
+   Keep retakes and review wait separate from the initial count.
+5. **Second lot.** Use a different anonymous number and the same setup.
+   Check for repeated parts across lots using the independent log. Mean
+   handling time above budget prompts review. It cannot reject a part.
+6. **Agreement and warnings.** Use independent observations recorded
+   before discussion. Check the [maps](#defect-analytics-and-spatial-heatmaps),
+   missed patterns, unnecessary warnings, exceptions and unresolved parts.
+   Agreement counts paired observations minus disagreements. It cannot
+   establish accuracy or substitute for independent reference labels.
+7. **Quality handover.** Reconcile both languages of the two-page report,
+   the instruction revision and open work. The last step leaves attended
+   trials awaiting site review. Only site quality can document a decision
+   under the applicable procedure. A rehearsal cannot satisfy V1 Final.
+
+**Record step** keeps confirmed values until refresh, sign-out or session
+expiry. Protected sessions last 15 minutes. Keep the approved site log
+current even when several sessions are needed. Return through Overview
+after visiting Inspect or Reports. Unrecorded inputs are lost when leaving
+the form. **Pause trial** also drops those fields. Resume only after
+checking permissions and unchanged conditions. When a prerequisite is
+lost, select a stop reason, stop the trial and acknowledge fallback once in
+use. A stopped worksheet cannot resume. To correct a recorded step, preserve
+the original externally and explicitly discard and restart the worksheet.
+
+An owner can download a rehearsal. On a protected station only a supervisor
+can download JSON. This private, unsigned snapshot includes the mode,
+recorded declarations and figures, interruptions, stop reason, fallback
+and remaining steps. It contains no images or account names. It cannot
+restore a session. Protect copies under the site's access and disposal rules.
+The usual station expiry and download access checks continue to apply.
+
+**Γρήγορη πρόβα.** Άνοιξε **Επισκόπηση → Οδηγός φυσικών δοκιμών → Έναρξη
+πρόβας**. Πάτησε **Συμπλήρωση ενδεικτικών τιμών**, επιβεβαίωσε τους
+ελέγχους του υποθετικού σεναρίου και πάτησε **Καταγραφή σταδίου**.
+Δοκίμασε παύση και συνέχιση. Στο τρίτο στάδιο, με γνωστό μήκος 10.000 μm
+και όριο 50 μm, δοκίμασε τρίτη μέτρηση 10.100 μm. Ο οδηγός θα κρατήσει
+την υπέρβαση και θα σταματήσει πριν από τις παρτίδες. Για πλήρη πρόβα
+ξεκίνησε νέο δελτίο με τις ενδεικτικές τιμές. Η φυσική αποδοχή εκκρεμεί.
 
 ## Metal Surface Inspection
 
@@ -1504,8 +1664,9 @@ The indicator cannot establish that the scene, exposure or camera is correct.
 
 During **Live preview**, **Exposure** and **Focus** show the modes reported
 by the browser. **Manual exposure** shows whether the browser lists a manual
-option. **Available** can appear alongside **Continuous auto**. Inspect
-leaves the settings unchanged. **No control** means the browser reports
+option. **Available** can appear alongside **Continuous auto**. Opening
+the [Camera Control Center](#camera-control-center) leaves these settings
+unchanged. **No control** means the browser reports
 the mode as `none`. **Not reported** means the information is missing or
 unrecognized. None of these labels proves exposure lock or image sharpness.
 These readings disappear when preview stops and stay out of JSON exports.
@@ -1603,6 +1764,61 @@ these framework-specific hooks must be rechecked on a Streamlit upgrade.
 
 The main header is part of the content region. There is no collapsible sidebar.
 The route change handler and style hooks should be checked when Streamlit changes.
+
+### Synthetic stability checks
+
+In **Demo**, before generating an inspection, open **Performance & Stability
+Testing**. Try the four examples. Switch from a normal example to rising
+latency, memory growth or a missed cancellation. Select a cycle below
+the chart for exact times and memory readings. A striped column marks a
+cancellation request. The high-level percentiles use successful measurements.
+
+**Review a test plan** shows the two proposed schedules, limits and plan
+fingerprint. The [software protocol](protocols/stability.md) describes the
+separate local command. **Read a local report** is available to the owner
+and inspection supervisor. It recalculates the summary. A report stays in
+the current view and never starts work. Leaving Demo clears the review.
+
+### Camera Control Center
+
+For practice, open **Demo → Camera Control Center · simulation** before
+generating a demo. Change the scenario to start again. Try missing controls,
+denial, a frozen or disconnected preview, a rejected request and a driver
+that silently ignores changes. All values and frame intervals here are
+fabricated. This exercise requests no device and creates no inspection.
+
+For an [attended check](local-demo.md#checking-a-physical-camera), use
+**Inspect → Camera**. Wait for **Live preview** and open **Camera Control
+Center** below **Stop camera**. Compare the browser's resolution, frame
+rate, exposure and focus with **Capabilities and limits**. The longest gap
+and estimated preview rate use up to 30 displayed frames. A gap may reflect
+browser scheduling. Regular delivery cannot prove a stable scene or sharp focus.
+
+1. Select one supported change. The resolution shortlist is 640 × 480,
+   1280 × 720 and 1920 × 1080, subject to reported limits. A device may
+   reject a combination. Manual exposure time and focus distance use the
+   browser's numeric scale. If the range is missing, a mode change alone
+   may be available. Missing or unknown settings can make a control read only.
+2. Select **Apply change**. The request affects only the existing track.
+   The shutter pauses until the reported settings and preview dimensions
+   match on two consecutive fresh frames. Compare the request with the
+   displayed values. Allow settling time and check the scene before capture.
+3. Use **Restore initial settings** to request the original browser constraints.
+   The initial dimensions, modes and any reported manual values must return
+   before confirmation. If the request fails, goes unanswered or drifts,
+   follow the message. Stop and restart if restoration cannot be confirmed.
+   Check the actual device again before continuing.
+
+Restore while still in live preview if needed. Taking a still, stopping or
+leaving can release the track. Device settings may persist outside this
+page. A fresh track starts with its own observed baseline. The app never
+replays a previous adjustment on it. Start a fresh measurement series and
+recheck the reference and scale after a setup change. Settings and timing
+stay in the browser, outside exports and inspection history.
+
+**Δοκιμή χωρίς κάμερα** — Άνοιξε **Επίδειξη → Κέντρο ελέγχου κάμερας ·
+προσομοίωση**. Δοκίμασε αλλαγή, έλεγξε αν συμφωνούν οι τιμές και επίλεξε
+**Επαναφορά αρχικών ρυθμίσεων**. Η αλλαγή σεναρίου ξεκινά από την αρχή.
 
 ## Image Viewer and Compare (UX-3)
 

@@ -9,26 +9,32 @@ separately prepared, verified research artifacts.
 | Goal | Guide |
 |---|---|
 | Install on Windows and run the first demo | [Local setup and troubleshooting](local-demo.md) |
+| Check or rehearse a Windows installation from source | [Windows setup · Ελληνικά / English](protocols/windows-setup.md) |
 | Switch between English and Greek | [Language controls · Αλλαγή γλώσσας](interface.md#greek-and-english-v32) |
 | Switch theme or use keyboard and touch controls | [Light and dark modes · Φωτεινό και σκούρο θέμα](interface.md#appearance-and-accessibility-v33) |
 | Open the dashboard for your role and interpret station checks | [Operations dashboard](interface.md#operations-dashboard-v31) |
 | Check the installation, review a sample incident and find maintenance tools by role | [Station Health Center](interface.md#station-health-center) |
 | Understand the eight workspaces and relative heatmaps | [Interface](interface.md) |
 | Explore methods and download validation-only examples | [Model Catalog and synthetic demo](model-catalog-demo.md) |
+| Match a registry export to a version and practise a rollback | [Model Management Center](model-catalog-demo.md#model-management-center) |
 | Understand real inference, upload validation and scores | [Inference contracts](inference.md) |
 | Exercise repeat-safe local requests with synthetic frames | [Capture probe journal](protocols/capture-probe-journal-v1.md) |
 | Compare five generated patterns and monitor requests in Demo | [Capture diagnostics](model-catalog-demo.md#capture-diagnostics) |
 | Check a synthetic recovery point and rehearse a restore | [Recovery readiness](protocols/local-probe-api-v1.md#recovery-readiness-6a19) |
 | Check local API access, cancellation and restart | [Synthetic request API](protocols/local-probe-api-v1.md) |
 | Rehearse authorization, CPU and memory limits and interruption without a model | [Inference API preparation (6A.20)](protocols/inference-rehearsal-v1.md) |
+| Review timed diagnostic cycles, cancellation and memory trends | [Performance and stability](protocols/stability.md) · [Ελληνικά](protocols/stability.md#ελληνικά) |
 | Inspect a completed batch and interpret CSV/JSON | [Research reporting](reporting.md) |
 | Compare setup readings across shifts | [Pre-shift check](interface.md#pre-shift-check-5e4) |
+| Rehearse camera adjustments or check a permitted preview | [Camera Control Center](interface.md#camera-control-center) · [Attended checklist](local-demo.md#checking-a-physical-camera) |
 | Inspect an original image region using the keyboard | [Pixel detail](interface.md#inspect-pixel-detail) |
 | Find daily cases, statistics and batch reports | [Report sections](interface.md#report-sections) |
-| Prepare an approved, versioned offline dataset proposal | [Dataset builder](dataset-builder.md) |
+| Practise a split, prepare an approved dataset proposal or verify a version | [AI Dataset Manager](dataset-builder.md) · [Reports](interface.md#ai-dataset-manager) |
 | Inspect dependency notices or test loss of the supervisor process | [Runtime inventory](protocols/station-maintenance.md#6c-runtime-packages-and-notices) and [supervisor recovery](protocols/station-maintenance.md#6b-supervisor-loss) |
 | Compare releases, rehearse rollback, review incidents and check proposal custody | [Station maintenance and handover](protocols/station-maintenance.md) |
 | Plan assisted scratch inspection on flat aluminium parts | [Metal Surface Inspection](roadmap.md#metal-surface-inspection) · [First-use sheet](protocols/metal-scratch-review.md) · [Δελτίο πρώτης χρήσης](protocols/metal-scratch-review.md#δελτίο-πρώτης-χρήσης) · [5F-A.2 evidence](reproduction.md#aluminium-plate-scratch-evidence) |
+| Practise on a generated metal plate without hardware | [Virtual Inspection Lab](interface.md#virtual-inspection-lab) · [Engineering upgrades](roadmap.md#engineering-upgrades-alongside-metal-v1) |
+| Rehearse or document an attended Metal V1 trial | [Physical Testing Wizard](interface.md#physical-testing-wizard) · [First-use sheet](protocols/metal-scratch-review.md) |
 | Repeat a known straight length three times in one frame | [Measurement Verification & Repeatability](interface.md#measurement-verification-and-repeatability) · [Έλεγχος επαναληψιμότητας](protocols/metal-scratch-review.md#έλεγχος-επαναληψιμότητας-μετρήσεων) |
 | Check Cashew evidence gaps, simulate handoffs and verify an installed app | [5F-A, 6B and 6C offline checks](protocols/offline-readiness.md) and [attended checks](roadmap.md#attended-checks) |
 | Rehearse linked workflows and prepare an attended trial | [5G / 5H / 5J trial checklist](protocols/workflow-trials.md) |

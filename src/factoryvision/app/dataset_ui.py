@@ -1,23 +1,28 @@
 """Explicit, session-only curation of new uploads for offline review."""
 
+from dataclasses import replace
+from datetime import timedelta
 from hashlib import sha256
 from uuid import uuid4
 
-from factoryvision.app import manual_ui, shift_ui
+from factoryvision.app import dataset_manager_ui as panel
+from factoryvision.app import language, manual_ui, shift_ui
 from factoryvision.app.localized import st
 from factoryvision.inference import dataset_builder as ds
+from factoryvision.inference import dataset_manager as manager
 from factoryvision.inference import inspection_access as access
 from factoryvision.inference import manual_store as manual
 from factoryvision.inference import uploads
 
-_PREFIX = "fv_dataset_"
+_PREFIX = panel.PREFIX
 _STATE = _PREFIX + "draft"
 _OPEN = _PREFIX + "open"
+_ENTRY = _PREFIX + "entry"
 
 
-def clear():
+def clear(*, keep_task=False):
     for key in list(st.session_state):
-        if key.startswith(_PREFIX):
+        if key.startswith(_PREFIX) and not (keep_task and key == panel.TASK):
             st.session_state.pop(key, None)
 
 
@@ -31,8 +36,10 @@ def _code(label, key):
     )
 
 
-def _reset(anchor, items=()):
+def _reset(anchor, items=(), *, preserve_entry=False):
     st.session_state[_STATE] = (anchor, uuid4().hex, items)
+    if not preserve_entry:
+        st.session_state[_ENTRY] = uuid4().hex
 
 
 def _prepare_image(prefix, payload):
@@ -117,7 +124,13 @@ def _entry(items, anchor, epoch):
 def _review(items, prior, epoch, anchor):
     st.markdown("**Review this version**")
     st.caption(f"{len(items)} new · {len(prior)} previous · new images only in the ZIP")
-    records = prior + tuple(c.record for c in items)
+    draft = tuple(c.record for c in items)
+    records = prior + draft
+    blocked, moved = panel.dashboard(prior, draft, epoch)
+    if moved:
+        updated = tuple(replace(c, record=row) for c, row in zip(items, moved, strict=True))
+        _reset(anchor, updated, preserve_entry=True)
+        st.rerun()
     st.table(
         [
             {"Row": i, "Item": r.item, "Group": r.capture, "Split": r.split, "Label": r.defect}
@@ -133,8 +146,18 @@ def _review(items, prior, epoch, anchor):
                 caption=f"Row {i} · {r.defect} · {r.severity}",
                 alt=f"Proposed input {i}",
             )
-            st.text(f"Source {r.source} · Review {r.review} · {r.method} · {r.exposure}")
-            st.text(f"Pixel bounds · {r.region or 'Whole image'}")
+            st.text(
+                language.message(
+                    "Source {} · Review {} · {} · {}",
+                    r.source,
+                    r.review,
+                    language.label(r.method),
+                    language.label(r.exposure),
+                )
+            )
+            st.text(
+                language.message("Pixel bounds · {}", r.region or language.label("Whole image"))
+            )
     remove = st.selectbox(
         "Remove new row",
         range(len(prior) + 1, len(records) + 1),
@@ -143,20 +166,9 @@ def _review(items, prior, epoch, anchor):
     )
     if st.button("Remove selected row", disabled=remove is None, key=_key(epoch, "drop")):
         index = remove - len(prior) - 1
-        _reset(anchor, items[:index] + items[index + 1 :])
+        _reset(anchor, items[:index] + items[index + 1 :], preserve_entry=True)
         st.rerun()
-    conflicts = ds.audit(records)
-    if conflicts:
-        st.error(f"Export blocked · {len(conflicts)} conflicts. Showing the first 10.")
-        for issue in conflicts[:10]:
-            st.text(f"Rows {issue.earlier} and {issue.later} · {issue.reason}")
-        return False
-    st.success("No conflicts detected in the supplied records.")
-    st.caption(
-        "An image match can miss changes. No match cannot establish independence. Check "
-        "acquisition records, group assignments and prior access separately."
-    )
-    return True
+    return not blocked
 
 
 def _builder(root):
@@ -196,8 +208,13 @@ def _builder(root):
         "manifest private. Both downloads include the full history with 8 × 8 RGB "
         "thumbnails, review codes and any station approver IDs."
     )
+    st.caption(
+        "Each source code must identify one release and its acquisition log. Keep generated "
+        "examples and all historical tests outside this study."
+    )
     allowed = st.checkbox(
-        "I have separate rights to use the selected images and labels for the declared splits.",
+        "I have separate rights to use these original, non-synthetic images and labels "
+        "for the declared splits.",
         key=anchor + "rights",
     )
     retain = st.checkbox(
@@ -206,19 +223,44 @@ def _builder(root):
         key=anchor + "retain",
     )
     if not allowed or not retain:
-        if old and old[2]:
-            _reset(anchor)
+        _reset(anchor)
         return
-    rows = ds.previous(prior, study)
+    history = manager.history(prior, study)
+    rows = history.rows
+    if rows:
+        st.info(
+            "The supplied history is internally consistent. This builder has not checked "
+            "the separate receipts. Use Review a version before starting the draft."
+        )
+    deadline = (ds._today() + timedelta(days=days)).isoformat()
+    st.write(
+        language.message(
+            "Draft version {} · {} earlier records · earliest deadline {} UTC",
+            len(history.versions) + 1,
+            len(rows),
+            min(history.deadline or deadline, deadline),
+        )
+    )
+    if history.versions and history.versions[-1].rights != rights:
+        st.warning(
+            "The rights record changed between versions. Check each release with the custodian."
+        )
     _, epoch, items = st.session_state[_STATE]
     if len(items) < ds.MAX_ITEMS and len(rows) + len(items) < ds.MAX_LEDGER:
         try:
-            _entry(items, anchor, epoch)
+            _entry(items, anchor, st.session_state[_ENTRY])
         except (ds.Rejected, uploads.InputRejected, manual.ManualError) as exc:
             st.warning(str(exc))
     else:
         st.info("Image limit reached for this version or study.")
-    if not items or not _review(items, rows, epoch, anchor):
+    if not items:
+        if rows:
+            panel.dashboard(rows, (), epoch)
+        return
+    if not _review(items, rows, epoch, anchor):
+        return
+    if st.session_state.get(_key(st.session_state[_ENTRY], "upload")) is not None:
+        st.info("Add or remove the pending upload before confirming this version.")
         return
     st.warning(
         "Private, unencrypted export. Keep the ZIP and manifest together under controlled "
@@ -269,21 +311,42 @@ def _builder(root):
     )
 
 
+def _build_panel(root):
+    st.subheader("Dataset builder")
+    st.caption(
+        "Prepare a private proposal for review. Saved inspections are never added automatically."
+    )
+    if not st.toggle("Open dataset builder", key=_OPEN):
+        st.session_state.pop(_STATE, None)
+        return
+    st.button("Discard dataset draft", on_click=clear)
+    _builder(root)
+
+
 def reports(root):
     if not access.can("export"):
         clear()
         return
-    with st.container(border=True, gap="small"):
-        st.subheader("Dataset builder")
+    with st.container(border=True, gap="small", key="fv-dataset-manager"):
+        st.subheader("AI Dataset Manager")
         st.caption(
-            "Prepare a private proposal for review. Saved inspections are never added "
-            "automatically."
+            "Proposals are for offline review only. No training or evaluation is authorized. "
+            "Changing task clears the draft and practice progress."
         )
-        if not st.toggle("Open dataset builder", key=_OPEN):
-            st.session_state.pop(_STATE, None)
-            return
-        st.button("Discard dataset draft", on_click=clear)
+        task = st.radio(
+            "Dataset task",
+            panel.TASKS,
+            horizontal=True,
+            key=panel.TASK,
+            on_change=clear,
+            kwargs={"keep_task": True},
+        )
         try:
-            _builder(root)
+            if task == panel.PRACTISE:
+                panel.rehearse()
+            elif task == panel.REVIEW:
+                panel.review_version(root)
+            else:
+                _build_panel(root)
         except ds.Rejected as exc:
             st.warning(str(exc))

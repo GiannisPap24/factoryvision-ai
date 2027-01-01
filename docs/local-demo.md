@@ -376,6 +376,18 @@ lighting. Texture and noise also affect this measurement.
 Use a permitted, non-sensitive printed pattern on a trusted local workstation.
 Record the browser, camera model, image dimensions and lighting for each trial.
 
+For a [Camera Control Center](interface.md#camera-control-center) trial,
+first rehearse in Demo with no device. Obtain separate operator approval for
+the exact changes before adjusting a real camera. With safe framing, record
+the initial modes, reported manual values, dimensions and preview timing.
+Try one permitted change at a time. Compare the request, displayed values
+and actual scene after settling. Check that the shutter stays unavailable
+while verifying or after a mismatch. Restore and verify the original setup
+before the next change, still or exit. Stop on uncertainty. Record driver
+refusals and missing controls separately. A stopped stream cannot restore
+device settings. Repeat the interruption and reconnect checks below with
+fresh consent and confirm no earlier request is replayed.
+
 1. With the operator present, cover the lens before opening **Inspect → Camera**
    in a fresh private session. The browser prompt may include a preview. Deny
    access and confirm the block in the browser's site permissions. When the

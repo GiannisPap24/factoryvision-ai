@@ -3,19 +3,24 @@
 from factoryvision import two_view_demo
 from factoryvision.app import (
     activity,
+    camera_center,
     insights_ui,
     pattern_ui,
     presentation,
     probe_ui,
     retrieval_ui,
     review_ui,
+    stability_ui,
     study_ui,
+    virtual_lab_ui,
 )
 from factoryvision.app.localized import st
 from factoryvision.demo import NOTICE, build_demo, csv_bytes, json_bytes
 
 
 def clear():
+    stability_ui.clear()
+    virtual_lab_ui.clear()
     probe_ui.close()
     review_ui.clear("demo")
     st.session_state.pop("synthetic_demo", None)
@@ -148,6 +153,7 @@ def _actions():
 
 def render(root):
     if probe_ui.opened():
+        stability_ui.clear()
         probe_ui.render(root)
         return
     st.warning(NOTICE)
@@ -168,11 +174,14 @@ def render(root):
                     "No model or weights required."
                 )
                 _actions()
+                presentation.lab_entry()
                 st.info(
                     "No demonstration has run. Generate explicitly; "
                     "no files are written automatically."
                 )
             probe_ui.entry(root)
+        stability_ui.render(root)
+        camera_center.rehearsal()
         return
     _actions()
     st.caption("For capture diagnostics, export any reviews and clear the synthetic demo first.")

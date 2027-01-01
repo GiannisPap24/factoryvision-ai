@@ -59,6 +59,7 @@ function fixture(t, { supported = true, connected = true, greek = false, permiss
     const dispose = cameraSignal({ parentElement, data: { greek } });
     return {
         video, stream, track, doc, dispose, status, root,
+        rerender: next => cameraSignal({parentElement, data: {greek: next}}),
         labels: () => [...fields.values()].map(field => field.textContent),
         frame() { pending(clock); },
         advance(ms) { clock += ms; },
@@ -87,6 +88,21 @@ function fixture(t, { supported = true, connected = true, greek = false, permiss
         },
     };
 }
+
+test("overlapping language renders leave one signal observer and require a new frame", t => {
+    const f = fixture(t);
+    f.frame();
+    f.expect("live");
+    const release = f.rerender(true);
+    assert.equal(getEventListeners(f.track, "mute").length, 1);
+    f.dispose(); // Delayed cleanup for the old language.
+    assert.ok(f.clickBlocked());
+    f.frame();
+    f.expect("live");
+    assert.equal(f.status.textContent, "Ζωντανή προεπισκόπηση");
+    release();
+    f.assertReleased();
+});
 
 test("Greek labels preserve live, loss and shutter behavior", t => {
     const f = fixture(t, { greek: true });

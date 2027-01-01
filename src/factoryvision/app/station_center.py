@@ -17,7 +17,7 @@ from factoryvision import (
     supervisor_drill,
     update_drill,
 )
-from factoryvision.app import language, presentation
+from factoryvision.app import handoff_practice, language, presentation
 from factoryvision.app.localized import st
 from factoryvision.domain import incident_brief, station_health
 from factoryvision.inference import inspection_access as access
@@ -83,6 +83,8 @@ def toggle(role, *, disabled=False):
 
 
 def _forget(*names):
+    if "handoff" in names:
+        handoff_practice.reset()
     for name in names:
         st.session_state.pop(_PREFIX + name, None)
 
@@ -770,21 +772,11 @@ def _recovery(root, role):
             _forget("handoff")
             _authorize(root, role, "Recovery tests")
             try:
-                _put("handoff", integration_drill.report()["scenarios"])
+                scenarios = integration_drill.report()["scenarios"]
+                _authorize(root, role, "Recovery tests")
+                _put("handoff", scenarios)
             except _FAILURES:
                 st.error("Simulation unavailable. Check local temporary storage.")
-        if cases := _get("handoff"):
-            st.table(
-                [
-                    {
-                        "Scenario": _CASES[x["scenario"]],
-                        "Requests": len(x["issued"]),
-                        "Pending": x["final"]["outstanding"],
-                    }
-                    for x in cases
-                ]
-            )
-            st.caption("The unresolved request stays under manual control.")
     with right:
         st.subheader("Sender interruption")
         st.write("Stop a test process at three points while its supervisor stays active.")
@@ -806,6 +798,23 @@ def _recovery(root, role):
                 [{"Stopped": _CASES[x["stopped"]], "Outcome": _CASES[x["outcome"]]} for x in cases]
             )
             st.caption("No request was replayed. A missing receipt requires manual review.")
+    if scenarios := _get("handoff"):
+        with st.container(border=True):
+            handoff_practice.render(
+                scenarios, _CASES, lambda: _authorize(root, role, "Recovery tests")
+            )
+        with handoff_practice.results():
+            st.table(
+                [
+                    {
+                        "Scenario": _CASES[x["scenario"]],
+                        "Requests": len(x["issued"]),
+                        "Pending": x["final"]["outstanding"],
+                    }
+                    for x in scenarios
+                ]
+            )
+            st.caption("The unresolved request stays under manual control.")
     with st.container(border=True):
         _supervisor(root, role)
     st.caption("Synthetic requests only. No equipment, model or inspection database is connected.")

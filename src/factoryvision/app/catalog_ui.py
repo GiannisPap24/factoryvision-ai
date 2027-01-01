@@ -3,6 +3,7 @@
 from importlib.resources import files
 from pathlib import PurePosixPath
 
+from factoryvision.app import model_management_ui as center
 from factoryvision.app import presentation
 from factoryvision.app.localized import st
 from factoryvision.app.registry_ui import render_history, render_provenance
@@ -13,6 +14,7 @@ def render(coordinator, category):
     try:
         records = registry_records(coordinator)
     except RegistryInvalid as exc:
+        center.clear()
         st.error(str(exc))
         return
     entries = tuple(record.catalog for record in records)
@@ -25,6 +27,10 @@ def render(coordinator, category):
             "Registration, local availability and research evaluation are separate facts. "
             "None of these methods is independently validated for industrial acceptance."
         )
+    opened = st.toggle("Open Model Management Center", key=center.OPEN)
+    if not opened:
+        center.clear_work()
+    slot = st.container() if opened else None
     layout = st.container(horizontal=True, key="fv-catalog-grid", gap="medium")
     for group, label in zip(
         ("cashew", "metalparts"),
@@ -80,13 +86,17 @@ def render(coordinator, category):
         for e in entries
         if e.definition.identity.category == category
     }
-    selected = st.selectbox(
+    selected = (slot if opened else st).selectbox(
         "Catalog method",
         list(choices),
         format_func=lambda key: choices[key].definition.identity.name,
         key="catalog_model_" + category,
     )
     entry = choices[selected]
+    record = next(r for r in records if r.catalog == entry)
+    if opened:
+        with slot:
+            center.render(coordinator.cashew.root, records, record)
     definition, info = entry.definition, entry.definition.identity
     st.subheader(info.name)
     st.caption("Stable model ID: " + info.model_id + " · Category: " + info.category)
@@ -124,5 +134,5 @@ def render(coordinator, category):
     with st.expander("Scientific limitations", expanded=False):
         for limitation in definition.limitations:
             st.write(limitation)
-    render_provenance(next(r for r in records if r.catalog == entry))
+    render_provenance(record)
     render_history()

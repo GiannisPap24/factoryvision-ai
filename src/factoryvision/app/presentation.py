@@ -11,6 +11,7 @@ from PIL import Image
 from factoryvision.app import (
     activity,
     appearance,
+    camera_center,
     golden_ui,
     history_ui,
     language,
@@ -155,10 +156,10 @@ def navigation():
     return category, page
 
 
-def focus_workspace(page):
+def focus_workspace(page, *, lab=False, wizard=False):
     # A different static script per destination lets Streamlit remount the effect even
-    # on consecutive page changes. Only a fixed integer from WORKSPACES varies.
-    position = tuple(WORKSPACES).index(page)
+    # on consecutive page changes. The lab is a subview within Demo.
+    position = len(WORKSPACES) + int(wizard) if lab or wizard else tuple(WORKSPACES).index(page)
     st.html(
         "<script>/* "
         + str(position)
@@ -619,6 +620,13 @@ def input_viewer(image, *, compare, tools, category, model_id=None):
                 f"{denied}</div>"
             )
             st.markdown(f"[{action}](#inspection-setup)")
+            if (
+                not camera
+                and not compare
+                and not st.session_state.get("input_digest")
+                and golden_ui.PIN not in st.session_state
+            ):
+                lab_entry()
         else:
             if not compare:
                 values = measure_input(image, sharpness=True, include_distribution=True)
@@ -769,6 +777,23 @@ def navigate(page):
         st.session_state["workspace_page"] = page
 
 
+def _launch_lab():
+    if not navigation_locked():
+        navigate("Synthetic demo")
+        st.session_state["fv_lab_request"] = True
+
+
+def lab_entry():
+    st.button(
+        "Virtual Inspection Lab",
+        key="fv_open_lab",
+        icon=":material/science:",
+        on_click=_launch_lab,
+        disabled=navigation_locked(),
+        help="Open Demo to practise on generated metal parts. Leaving Inspect clears its setup.",
+    )
+
+
 def inspection_input(category, *, compare):
     """Mount only the selected acquisition widget. Compare always uses uploads."""
     metal = category == "MetalParts"
@@ -812,17 +837,22 @@ def inspection_input(category, *, compare):
                     args=(permission,),
                 )
                 _camera_signal(key=f"camera_signal_{generation}", data={"greek": language.greek()})
-            if photo is not None and st.session_state.get("fv_review_single_bundle") is not None:
-                st.caption(
-                    "Stopping clears results and review notes. "
-                    + ("Export saved reviews first." if access.can("export") else "")
+                if (
+                    photo is not None
+                    and st.session_state.get("fv_review_single_bundle") is not None
+                ):
+                    st.caption(
+                        "Stopping clears results and review notes. "
+                        + ("Export saved reviews first." if access.can("export") else "")
+                    )
+                st.button(
+                    "Stop camera",
+                    on_click=clear_inspection,
+                    kwargs={"reset_source": False, "pause_camera": True},
+                    help="Clear the photo, review, permission and results. Keep recorded readings.",
                 )
-            st.button(
-                "Stop camera",
-                on_click=clear_inspection,
-                kwargs={"reset_source": False, "pause_camera": True},
-                help="Clear the photo, review, permission and results. Keep recorded readings.",
-            )
+                if photo is None:
+                    camera_center.live(generation)
             return photo
     prefix = "metal_upload" if metal else "upload"
     upload = st.file_uploader(
@@ -1110,6 +1140,8 @@ def navigation_notice(state):
 
 def _navigation_notice(state):
     extra = ""
+    if state.get("fv_lab_trace") and state["fv_lab_trace"][2]:
+        return "Changing category or workspace clears the practice trace."
     if state.get("fv_dataset_open") or state.get("fv_lot_marks"):
         extra = "Changing category or workspace clears draft dataset rows and lot registrations. "
     if state.get("synthetic_demo") is not None:

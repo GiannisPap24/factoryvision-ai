@@ -36,6 +36,42 @@ the expected identity is never presented as proof of local availability. There
 are no downloads on navigation. The upstream provenance link opens only when
 clicked and is not an instruction to acquire or redistribute weights.
 
+## Model Management Center
+
+Open the center at the top of **Models**. Each of the six registered
+methods has a single content-addressed version. **Version record** reads
+the same validated [5B evidence](#registry-and-historical-evidence-5b)
+as the catalog. It shows the artifact and partition fingerprints, run,
+recorded data revision and the metrics or the reason they are absent.
+The historical Cashew registry supplies a partition fingerprint but no
+dataset revision field. Its observed official test cannot confirm a new
+model. MetalParts results remain exploratory. A proposed 5K split has no
+automatic link to these experiments.
+
+Operators can read the version record. The local owner or a signed-in
+inspection supervisor can also use the following tasks.
+
+1. **Compare an export**. Get the unchanged JSON from **Version and
+   recorded provenance → Download registry metadata (JSON)**. Select
+   the intended method and compare the file. The check recognizes exact
+   public exports, the same version with different local availability
+   and another registered method. Unknown bytes, including reformatted
+   JSON, stay unverified. Only original exports up to 64 KiB qualify.
+   Never upload model files, a dataset ledger or a private report.
+2. **Rehearse a rollback**. Select **Compatible update**, compare the
+   generated model and data identities and confirm the simulated change.
+   Move from version 2 to 3, check the return target and confirm again to
+   restore version 2 with its original evidence. Reset starts a fresh
+   exercise. Seven other scenarios demonstrate missing files, incompatible
+   input, an older candidate, wrong model or dataset evidence, an
+   unapproved data revision and unavailable rollback files. If the
+   previous release is unavailable the simulation stays on version 3.
+
+The exercise uses only generated metadata in the current session. It has
+no execution, installation, promotion or real rollback operation. File
+verification alone cannot establish compatibility during inference. A
+matching public JSON cannot authenticate its origin or authorize data use.
+
 ## Synthetic demo
 
 Choose **Demo**, then **Generate synthetic demo**. The page prominently

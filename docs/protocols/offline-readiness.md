@@ -73,6 +73,15 @@ temporary SQLite journal. Read the ordered events and the final state.
 | Timeout | Late receipts cannot resolve uncertainty. After a confirmed missing request, a new number requires explicit resume. |
 | Restart with unresolved work | Replay restores the pending number. An incorrect reconciliation leaves it pending in manual mode. |
 
+In the [Station Health Center](../interface.md#station-health-center), the
+local owner or administrator can practice a decision after each simulation.
+The view reconstructs the pending number from the original events. It pauses
+at the first ignored receipt in the duplicate case and at manual takeover
+in the other cases. A separate fictional check supplies the evidence for
+the decision. Only the matching request number can be reconciled. A correct
+answer reveals the remaining events, including any blocked attempts.
+Answers stay in the session and never change or repeat the requests.
+
 The journal is checked against an in-process receipt before each change.
 Restart is an event inside this process. The receipt and temporary history
 do not survive as a durable audit facility. The roles are scripted. No

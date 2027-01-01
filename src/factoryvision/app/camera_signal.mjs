@@ -2,6 +2,7 @@
 const PREVIEW = '[data-testid="stCameraInputWebcamComponent"]';
 const SHUTTER = '[data-testid="stCameraInputButton"]';
 const MAX_FRAME_AGE_MS = 2000;
+const ACTIVE_OBSERVER = Symbol.for("factoryvision.camera.observer");
 const modeNames = new Map([
     ["continuous", "Continuous auto"],
     ["single-shot", "Single-shot auto"],
@@ -84,6 +85,9 @@ export default function cameraSignal({ parentElement, data }) {
         status.textContent = messages.unsupported;
         return;
     }
+    // Streamlit can render a new locale before cleaning up the previous
+    // component. Two observers must never rewrite the same status node.
+    root[ACTIVE_OBSERVER]?.();
 
     let preview, video, stream, track, listeners, callback, permission;
     let lastFrame = null;
@@ -217,12 +221,16 @@ export default function cameraSignal({ parentElement, data }) {
     const timer = setInterval(refresh, 250);
     refresh();
     watchPermission();
-    return () => {
+    function dispose() {
+        if (disposed) return;
         disposed = true;
+        if (root[ACTIVE_OBSERVER] === dispose) delete root[ACTIVE_OBSERVER];
         permission?.removeEventListener("change", refresh);
         observer.disconnect();
         clearInterval(timer);
         root.removeEventListener("click", beforeCapture, true);
         reset();
-    };
+    }
+    root[ACTIVE_OBSERVER] = dispose;
+    return dispose;
 }
