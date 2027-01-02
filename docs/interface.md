@@ -372,6 +372,21 @@ tasks clears pending work.
   under it identifies the step and scope. Changing tasks clears the draft
   and practice state. **Check primary source eligibility** carries only the
   public primary source into step 10.
+- **AI Training Foundation** (**Προετοιμασία εκπαίδευσης AI**) offers
+  [four preparation views](dataset-builder.md#ai-training-foundation).
+  Review eight source descriptions or rehearse intake checks.
+  In **Dataset V1** (**Σύνολο δεδομένων V1**), select a label format and
+  scenario, then inspect generated rows and the versioned class mapping.
+  **Check CPU preprocessing** (**Έλεγχος προεπεξεργασίας στην CPU**)
+  is available only for complete pairs. Changing format or scenario
+  starts at row 1 and clears the CPU result. Leaving this view also
+  clears the result. **CPU comparison** (**Σύγκριση CPU**) offers a
+  fixed recipe and an explicit **Compare CPU batches** action. Inspect
+  timings and tensor sizes or export the current report. Changing
+  comparison profile or leaving the view clears the measured report.
+  A failed rebuild removes the previous download. Changing language
+  preserves a valid result. Exports use English JSON.
+  The station remains offline. Acquisition is a separate custodian action.
 - **Dataset Source Registry** (**Μητρώο πηγών δεδομένων**) compares
   [five public descriptions](dataset-builder.md#dataset-source-registry).
   Choose **Primary source** (**Κύρια πηγή**) and optionally **Compare with**

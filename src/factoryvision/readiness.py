@@ -11,6 +11,7 @@ from factoryvision.domain import (
     dataset_eligibility,
     dataset_sources,
     evidence_review,
+    training_sources,
 )
 
 
@@ -52,6 +53,50 @@ def _arguments(argv):
     eligibility.add_argument(
         "--purpose", required=True, choices=dataset_eligibility.PURPOSES, action="append"
     )
+    training = commands.add_parser(
+        "training", help="5K.2 source plan or offline inventory check", allow_abbrev=False
+    )
+    training.add_argument("--source", choices=training_sources.SOURCE_IDS, action="append")
+    training.add_argument("--example", action="append")
+    training.add_argument("--inventory-stdin", action="store_true")
+    training.add_argument("--expected-sha256", action="append")
+    custody = commands.add_parser(
+        "custody", help="Compare coded receipts and paired declarations", allow_abbrev=False
+    )
+    custody.add_argument(
+        "--source", required=True, choices=training_sources.RECEIVABLE, action="append"
+    )
+    custody.add_argument("--archive-sha256", required=True, action="append")
+    custody.add_argument("--receipt-sha256", required=True, action="append")
+    custody.add_argument("--retain-days", type=int, required=True, action="append")
+    custody.add_argument("--stdin", required=True, action="store_true")
+    overlap = commands.add_parser(
+        "overlap", help="Compare two coded inventories only", allow_abbrev=False
+    )
+    for source in training_sources.RECEIVABLE:
+        for field in ("archive", "receipt"):
+            overlap.add_argument(f"--{source}-{field}", required=True, action="append")
+    overlap.add_argument("--stdin", required=True, action="store_true")
+    benchmark = commands.add_parser(
+        "benchmark", help="Rehearse generated CPU preprocessing", allow_abbrev=False
+    )
+    benchmark.add_argument(
+        "--source", choices=training_sources.RECEIVABLE, required=True, action="append"
+    )
+    experiment = benchmark.add_mutually_exclusive_group()
+    experiment.add_argument("--run-recipe", action="append", help="Exact recipe SHA-256")
+    experiment.add_argument(
+        "--verify-stdin", action="append", help="Separately held report SHA-256"
+    )
+    foundation = commands.add_parser(
+        "foundation", help="5K.2 generated manifest and optional CPU check", allow_abbrev=False
+    )
+    foundation.add_argument(
+        "--source", required=True, choices=training_sources.RECEIVABLE, action="append"
+    )
+    foundation.add_argument("--case", action="append")
+    foundation.add_argument("--expected-sha256", action="append")
+    foundation.add_argument("--cpu-check", action="store_true")
     commands.add_parser("integration", help="6B simulated handoffs", allow_abbrev=False)
     station = commands.add_parser("station", help="6C installed app wheel", allow_abbrev=False)
     station.add_argument("--expected", help="separately approved baseline ID (64 lowercase hex)")
@@ -76,6 +121,81 @@ def main(argv=None):
             (source,) = args.source
             (purpose,) = args.purpose
             result = dataset_eligibility.report(source, purpose)
+        elif args.check == "custody":
+            from factoryvision.inference import training_custody
+
+            (key,) = args.source
+            (archive,) = args.archive_sha256
+            (receipt,) = args.receipt_sha256
+            (days,) = args.retain_days
+            result = training_custody.audit(sys.stdin.buffer, key, archive, receipt, days)
+            if result["status"] != "REVIEW_REQUIRED":
+                code = 2
+        elif args.check == "overlap":
+            from factoryvision.inference import training_overlap
+
+            (first,) = args.cr7_det_archive
+            (a,) = args.cr7_det_receipt
+            (second,) = args.synthetic_metal_archive
+            (b,) = args.synthetic_metal_receipt
+            result = training_overlap.audit(
+                sys.stdin.buffer,
+                {training_sources.CR7: (first, a), training_sources.SYNTH: (second, b)},
+            )
+            if result["status"] != "REVIEW_REQUIRED":
+                code = 2
+        elif args.check == "benchmark":
+            from factoryvision.inference import training_benchmark as benchmark
+
+            (key,) = args.source
+            if args.run_recipe:
+                (digest,) = args.run_recipe
+                result = benchmark.run(key, digest)
+                if result["status"] != "MEASURED":
+                    code = 2
+            elif args.verify_stdin:
+                (digest,) = args.verify_stdin
+                result = benchmark.verify(sys.stdin.buffer, key, digest)
+            else:
+                result = benchmark.plan(key)
+        elif args.check == "foundation":
+            from factoryvision.inference import training_cpu, training_dataset
+
+            (key,) = args.source
+            (case,) = args.case or ["baseline"]
+            (digest,) = args.expected_sha256 or [None]
+            result = training_dataset.reproduce(key, case, digest)
+            if result["manifest"]["status"] == "HOLD":
+                code = 2
+            elif args.cpu_check:
+                result["cpu"] = training_cpu.check(key, result["manifest_sha256"])
+                if result["cpu"]["status"] != "REPRODUCED":
+                    code = 2
+        elif args.check == "training":
+            from factoryvision.inference import training_intake, training_overlap
+
+            if args.inventory_stdin:
+                if args.example or not args.source or not args.expected_sha256:
+                    raise ValueError("Incomplete request.")
+                (key,) = args.source
+                (expected,) = args.expected_sha256
+                result = training_intake.audit(sys.stdin.buffer, key, expected)
+                if result["result"] == "HOLD":
+                    code = 2
+            elif args.expected_sha256 or (args.source and args.example):
+                raise ValueError("Invalid request.")
+            elif args.example:
+                (case,) = args.example
+                result = (
+                    training_overlap.rehearse(case)
+                    if case in training_overlap.CASES
+                    else training_intake.rehearse(case)
+                )
+            elif args.source:
+                (key,) = args.source
+                result = training_sources.plan(key)
+            else:
+                result = [training_sources.plan(key) for key in training_sources.SOURCE_IDS]
         elif args.check == "integration":
             result = integration_drill.report()
         else:

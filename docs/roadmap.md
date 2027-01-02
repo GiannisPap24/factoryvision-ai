@@ -2,10 +2,11 @@
 
 ## Next work after V3.1
 
-**Status review · 2027-01-02 · [main at 8d95af8](https://github.com/GiannisPap24/factoryvision-ai/commit/8d95af8055347335693e768e894883dac416d04f).**
+**Status review · 2027-01-02 · [main at 6ed7bde](https://github.com/GiannisPap24/factoryvision-ai/commit/6ed7bdedd0aa611cbd36a5f5460697c36cd328f7).**
 The assisted manual workflow is in main through **Metal V1.10**. Its six
 companion tools are integrated. **V1 Final is open** for physical acceptance.
-The first use case is a suspected scratch on a flat matte aluminium part.
+The first use case is human reinspection of a suspected visible scratch.
+A flat matte aluminium plate is the design example. No actual part is selected.
 A human decides. No model, automatic rejection or production deployment is cleared.
 
 The [18 priorities](#p0--critical-prerequisites) retain the order agreed on
@@ -23,9 +24,10 @@ See [integration history](#integration-history) for the corresponding revisions.
 | [5E.1–5E.4](#local-implementation-checkpoint) | Capture, recipes, synthetic alignment and pre-shift tools merged. HP 320 trials covered refusal, unplug, restart and six-shot export. | The return readings in the exported series were outside baseline. Repeat under controlled exposure, then assess movement, focus and placement. |
 | [Metal V1.0–V1.10](#metal-surface-inspection) and [six upgrades](#engineering-upgrades-alongside-metal-v1) | Manual inspection through quality rules merged in #22. All six companion tools merged in #23. | Agree the [six site parameters](protocols/metal-scratch-review.md#what-to-decide-first) and verify real parts from two lots with quality staff. |
 | [5G.1–5G.11](#visual-defect-memory-5g15g9), [5H–5J](#5g--5h--5j--workflow-rehearsal-and-5i-review-times), 5K and 5L | Local case, traceability, review, dataset proposal and history workflows merged. Generated fixtures exercise the workflow. | Independent retrieval study, approved samples, scanners, reviewers, measured handling times and data custody. |
-| [5G.12–5G.13](#5g13-review-scope) | Backup and migration merged in #20, Recovery Status Center in #25. Two local series checked four process exits each. Recovery guidance updated locally. | Supervised recovery and transfer between two physical Windows PCs, reboot, custody and sign-off. |
-| [5F-A.2 / 5K](protocols/offline-readiness.md#aluminium-evidence-register) | Aluminium text review complete. The [register in Reports](dataset-builder.md#aluminium-evidence-register) and offline command share 13 open checks. Role filters and Greek or English PDF export are implemented locally. | Release identity, rights, custody, surface fit, acquisition groups, exposure and reference quality. **5F-B is blocked.** A supervised AI pilot requires separate acceptance. |
-| [5K.1](#5k1-multi-source-dataset-engine) | All ten steps implemented locally through the [Scientific Eligibility Report](dataset-builder.md#scientific-eligibility-report). | All five sources remain **NOT CLEARED** for each of three purposes. No real inputs admitted. Publication and scientific review remain separate. |
+| [5G.12–5G.13](#5g13-review-scope) | Backup and migration merged in #20, Recovery Status Center in #25. Two local series checked four process exits each. Recovery guidance merged in #26. | Supervised recovery and transfer between two physical Windows PCs, reboot, custody and sign-off. |
+| [5F-A.2 / 5K](protocols/offline-readiness.md#aluminium-evidence-register) | [Five public records reviewed](reproduction.md#first-use-source-decisions). The [Chukyo register in Reports](dataset-builder.md#aluminium-evidence-register) and the `aluminium` command share 13 open checks for Chukyo only. PR #26 added role filters and PDF export in Greek and English. | Release identity, rights, custody, surface fit, acquisition groups, exposure and reference quality. **5F-B is blocked.** A supervised AI pilot requires separate acceptance. |
+| [5K.1](#5k1-multi-source-dataset-engine) | All ten steps merged in #26 through the [Scientific Eligibility Report](dataset-builder.md#scientific-eligibility-report). | All five sources remain **NOT CLEARED** for each of three purposes. No real inputs admitted. |
+| [5K.2](#5k2-ai-training-foundation) | Local software covers coded custody, cross-source overlap, paired labels, generated builds and CPU batch comparisons. | No real files received. Site data, capacity under training load, GPU, experiments and model review remain open. 5F-B stays blocked. |
 | [6A.1–6A.20](#6a--local-synthetic-request-api--ready-for-local-review) and [6B](#station-maintenance--6c-6b-and-5k) | Synthetic API, diagnostic recovery, handoff simulations and process interruption checks merged. | Real-model admission, representative limits, protocol choice and supervised equipment acceptance. |
 | [Stability](#performance--stability-testing) | The one-minute, 30-minute and two-hour checks passed. The two-hour repeat after the #24 fix completed all 240 cycles. | Eight-hour check deferred. Representative workloads and trained-model performance remain unverified. |
 | [6C · Windows setup](#windows-installer-checkpoints) | Source installation preview merged in #23. The 6C.2 kit for #25 passed local preparation. | Verify it against an independently held record and test in a clean profile. Signing, lifecycle and distribution decisions remain open. |
@@ -61,8 +63,9 @@ work does not bypass a prerequisite. Later bundles are proposed.
 
 | Bundle | Related work | Smallest next action and completion evidence |
 |---|---|---|
-| 5K.1 software closeout | 01–03 source review, import and labels · 04–06 leakage, resolution and balance · 07–08 allocation and analytics · 09–10 recovery and eligibility | Local implementation complete. Review the combined checkpoint and CI evidence before authorizing a commit. Scientific admission remains separate. |
-| First use and data eligibility | Ranks 1–2 · 5F-A.2, 5K, 5F-C planning | Confirm the part and six site parameters. Resolve release, rights, acquisition, exposure, overlap and label evidence with the named owners. No new access or outreach without approval. |
+| 5K.1 software closeout | 01–03 source review, import and labels · 04–06 leakage, resolution and balance · 07–08 allocation and analytics · 09–10 recovery and eligibility | [PR #26](https://github.com/GiannisPap24/factoryvision-ai/pull/26) merged. [Main CI](https://github.com/GiannisPap24/factoryvision-ai/actions/runs/53233559271) passed. Scientific admission remains separate. |
+| [First use and data eligibility](protocols/first-use-eligibility.md) | Ranks 1–2 · 5F-A.2, 5K, 5F-C planning | Public text review and planning worksheet prepared. Actual part, six parameters, site responsibilities and release evidence are open. Contact and access need separate approval. |
+| [AI Training Foundation](#5k2-ai-training-foundation) | Alongside ranks 1–2 · 5K.2.1–10 | Review A, B and the CPU check together. Next, decide on one source and custody before receipt. Keep experiment approval and model integration separate. |
 | Capture and physical acceptance | Rank 3 · 5E.1–5E.4 and Metal V1 Final | Start with the attended fixed-target series, then verify pose, lighting, motion, reference and repeatability on approved parts from two lots. |
 | Independent studies | Ranks 4 and 8 · 5F-B and 5G.5 | Blocked pending eligibility and separate approval. Freeze separate protocols and groups for model validation and retrieval. Preserve independent readings and uncertainty for each claim. |
 | Installation and recovery | Ranks 5–6 and 11 · 5G.7, 5G.12–13, 6A.18–19 and 6C.2–4 | Check a clean Windows profile, then rehearse supervised recovery on a second PC. Require separate lifecycle and signing evidence before distribution. |
@@ -73,15 +76,19 @@ work does not bypass a prerequisite. Later bundles are proposed.
 
 ### Next actions without equipment
 
-The [5K.1 software bundle](#5k1-multi-source-dataset-engine) follows the
-6bd1be1 checkpoint locally. Review the complete change as one unit. The
-next proposed work is the first-use and eligibility bundle. The scientific
-decisions below still require evidence from the named owners.
+The [5K.1 software bundle](#5k1-multi-source-dataset-engine) is in main.
+The [first-use and eligibility worksheet](protocols/first-use-eligibility.md)
+and [source decisions](reproduction.md#first-use-source-decisions) cover
+planning only. The site and source questions can progress independently.
+No actual part or approved limits are available. No source has been admitted for
+development, calibration or independent evaluation. The [5K.2 exercise](dataset-builder.md#ai-training-foundation)
+can run without equipment or data. No email is needed for this exercise.
 
 | Order | Work | Smallest useful step | Completion evidence |
 |---|---|---|---|
-| 1 | [First-use description](protocols/metal-scratch-review.md#what-to-decide-first) | Product and quality owners describe a representative part, its finish, the inspected face and one permitted machining mark in words. | Document the agreed description privately. Keep unknowns open. No drawings or images are needed. |
-| 2 | [Aluminium evidence follow-up](reproduction.md#next-scientific-decision) | With separate authorization, clarify the Fraunhofer material conflict and ask each custodian for the revision, permitted use, finish and plate map. | Independently review the evidence for each source. A pointer alone cannot resolve a check. No outreach or data access has taken place. |
+| 1 | [First-use description](protocols/first-use-eligibility.md#the-first-conversation) | Product and quality owners fill P1–P4 privately. Leave the matte plate as a design example until then. | A representative part and revision, finish, inspected face and permitted mark agreed in words. No photos or drawings needed. |
+| 2 | [Source follow-up](protocols/first-use-eligibility.md#unsent-clarification-drafts) | With separate authorization, ask ITWM to reconcile the material and Chukyo to identify revision, terms, finish and plate groups. | A dated answer tied to the exact subset, followed by independent review of the [remaining gaps](protocols/first-use-eligibility.md#from-a-first-use-to-a-source-decision). No outreach or access yet. |
+| 3 | [Site decisions](protocols/first-use-eligibility.md#six-site-decisions) | Once P1–P4 are known, agree S1–S6 and [H1–H6](protocols/first-use-eligibility.md#supervised-use-remains-on-hold). | Owner and quality lead document limits, sampling, roles, permissions, stop and manual fallback. The pilot remains at rank 12. |
 
 The highest scientific priority is still rank 1. Review
 [attended checks](#attended-checks) before scheduling station work.
@@ -99,7 +106,7 @@ All five priorities carry a score of **10/10**.
 | Rank | Work and current status | Smallest next action | Evidence needed to close |
 |---|---|---|---|
 | 1 | [5F-A.2](reproduction.md#aluminium-plate-scratch-evidence) / [5K.1](#5k1-multi-source-dataset-engine) · Chukyo and Fraunhofer text reviews complete. Eligibility unresolved. | Resolve the material conflict. Identify exact releases, permitted use, finish and distinct plates. Map repeat views, sessions and lots. | Accepted rights, provenance, custody and retention. Independent review of group separation, exact and near duplicates, prior exposure and scratch references, including negatives and uncertain cases. Pixel claims require separate masks. |
-| 2 | [5F-C · First use case](protocols/metal-scratch-review.md) · Bench design and human authority selected. | Confirm one actual part, matte finish, inspected face and permitted surface mark with quality. Assign site roles. | Agree the [six parameters](protocols/metal-scratch-review.md#what-to-decide-first), sampling, error costs, review capacity, escalation, stop conditions and manual fallback. The pilot decision stays at rank 12. |
+| 2 | [5F-C · First use case](protocols/metal-scratch-review.md) · [Discovery worksheet](protocols/first-use-eligibility.md) prepared. No selected part or approved site limits. | Identify the actual part, material, finish, inspected face and permitted mark with quality. Assign site roles. | Agree the [six parameters](protocols/metal-scratch-review.md#what-to-decide-first), sampling, error costs, review capacity, escalation, stop conditions and manual fallback. The pilot decision stays at rank 12. |
 | 3 | 5E.1–5E.4 · Partial [HP 320 observations](#v3-workbench--local-review-2026-12-12). The exported series did not reproduce baseline on return. | Repeat one fixed-target lighting series with the operator, controlled exposure and recorded settling time. | Reproducible readings, physical blur and motion checks, validated pose, registration, recipes and pre-shift references. Record recovery, capture-to-decision time, retries and errors under the intended conditions. |
 | 4 | 5F-B · Independent model validation. **Blocked.** | After rank 1 and separate approval, freeze methods, thresholds, splits and acceptance criteria for the use case at rank 2. | Independent results for missed defects, false alarms, localization where supported, acquisition changes, out-of-distribution behavior and uncertainty. Require an independent review against the agreed criteria. |
 | 5 | 5G.7, [5G.12 and 5G.12.1](protocols/inspection-backup-v1.md), [5G.13](#5g13-review-scope) and 6A.18–19 · Synthetic access, restore and interrupted transfer checked locally. | Assign an administrator, supervisor and custodian for the supervised trials. | Verify attribution, history, product links, retention, recovery time and interrupted transfer under site conditions. Check new credentials, reboot and handover on a second physical PC. Exercise diagnostic recovery separately. Preserve the active station. |
@@ -319,16 +326,16 @@ records a material conflict. All five sources remain **NOT CLEARED**.
 
 | Step | Scope and state | Smallest useful action | Completion evidence |
 |---|---|---|---|
-| 5K.1.1 | Dataset Source Registry · implemented locally | Compare public records in Reports or run the offline `sources` command. | Five cited records, separate image and plate counts, 13 unresolved Fraunhofer checks, role restrictions and selection-only JSON. |
-| 5K.1.2 | [Bulk Dataset Import](dataset-builder.md#bulk-dataset-import) · implemented locally | Preview generated batches or select multiple generated files. Verify count, source, parent and view before confirmation. | Per-row explanations and whole-batch checks for limits, unknown files, invalid entries and repeated pixels. All or none of the records enter practice. The separate proposal builder excludes the sample pixels. |
-| 5K.1.3 | [Label Harmonization](dataset-builder.md#label-harmonization) · implemented locally | Compare fictional dictionaries 101 / A1 and 102 / B1, or review the imported views. | Mapping 1.0.0 preserves original labels, separates scratches, other defects, impurities, mixed cases, clear claims and unknowns. Filtered JSON keeps the review reasons. No automatic negatives or part decisions. |
-| 5K.1.4 | [Duplicate and Leakage Detection](dataset-builder.md#duplicate-and-leakage-detection) · implemented locally | Compare the generated gallery or confirmed practice views. Toggle grouping and inspect the JSON. | Nine links in 120 gallery pairs include copies, a crop, an illumination change, adjacent frames and both faces. Grouping reduces simulated crossings from five groups to zero. No real split or admission. |
-| 5K.1.5 | [Image Quality and Resolution Management](dataset-builder.md#image-quality-and-resolution-management) · implemented locally | Compare the generated 2448 × 2050 source, half resolution and native tiles. Remove a tile or offset the mask. | One parent, explicit scale and bounds, unique coverage, mask alignment and missing detail. Four native tiles preserve all 336 fine-line mask pixels. Reduction loses the line from the mask. The 2.5 MP proposal limit remains in force. |
-| 5K.1.6 | [Dataset Balancing](dataset-builder.md#dataset-balancing) · implemented locally | Compare two weighting strategies by defect, source, finish or origin. Add repeat views or review unassigned bulk counts. | Twelve development plates retain their probabilities across 18 and 22 views. Three groups stay on hold. Rare categories and per-view shares are explicit. Reference counts stay fixed. |
-| 5K.1.7 | [Development, calibration and independent evaluation](dataset-builder.md#practice-group-allocation) · implemented locally | Repair two conflicting group assignments, lock the practice plan and review its JSON. | Nine linked groups across 17 fictional views. Three stay excluded. One calibration reservation stays fixed. Only 20 of 243 drafts meet all role and review checks. No study assignment. |
-| 5K.1.8 | [Dataset Analytics Dashboard](dataset-builder.md#dataset-analytics-dashboard) · implemented locally | Filter the fictional ledger, a locked exercise or confirmed practice imports. Compare source counts with distinct plates. | 17 views, 11 plates, seven sessions, five lots, two unresolved groups and one variant. Shared plates count once. Unknown import metadata stays unavailable. Filtered JSON respects export permissions. |
-| 5K.1.9 | [Dataset Versioning and Reproducibility](dataset-builder.md#dataset-versioning-and-reproducibility) · implemented locally | Bind a new 5K version to source release, transform and mapping record codes. Reconstruct a selected manifest offline. | Generated three-version history reproduced byte for byte. Broken ancestry, changed rights or codes, expired history and missing receipts block recovery. No real study verified. |
-| 5K.1.10 | [Scientific Eligibility Report](dataset-builder.md#scientific-eligibility-report) · implemented locally | Review one proposed scratch study by public source and purpose in Reports or via the offline command. | Five sources × three purposes. Each view retains 13 source checks and one purpose check with references, owner and required evidence. Full PDF and JSON preserve blockers. No source admission or 5F-B approval. |
+| 5K.1.1 | Dataset Source Registry · merged in #26 | Compare public records in Reports or run the offline `sources` command. | Five cited records, separate image and plate counts, 13 unresolved Fraunhofer checks, role restrictions and selection-only JSON. |
+| 5K.1.2 | [Bulk Dataset Import](dataset-builder.md#bulk-dataset-import) · merged in #26 | Preview generated batches or select multiple generated files. Verify count, source, parent and view before confirmation. | Per-row explanations and whole-batch checks for limits, unknown files, invalid entries and repeated pixels. All or none of the records enter practice. The separate proposal builder excludes the sample pixels. |
+| 5K.1.3 | [Label Harmonization](dataset-builder.md#label-harmonization) · merged in #26 | Compare fictional dictionaries 101 / A1 and 102 / B1, or review the imported views. | Mapping 1.0.0 preserves original labels, separates scratches, other defects, impurities, mixed cases, clear claims and unknowns. Filtered JSON keeps the review reasons. No automatic negatives or part decisions. |
+| 5K.1.4 | [Duplicate and Leakage Detection](dataset-builder.md#duplicate-and-leakage-detection) · merged in #26 | Compare the generated gallery or confirmed practice views. Toggle grouping and inspect the JSON. | Nine links in 120 gallery pairs include copies, a crop, an illumination change, adjacent frames and both faces. Grouping reduces simulated crossings from five groups to zero. No real split or admission. |
+| 5K.1.5 | [Image Quality and Resolution Management](dataset-builder.md#image-quality-and-resolution-management) · merged in #26 | Compare the generated 2448 × 2050 source, half resolution and native tiles. Remove a tile or offset the mask. | One parent, explicit scale and bounds, unique coverage, mask alignment and missing detail. Four native tiles preserve all 336 fine-line mask pixels. Reduction loses the line from the mask. The 2.5 MP proposal limit remains in force. |
+| 5K.1.6 | [Dataset Balancing](dataset-builder.md#dataset-balancing) · merged in #26 | Compare two weighting strategies by defect, source, finish or origin. Add repeat views or review unassigned bulk counts. | Twelve development plates retain their probabilities across 18 and 22 views. Three groups stay on hold. Rare categories and per-view shares are explicit. Reference counts stay fixed. |
+| 5K.1.7 | [Development, calibration and independent evaluation](dataset-builder.md#practice-group-allocation) · merged in #26 | Repair two conflicting group assignments, lock the practice plan and review its JSON. | Nine linked groups across 17 fictional views. Three stay excluded. One calibration reservation stays fixed. Only 20 of 243 drafts meet all role and review checks. No study assignment. |
+| 5K.1.8 | [Dataset Analytics Dashboard](dataset-builder.md#dataset-analytics-dashboard) · merged in #26 | Filter the fictional ledger, a locked exercise or confirmed practice imports. Compare source counts with distinct plates. | 17 views, 11 plates, seven sessions, five lots, two unresolved groups and one variant. Shared plates count once. Unknown import metadata stays unavailable. Filtered JSON respects export permissions. |
+| 5K.1.9 | [Dataset Versioning and Reproducibility](dataset-builder.md#dataset-versioning-and-reproducibility) · merged in #26 | Bind a new 5K version to source release, transform and mapping record codes. Reconstruct a selected manifest offline. | Generated three-version history reproduced byte for byte. Broken ancestry, changed rights or codes, expired history and missing receipts block recovery. No real study verified. |
+| 5K.1.10 | [Scientific Eligibility Report](dataset-builder.md#scientific-eligibility-report) · merged in #26 | Review one proposed scratch study by public source and purpose in Reports or via the offline command. | Five sources × three purposes. Each view retains 13 source checks and one purpose check with references, owner and required evidence. Full PDF and JSON preserve blockers. No source admission or 5F-B approval. |
 
 If independently cleared later, assess Chukyo and real Fraunhofer data
 as development candidates. Keep synthetic illumination and water-stain
@@ -338,6 +345,47 @@ production defects and exclude generic Nattee boxes from scratch labels.
 Reserve previously unseen physical groups for calibration and a separately
 approved independent study. No source has been assigned to a split.
 Historical tests and prior development material keep their original status.
+
+#### 5K.2 AI Training Foundation
+
+**2027-01-02 · Development track alongside ranks 1–2.** Three bundles share
+the [source plan and checks](dataset-builder.md#ai-training-foundation).
+The goal is to learn whether a development method is worth investigating
+while a representative part is unavailable. The [first-use worksheet](protocols/first-use-eligibility.md)
+still governs the actual site question. Do not copy development evidence
+into an independent study. This track does not promote 5F-B, change the
+18 priorities or open data, training, GPU or model execution by default.
+
+| Bundle and step | Current scope | Next action and evidence needed |
+|---|---|---|
+| A · 5K.2.1 Development registry | Local · eight public descriptions. Two transfer routes, six review-only entries. | Confirm release, permitted purpose, attribution and custody for one source. Preserve synthetic, steel and aluminium as different domains. |
+| A · 5K.2.2 Controlled acquisition | Local · opt-in transfer routes and [receipt checks](dataset-builder.md#receipt-and-label-reconciliation) with a bound retention window. Manufactured streams only. | Obtain separate owner approval before any real access. Retain the receipt and an independent file comparison. Do not extract on receipt. |
+| A · 5K.2.3 Quality, duplicates and leakage | Local · generated quality checks, coded inventories and [cross-source groups](dataset-builder.md#cross-source-overlap). No real rows examined. | Reconcile an authorized inventory to its receipt, review quality, parent groups, related views and prior exposure across sources. Record exclusions and unresolved conflicts. |
+| B · 5K.2.4 Label harmonization | Local · two versioned profiles. Coded checks hold missing, unknown, mixed and conflicting labels. | Verify the actual release vocabulary and review policy. Preserve original classes and keep whole-image labels distinct from locations. |
+| B · 5K.2.5 YOLO annotations | Local · check class, pairing, decimal bounds, round trips, class counts and box totals on fabricated rows. | Review authorized pairs against their original geometry. A missing annotation needs review. No inferred masks or boxes. |
+| B · 5K.2.6 FactoryVision Training Dataset V1 | Local · [generated manifests](dataset-builder.md#generated-dataset-v1), group exclusions and independent digest comparison. No admitted dataset. | Resolve rights, exposure, lineage and label review for one source before a real build. Justify and approve any pooling separately. |
+| C · 5K.2.7 Environment and GPU readiness | Partial · pinned CPU checks and [generated batch comparison](dataset-builder.md#cpu-comparison) for sizes 2, 4 and 8. | Measure capacity for an approved recipe. An accelerator trial requires its own decision. No GPU or training evidence yet. |
+| C · 5K.2.8 Experimental training | Open · only the preprocessing rehearsal has a fixed recipe, stop rules and measured results. No training. | Freeze the recipe, resource budget and stop rule. Start with one admitted source and log the run and artifacts. No historic test reuse. |
+| C · 5K.2.9 Model comparison | Open · reproducible checks of CPU input timing reports only. No models compared. | Compare like tasks under a common development protocol. Report per-source errors, uncertainty and cost. Preserve unseen evaluation groups. |
+| C · 5K.2.10 Experimental integration | Proposed · separate model review required. | Verify identity, model card, unavailable state, opt-in and rollback. Keep supervised use, release and production decisions separate. |
+
+**Working order.** Review 5K.2.1–6, the CPU part of 5K.2.7 and the
+preprocessing rehearsal for 5K.2.8–9
+as one software delivery. The next data decision can cover one release,
+purpose, custodian, access scope, permitted checks and retention period
+together. Wait for a useful review window before starting quarantine.
+A transfer alone never authorizes extraction. After admission and resource
+review, plan 5K.2.8–9 together under one approved experimental protocol.
+Keep 5K.2.10 behind a separate model review.
+
+For classification
+consider [Synthetic Industrial Metal Surface Defects v2](https://www.kaggle.com/datasets/tatheerabbas/synthetic-industrial-metal-surface-defects).
+For localization consider [CR7-DET v1](https://zenodo.org/records/14264153)
+on cold-rolled steel separately. Public terms may be sufficient for the
+intended use without outreach. Seek clarification only where a missing
+answer affects that use. Neither candidate establishes scratch detection
+on real matte aluminium. No dataset, threshold, model or production
+decision was changed by this software milestone.
 
 #### Model Management Center
 
@@ -619,7 +667,7 @@ and representative timings remain open.
 The [metal scratch review](reproduction.md#metal-surface-scratch-eligibility)
 and [aluminium plate review](reproduction.md#aluminium-plate-scratch-evidence)
 use documentation only. The [Aluminium Evidence Register](protocols/offline-readiness.md#aluminium-evidence-register)
-is implemented locally for 5F-A.2 / 5K. The `aluminium` command lists the
+merged in #26 for 5F-A.2 / 5K. The `aluminium` command lists the
 source, observation, evidence gap and responsible role for each check.
 It distinguishes image counts from physical plates and leaves every
 check unverified even when all reference codes are supplied. The separate
@@ -1088,6 +1136,7 @@ Each had 13 optional ONNX skips. Coverage combines statements and branches.
 | [#23](https://github.com/GiannisPap24/factoryvision-ai/pull/23) | [917f2a7](https://github.com/GiannisPap24/factoryvision-ai/commit/917f2a702449348f0e8f74081a0ddc60a2c7f242) | Six companion tools, simulated handoff practice and 6C.1 source setup | [4,007](https://github.com/GiannisPap24/factoryvision-ai/actions/runs/53065591966) | 33,272 / 34,231 |
 | [#24](https://github.com/GiannisPap24/factoryvision-ai/pull/24) | [2f2ff20](https://github.com/GiannisPap24/factoryvision-ai/commit/2f2ff20d295b0dc38f0963656880bbaf8394aea3) | Disposable journals separate from retained history | [4,025](https://github.com/GiannisPap24/factoryvision-ai/actions/runs/53160246992) | 33,404 / 34,362 |
 | [#25](https://github.com/GiannisPap24/factoryvision-ai/pull/25) | [8d95af8](https://github.com/GiannisPap24/factoryvision-ai/commit/8d95af8055347335693e768e894883dac416d04f) | 5G.12.1 Recovery Status Center | [4,037](https://github.com/GiannisPap24/factoryvision-ai/actions/runs/53187306464) | 33,674 / 34,644 |
+| [#26](https://github.com/GiannisPap24/factoryvision-ai/pull/26) | [6ed7bde](https://github.com/GiannisPap24/factoryvision-ai/commit/6ed7bdedd0aa611cbd36a5f5460697c36cd328f7) | Migration guidance, aluminium register and 5K.1 through scientific eligibility | [4,248](https://github.com/GiannisPap24/factoryvision-ai/actions/runs/53233559271) | 36,625 / 37,612 |
 
 The [two-hour stability observations](#performance--stability-testing) and
 [local migration checks](#5g13-review-scope) were separate Windows exercises.

@@ -20,6 +20,7 @@ from factoryvision.app import (
     language,
     manual_ui,
     shift_ui,
+    training_ui,
 )
 from factoryvision.app import dataset_manager_ui as panel
 from factoryvision.app.localized import st
@@ -376,6 +377,8 @@ def reports(root):
                 panel.review_version(root)
             elif task == panel.ALUMINIUM:
                 aluminium_ui.render(root)
+            elif task == panel.TRAINING:
+                training_ui.render(root)
             elif task == panel.SOURCES:
                 primary = dataset_sources_ui.render(root)
                 st.button(

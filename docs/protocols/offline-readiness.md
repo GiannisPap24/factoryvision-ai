@@ -18,6 +18,103 @@ python -I -B -m factoryvision.readiness integration
 python -I -B -m factoryvision.readiness station
 ```
 
+## Training preparation
+
+The [5K.2 development registry](../dataset-builder.md#ai-training-foundation)
+adds three records alongside the five existing screens. Inspect all eight
+with `training`, select one plan or run a separate generated example.
+
+```powershell
+python -I -B -m factoryvision.readiness training --source cr7-det
+python -I -B -m factoryvision.readiness training --source synthetic-metal
+python -I -B -m factoryvision.readiness training --example grouped
+python -I -B -m factoryvision.readiness training --example crossing
+python -I -B -m factoryvision.readiness training --example quality
+python -I -B -m factoryvision.readiness training --example separate
+python -I -B -m factoryvision.readiness training --example bridge
+```
+
+A successful rehearsal returns zero even if it demonstrates a hold.
+For a [coded inventory](../dataset-builder.md#coded-inventory) use
+`training --source` with the selected release key, `--inventory-stdin`
+and `--expected-sha256` followed by the separate archive digest. Supply
+only UTF-8 inventory JSON on standard input. A mismatch or hold returns
+2. Zero means human review is still required. This command never reads
+archive contents, saves data or authorizes use.
+
+Use `foundation` to rebuild [generated Dataset V1](../dataset-builder.md#generated-dataset-v1)
+for one profile. No archive, manifest input, path or credentials are needed.
+
+```powershell
+python -I -B -m factoryvision.readiness foundation --source cr7-det --cpu-check
+python -I -B -m factoryvision.readiness foundation --source synthetic-metal
+python -I -B -m factoryvision.readiness foundation --source cr7-det --case annotations
+python -I -B -m factoryvision.readiness foundation --source synthetic-metal --case leakage
+```
+
+The default case is `baseline`. A successful rebuild returns zero and
+still requires review. The last two examples intentionally return 2
+and skip CPU work. A digest mismatch, invalid choice or unavailable
+requested CPU check also returns 2.
+
+For comparison, repeat with the same profile and case and pass
+`--expected-sha256` followed by the separately retained `manifest_sha256`.
+This value covers only the embedded `manifest` in compact JSON with sorted
+keys, ASCII escaping and no extra whitespace. Keep the archive receipt
+digest separate. The optional CPU report checks pinned package versions
+and compares two normalized float32 batches of shape 8 × 3 × 256 × 256.
+The 6 MiB figure measures the final tensor, excluding process overhead.
+
+### Custody and overlap
+
+These are checks of declarations. Neither command reads archive bytes,
+grants permission, examines images nor disposes of a file. Use only after
+the corresponding approval. Digest arguments use 64 lowercase hex characters.
+Supply one bounded UTF-8 JSON object on standard input, with no shell
+interpolation of its contents. Do not pass names or file paths.
+
+- Use `custody --stdin` with `--source`, `--archive-sha256`,
+  `--receipt-sha256` and `--retain-days`. Each takes one value. Match
+  the recorded duration exactly. Use a [receipt or paired packet](../dataset-builder.md#receipt-and-label-reconciliation).
+  A receipt-only check omits `reconciliation`. A full check returns
+  aggregate issues, annotation counts for the retained rows and a review
+  digest that binds the receipt and reviewed records.
+- Use `overlap --stdin` with `--cr7-det-archive`, `--cr7-det-receipt`,
+  `--synthetic-metal-archive` and `--synthetic-metal-receipt`. Supply the
+  respective digest for each. The two archive digests must differ.
+  The input has exactly `schema` (`fv-training-overlap-v1`), `cr7-det`,
+  `synthetic-metal` and `links`. Each source object contains only
+  `receipt` and `inventory`. Use null for unknown links, an empty list
+  after a completed review with no known links, or up to 20,000 distinct
+  objects like `{"cr7-det":2,"synthetic-metal":10,"kind":"derivative"}`.
+  Reference existing row IDs. The other kinds are `parent`, `capture`
+  and `visual`. The limit for the entire input is 8 MiB.
+  Read the [interpretation limits](../dataset-builder.md#cross-source-overlap).
+
+Both commands return zero only for `REVIEW_REQUIRED`. Holds, invalid
+inputs, expired receipts and clock conflicts return 2. A failed comparison
+must never be used to claim two sets are independent.
+
+### CPU comparison
+
+Generate and inspect a recipe first. The following example uses only
+locally drawn inputs and the [fixed timing protocol](../dataset-builder.md#cpu-comparison).
+Use `synthetic-metal` for the other profile, with its own recipe.
+
+```powershell
+python -I -B -m factoryvision.readiness benchmark --source cr7-det
+```
+
+Repeat with `--run-recipe` followed by the printed `recipe_sha256` to
+measure. Keep the report JSON and separately retain `report_sha256`.
+It covers the canonical report except the digest field itself.
+To check the saved JSON, use the same profile with `--verify-stdin`
+followed by that separate report digest and supply the report on standard
+input (UTF-8, at most 32 KiB). Verification rebuilds the recipe, compares
+the reference pixels and recalculates summaries from the samples. A match
+does not attest the origin of the samples or repeat the timing. A stopped
+run or failed comparison returns 2.
+
 ## Dataset Source Registry
 
 Use `sources` for the whole [5K.1.1 registry](../dataset-builder.md#dataset-source-registry).
@@ -242,6 +339,10 @@ and document recovery and reapproval. Model drift requires a separate study.
 No command authorizes production or commercial use.
 
 ## Σύντομος οδηγός
+
+* Το `training` παρουσιάζει οκτώ πηγές για ανάπτυξη. Η εντολή
+  `training --example crossing` δοκιμάζει διαρροή με συνθετικές εικόνες.
+  Δεν εκτελείται λήψη, εκπαίδευση ή έγκριση δεδομένων.
 
 * Το `sources` συγκρίνει πέντε δημόσιες περιγραφές χωρίς σύνδεση.
   Με `--source fraunhofer` βλέπεις τις 13 εκκρεμότητες του Fraunhofer.

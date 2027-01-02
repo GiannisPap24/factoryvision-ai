@@ -26,6 +26,11 @@ training, pilot or equipment connection.
 
 ## What to decide first
 
+**2027-01-02.** The [first-use worksheet](first-use-eligibility.md)
+records the current decision. No representative part or site limits are
+available. Use P1–P4 first, then S1–S6 for the six questions below and
+H1–H6 for responsibility, permissions and manual fallback.
+
 Start with a description of a representative part, the inspected face and
 one permitted mark. No photo is needed. Keep identifiers, drawings, prices
 and supporting records outside this public document.
@@ -414,6 +419,10 @@ MetalParts και το προφίλ επίπεδης πλάκας ματ αλο�
 ανεξάρτητη ετικέτα αξιολόγησης του μοντέλου.
 
 ### Φύλλο προετοιμασίας με τον υπεύθυνο ποιότητας
+
+Ξεκινήστε με τις [τέσσερις γραπτές απαντήσεις](first-use-eligibility.md#πρώτη-συζήτηση-με-την-ποιότητα).
+Η ματ πλάκα είναι παράδειγμα σχεδιασμού. Δεν έχουν επιλεγεί πραγματικό
+εξάρτημα ή εγκεκριμένα όρια.
 
 | Τι χρειάζεται να συμφωνηθεί | Κατάσταση |
 |---|---|
