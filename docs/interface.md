@@ -361,6 +361,84 @@ tasks clears pending work.
   Check access, permitted retention and evidence with the custodian first.
   Only new images can be added. Changing a group's destination requires
   a separate rights check and clears final confirmation.
+- **Aluminium Evidence Register** (**Μητρώο τεκμηρίων αλουμινίου**) opens
+  the [13 outstanding checks](dataset-builder.md#aluminium-evidence-register).
+  Select **Responsible role** (**Υπεύθυνος ρόλος**) and expand a check
+  to see what is missing, what is known and the source. **Download report
+  (PDF)** (**Λήψη αναφοράς (PDF)**) includes all checks matching the filter
+  in the current language, even when collapsed.
+- The searchable **Dataset task** (**Εργασία συνόλου δεδομένων**) picker
+  keeps the proposal tools and lists the ten 5K.1 steps in order. A line
+  under it identifies the step and scope. Changing tasks clears the draft
+  and practice state. **Check primary source eligibility** carries only the
+  public primary source into step 10.
+- **Dataset Source Registry** (**Μητρώο πηγών δεδομένων**) compares
+  [five public descriptions](dataset-builder.md#dataset-source-registry).
+  Choose **Primary source** (**Κύρια πηγή**) and optionally **Compare with**
+  (**Σύγκριση με**). Selecting Fraunhofer exposes its 13 open checks.
+  **Download source review (JSON)** (**Λήψη ελέγχου πηγών (JSON)**) saves
+  only the selected public records in English. No files are imported.
+- **Bulk Dataset Import** (**Μαζική εισαγωγή δεδομένων**) rehearses
+  [whole batches of generated files](dataset-builder.md#bulk-dataset-import).
+  Try **Batch with errors** (**Παρτίδα με σφάλματα**). For manual selection
+  enter **Expected file count** (**Αναμενόμενο πλήθος αρχείων**) first.
+  Only a complete, valid batch can add metadata to this practice session.
+- **Label Harmonization** (**Εναρμόνιση ετικετών**) shows the
+  [original labels and common categories](dataset-builder.md#label-harmonization)
+  of twelve fictional views. Use **Review imported labels** (**Έλεγχος
+  ετικετών εισαγωγής**) inside a completed bulk exercise for just that
+  session. **Only views needing review** (**Μόνο λήψεις προς έλεγχο**)
+  filters both the list and the JSON. Original codes and wording remain
+  unchanged in Greek. All decisions about parts remain with people.
+- **Duplicate and Leakage Detection** (**Έλεγχος διπλοτύπων και διαρροής
+  δεδομένων**) compares [synthetic pairs](dataset-builder.md#duplicate-and-leakage-detection).
+  Check both images and their provenance. **Keep linked views together**
+  (**Διατήρηση συνδεδεμένων λήψεων στο ίδιο υποσύνολο**) compares
+  hypothetical layouts. **Check imported views for leakage** (**Έλεγχος
+  διαρροής στις εισαγόμενες λήψεις**) limits the exercise to the current
+  confirmed practice import. A JSON download covers all groups in that
+  exercise. It grants no study access or split assignment.
+- **Image Quality and Resolution Management** (**Ποιότητα και ανάλυση
+  εικόνων**) compares a [generated 5 MP plate](dataset-builder.md#image-quality-and-resolution-management)
+  with a smaller frame and four overlapping tiles. Use **Included tiles**
+  (**Επιλεγμένα τμήματα**) to test incomplete coverage. **Simulate a
+  one-pixel mask shift** (**Δοκιμαστική μετατόπιση της μάσκας κατά ένα
+  pixel**) checks mask alignment. The JSON describes the active exercise
+  in source pixels. Physical dimensions and study approval stay unavailable.
+- **Dataset Balancing** (**Εξισορρόπηση δεδομένων**) compares
+  [plate counts and proposed weights](dataset-builder.md#dataset-balancing)
+  by defect, source, finish or origin. **Add four repeat views of P01**
+  (**Προσθήκη τεσσάρων επαναληπτικών λήψεων της P01**) divides the same
+  plate probability among more views. Calibration and evaluation counts
+  stay fixed. In a completed bulk exercise **Check imported plate counts**
+  (**Έλεγχος πλήθους εισαγόμενων πλακών**) reports only counts and holds.
+- **Development, Calibration & Independent Evaluation** (**Ανάπτυξη,
+  βαθμονόμηση και ανεξάρτητη αξιολόγηση**) opens the
+  [group exercise](dataset-builder.md#practice-group-allocation).
+  Select **Development** for V01–V04 and **Calibration** for V09
+  or choose **Load a valid example** (**Φόρτωση έγκυρου παραδείγματος**).
+  Review the reserved and excluded groups. **Lock practice plan**
+  (**Κλείδωμα δοκιμαστικού σχεδίου**) freezes this session's choices
+  and enables a JSON receipt. The exercise never assigns imported data.
+- **Dataset Analytics Dashboard** (**Πίνακας ανάλυσης δεδομένων**)
+  opens the [fixed example](dataset-builder.md#dataset-analytics-dashboard).
+  To inspect your own exercise without clearing it, select **Show locked
+  plan analytics** (**Ανάλυση κλειδωμένου σχεδίου**) beside the lock or
+  **Show import analytics** (**Ανάλυση εισαγωγής**) after confirming a
+  generated batch. **Inspect selected records** (**Προβολή επιλεγμένων
+  εγγραφών**) shows the rows behind the counts. **Reset analytics filters**
+  (**Επαναφορά φίλτρων ανάλυσης**) restores all rows in the current exercise.
+- **Dataset Versioning & Reproducibility** (**Εκδόσεις και αναπαραγωγή
+  δεδομένων**) opens a [six-view rehearsal](dataset-builder.md#dataset-versioning-and-reproducibility).
+  **Record new provenance** (**Νέα καταγραφή προέλευσης**) issues a
+  separate record for a newly approved version. **Reproduce a version**
+  (**Αναπαραγωγή έκδοσης**) checks the selected version against the
+  custodian's receipts. Recovered JSON contains private thumbnails.
+- **Scientific Eligibility Report** (**Αναφορά επιστημονικής καταλληλότητας**)
+  opens the [public evidence review](dataset-builder.md#scientific-eligibility-report).
+  Choose **Source** (**Πηγή**) and **Study purpose** (**Σκοπός χρήσης**).
+  **Responsible role** (**Υπεύθυνος ρόλος**) filters the screen. Each PDF
+  or JSON includes all 14 checks for the selected source and purpose.
 
 ## Model Management Center
 

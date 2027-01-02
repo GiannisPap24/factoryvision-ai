@@ -22,7 +22,7 @@ from factoryvision.inference import dataset_builder as ds
 def open_task(at, task):
     at.run().selectbox("workspace_page").set_value("Reports").run()
     at.radio("fv_reports_area").set_value("Research").run()
-    at.radio(panel.TASK).set_value(task).run()
+    at.selectbox(panel.TASK).set_value(task).run()
     assert not at.exception and any(h.value == "AI Dataset Manager" for h in at.subheader)
 
 
@@ -78,7 +78,7 @@ def test_examples_isolated_reset_and_guard(source_app, monkeypatch):
     assert work not in at.session_state and not split_cards(at)
     assert not at.file_uploader and not buttons(at)
     at.selectbox(scenario).set_value(practice.CLEAN).run()
-    at.radio(panel.TASK).set_value(panel.BUILD).run()
+    at.selectbox(panel.TASK).set_value(panel.BUILD).run()
     assert work not in at.session_state and "fv_dataset_draft" not in at.session_state
     assert not split_cards(at) and not at.file_uploader and not at.exception
 
@@ -108,7 +108,7 @@ def test_move_requires_rights_invalidates_approval_and_preserves_pending_entry(s
     assert find(at.file_uploader, "New approved image").value.getvalue() == pending
     assert find(at.selectbox, "Defect type").value == "Scratch"
     assert at.session_state["fv_dataset_draft"][2][0].record.split == ds.DEV
-    at.radio(panel.TASK).set_value(panel.PRACTISE).run()
+    at.selectbox(panel.TASK).set_value(panel.PRACTISE).run()
     assert "fv_dataset_draft" not in at.session_state
     assert not at.file_uploader and not buttons(at)
 
@@ -206,5 +206,5 @@ def test_operator_cannot_enter_and_logout_clears_exercise(source_app, station):
     sign_in(at, "operator", password)
     at.selectbox("workspace_page").set_value("Reports").run()
     at.radio("fv_reports_area").set_value("Research").run()
-    assert not at.exception and not any(w.key == panel.TASK for w in at.radio)
+    assert not at.exception and not any(w.key == panel.TASK for w in at.selectbox)
     assert not any(h.value == "AI Dataset Manager" for h in at.subheader)

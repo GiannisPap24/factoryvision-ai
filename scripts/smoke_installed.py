@@ -21,10 +21,19 @@ from streamlit.testing.v1 import AppTest
 
 import factoryvision
 from factoryvision import readiness, release_pair
-from factoryvision.app import ui
+from factoryvision.app import dataset_versioning_example as version_example
+from factoryvision.app import eligibility_report, ui
 from factoryvision.app.typography import font_styles
 from factoryvision.demo import NOTICE, build_demo, csv_bytes, json_bytes
 from factoryvision.inference import (
+    dataset_allocation,
+    dataset_analytics,
+    dataset_balancing,
+    dataset_builder,
+    dataset_import,
+    dataset_labels,
+    dataset_leakage,
+    dataset_resolution,
     defect_memory,
     history_export,
     inspection_history,
@@ -105,6 +114,84 @@ if len(sys.argv) > 1:
     assert release.baseline == profile["baseline_id"], "Wheel and installation disagree."
     print("PASS: release comparison accepted the wheel and matched the fresh installation.")
 assert offline_report("evidence")["document_status"] == "GAPS"
+aluminium = offline_report("aluminium")
+assert aluminium["schema"] == "aluminium-evidence-report-v1"
+assert aluminium["eligibility"] == "NOT CLEARED" and aluminium["evaluation_allowed"] is False
+registry = offline_report("sources")
+assert registry["schema"] == "dataset-source-registry-v1"
+assert len(registry["sources"]["fraunhofer"]["checks"]) == 13
+assert registry["mixing_allowed"] is False and registry["evaluation_allowed"] is False
+examples = dataset_import.example(dataset_import.FIRST)
+ledger = dataset_import.import_session(examples)
+assert len(ledger) == 6 and not dataset_import.preview(examples, ledger).ready
+assert not dataset_import.preview(dataset_import.example(dataset_import.MIXED)).ready
+print("PASS: generated batch metadata, repeats and rejected batch in isolation.")
+labels = dataset_labels.report(tuple(entry.sample for entry in ledger))
+assert labels["summary"]["views"] == 6 and labels["summary"]["label_review_required"] == 2
+assert labels["rows"][0]["category"] == "scratch" and labels["rows"][3]["category"] == "impurity"
+assert all(row["scratch_negative"] is None for row in labels["rows"])
+assert not labels["study_admission_allowed"]
+print("PASS: versioned practice label mapping on the imported subset.")
+overlap, _ = dataset_leakage.inspect(tuple(entry.sample for entry in ledger))
+assert overlap["summary"]["conflicting_groups"] == 2 and len(overlap["rows"]) == 6
+gallery, _ = dataset_leakage.inspect()
+kept, _ = dataset_leakage.inspect(grouped=True)
+assert gallery["layout_status"] == "blocked" and gallery["summary"]["conflicting_groups"] == 5
+assert gallery["links"] == kept["links"] and kept["summary"]["cross_source_pairs"] == 5
+assert not kept["summary"]["conflicting_groups"] and not kept["split_assignment_allowed"]
+print("PASS: synthetic leakage links, blocked crossings and isolated practice groups.")
+tiles, _ = dataset_resolution.inspect("tiles")
+half, _ = dataset_resolution.inspect("half")
+assert not tiles["source"]["within_dimension_limit"] and tiles["pixel_limit"] == 2_500_000
+assert tiles["coverage"]["unique_source_pixels"] == 5_018_400 and not tiles["flags"]
+assert len(tiles["views"]) == 4 and tiles["marks"]["fine"]["retained_pixels"] == 336
+assert half["marks"]["fine"]["lost_in_covered_area"] == 336
+assert half["flags"] == ["changed_detail"] and not half["study_admission_allowed"]
+print("PASS: generated resolution limits, complete tile coverage and lost fine detail.")
+balance = dataset_balancing.report()
+repeated = dataset_balancing.report(repeats=True)
+assert balance["development"]["eligible_plates"] == 12
+assert repeated["development"]["eligible_views"] == 22
+assert repeated["evaluation"] == balance["evaluation"]
+assert (
+    repeated["development"]["weighted"][0]["probability"]
+    == (balance["development"]["weighted"][0]["probability"])
+)
+unassigned = dataset_balancing.imported(tuple(entry.sample for entry in ledger))
+assert unassigned["distinct_plates"] == 4 and not unassigned["weights_available"]
+print("PASS: development plate weights, repeat invariance and unassigned practice imports.")
+assert dataset_allocation.report(dataset_allocation.draft())["conflicts"] == ["V01", "V09"]
+receipt = dataset_allocation.locked(dataset_allocation.lock(dataset_allocation.example()))
+allocation = receipt["plan"]
+assert allocation["counts"][dataset_allocation.HOLD] == {"groups": 3, "plates": 4, "views": 5}
+assert allocation["layout"]["V01"] == allocation["layout"]["V04"] == "Development"
+assert not allocation["evaluation_allowed"]
+assert not dataset_allocation.imported(tuple(entry.sample for entry in ledger))["can_lock"]
+print("PASS: practice group lock, exclusions and independent evaluation restrictions.")
+analytics = dataset_analytics.locked(dataset_allocation.lock(dataset_allocation.example())).report()
+assert analytics["allocation_sha256"] == receipt["plan_sha256"]
+assert analytics["shared_plates"] == [7, 10] and analytics["totals"]["plates"] == 11
+assert analytics["totals"]["variant_views"] == 1 and not analytics["evaluation_allowed"]
+subset = dataset_analytics.imported(tuple(entry.sample for entry in ledger)).report()
+assert subset["totals"]["plates"] == 4 and subset["totals"]["sessions"] is None
+print("PASS: practice analytics reconcile distinct plates and preserve unknown import counts.")
+assert version_example.rehearse(version_example.CLEAN)[-1].total == 6
+try:
+    version_example.rehearse(version_example.MAPPING)
+except dataset_builder.Rejected:
+    pass
+else:
+    raise AssertionError("A changed label mapping must block recovery.")
+print("PASS: offline version replay detects changed mapping records.")
+with redirect_stdout(io.StringIO()) as eligibility_output:
+    assert (
+        readiness.main(["eligibility", "--source", "fraunhofer", "--purpose", "calibration"]) == 0
+    )
+eligibility = json.loads(eligibility_output.getvalue())
+assert eligibility["decision"] == "NOT CLEARED" and eligibility["open_checks"] == 14
+assert not eligibility["5f_b_allowed"] and not eligibility["calibration_allowed"]
+assert eligibility_report.render("chukyo", "development", greek=True).startswith(b"%PDF-")
+print("PASS: installed scientific eligibility report keeps source admission blocked.")
 assert len(offline_report("integration")["scenarios"]) == 4
 # Start via the installed entry point so Windows spawn imports just the worker.
 recovery = subprocess.run(

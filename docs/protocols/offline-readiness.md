@@ -9,16 +9,131 @@ its intended report. Check the status inside it. Exit 2 means invalid input,
 a failed check or an unavailable comparison.
 
 ```powershell
+python -I -B -m factoryvision.readiness sources
+python -I -B -m factoryvision.readiness aluminium
+python -I -B -m factoryvision.readiness aluminium --template
 python -I -B -m factoryvision.readiness evidence
 python -I -B -m factoryvision.readiness evidence --template
 python -I -B -m factoryvision.readiness integration
 python -I -B -m factoryvision.readiness station
 ```
 
+## Dataset Source Registry
+
+Use `sources` for the whole [5K.1.1 registry](../dataset-builder.md#dataset-source-registry).
+Repeat `--source` to select distinct records. The CLI sorts JSON keys.
+The exact keys are
+`fraunhofer`, `chukyo`, `scratchv2`, `kolektor` and `nattee`.
+
+```powershell
+python -I -B -m factoryvision.readiness sources --source fraunhofer --source chukyo
+```
+
+The command reads built-in metadata only. It accepts no document references,
+file inputs or URLs. A duplicate or unknown key fails with exit 2. A valid
+`dataset-source-registry-v1` report returns exit 0 even when every source
+is **NOT CLEARED**. Check the review date and citations. A null count is
+unknown. The flags for access, import, mixing, training, evaluation and
+deployment stay false. Fraunhofer includes [13 open checks](../reproduction.md#fraunhofer-aluminum-plates-dual-dataset).
+The separate `aluminium` command still concerns Chukyo only.
+
+## Scientific eligibility report
+
+Use the [5K.1.10 report](../dataset-builder.md#scientific-eligibility-report)
+for the proposed FactoryVision Multi-Source Dataset V1 scratch study.
+Choose exactly one [registry key](#dataset-source-registry) and one of
+`development`, `calibration` or `independent_evaluation`.
+
+```powershell
+python -I -B -m factoryvision.readiness eligibility --source fraunhofer --purpose independent_evaluation
+```
+
+Exit 0 means the public report was generated. Inspect `decision`,
+`open_checks` and `checks`. Each check gives an owner, evidence references
+and a missing requirement. All 15 combinations return **NOT CLEARED**.
+Invalid, repeated or absent options fail with exit 2 and a generic message.
+There is no file, private evidence, network or approval input.
+
+## Aluminium evidence register
+
+**5F-A.2 / 5K · NOT CLEARED.** The `aluminium` command indexes the
+[2026-12-30 text review](../reproduction.md#aluminium-plate-scratch-evidence)
+of Chukyo University's *Texture Image Dataset with Text of Defect Aspect*,
+subset `aluminum`. The date identifies the review. The collection revision
+remains unknown. Source links are citations only. The command does not
+retrieve, open or authenticate them.
+
+The [AI Dataset Manager](../dataset-builder.md#aluminium-evidence-register)
+uses the same checklist and optional JSON template. Its role-filtered
+PDF is a reading copy. Use the original template for the command.
+
+**Τι μετράμε.** Μία φυσική πλάκα στην αρχική επιθεώρηση της συμφωνημένης
+όψης. Το ερώτημα είναι αν χρειάζεται ανθρώπινος επανέλεγχος. Οι 1.296
+εικόνες που δηλώνει το εργαστήριο δεν δίνουν πλήθος ανεξάρτητων πλακών.
+Οι 324 εικόνες της κατηγορίας «γρατζουνιά» δεν τεκμηριώνουν 324 υποθέσεις
+που χρειάζονται επανέλεγχο. Η αδυναμία αξιολόγησης παραμένει ξεχωριστή
+έκβαση. Κάθε γραμμή δείχνει την πηγή, τι γνωρίζουμε, τι λείπει και ποιος
+μπορεί να το επιβεβαιώσει. Η συμπλήρωση κωδικού δεν κλείνει την εκκρεμότητα.
+
+Count one plate once for initial referral on the specified face. Link
+retakes, additional views, crops and later repair views. Keep
+[unable to assess](metal-scratch-review.md#three-inspection-outcomes)
+distinct from no visible scratch. The laboratory describes four classes
+with 324 images each. Neither a normal label nor another defect class
+establishes a reviewed scratch negative. Keep captions out of image inputs.
+
+### Reading the checklist
+
+Each key in `checks` has a `source`, a recorded observation (`known`), the
+evidence still `needed` and an `owner` role. The source supports the
+observation. Every outstanding check remains `UNVERIFIED`.
+
+| Evidence to reconcile | Checklist keys | Who can supply or assess it |
+|---|---|---|
+| Revision, inventory, permitted purpose, custody, retention and deletion | `release_inventory`, `use_rights`, `custody` | Custodian, rights holder and data owner |
+| Actual face and finish, permitted marks, defect origin, lighting, scale and visibility after resizing | `part_and_face`, `acquisition` | Quality and acquisition leads |
+| Unique plate counts, parent frames, retakes, neighbouring crops, sessions, lots and allocation | `physical_plates`, `sessions_and_lots` | Custodian |
+| Dated declarations from everyone involved in selecting methods, thresholds and other decisions | `prior_exposure` | Study owner |
+| Linked acquisition groups and derivatives across development, calibration and observed tests, plus separately authorized exact and near-duplicate review | `group_separation`, `duplicate_review` | Independent reviewer |
+| Label instructions, independent readings, negatives, mixed and uncertain cases, disagreement resolution | `label_protocol`, `reference_cases`, `adjudication` | Annotation lead and independent reviewer |
+
+Different collection names or hashes cannot establish independence.
+The [historical tests](../reproduction.md#dataset-eligibility-dossier)
+remain observed. A separate `scratch_pixel_masks` note identifies evidence
+needed for a future localization claim. Pixel localization, severity,
+automatic acceptance and rejection are outside this referral question.
+
+### Recording document references
+
+Use the blank `aluminium --template` for a private checklist. Leave
+`schema`, `candidate`, `dossier_date` and the reference keys unchanged.
+For each document use `null` if missing or an integer code from 1 to
+999999999. Keep the codebook and supporting material separately. Never
+include names, paths, URLs, image data, labels or free text in the input.
+This example uses one invented pointer in memory.
+
+```powershell
+$register = python -I -B -m factoryvision.readiness aluminium --template | ConvertFrom-Json
+$register.references.physical_plates = 42
+$register | ConvertTo-Json -Compress | python -I -B -m factoryvision.readiness aluminium --stdin
+```
+
+The command accepts one UTF-8 JSON object without a BOM, up to 16 KiB.
+It writes no files. The example changes only `reference_supplied` for
+`physical_plates`. The report omits codes and keeps `distinct_plates` and
+`release` null. Even a complete set of pointers leaves `GAPS` and
+`NOT CLEARED`. The register cannot authenticate evidence, verify groups,
+import a [5K proposal](../dataset-builder.md), grant access or start 5F-B.
+
+First, quality staff can describe the [representative face and an acceptable
+mark](metal-scratch-review.md#what-to-decide-first) without a photo.
+A later text-only request for the exact revision, rights, finish and
+plate-to-view counts needs separate approval. No request has been sent.
+
 ## 5F-A evidence triage
 
 **Scope warning.** The `evidence` command accepts only the documented Cashew
-release. Use the [metal scratch dossier](../reproduction.md#metal-surface-scratch-eligibility)
+release. Use the [aluminium register](#aluminium-evidence-register)
 for the first use case. Do not enter metal part records as Cashew or interpret
 a Cashew report as evidence for another product.
 
@@ -127,6 +242,10 @@ and document recovery and reapproval. Model drift requires a separate study.
 No command authorizes production or commercial use.
 
 ## Σύντομος οδηγός
+
+* Το `sources` συγκρίνει πέντε δημόσιες περιγραφές χωρίς σύνδεση.
+  Με `--source fraunhofer` βλέπεις τις 13 εκκρεμότητες του Fraunhofer.
+  Η έκδοση αναφοράς δεν παρέχει άδεια χρήσης ή ανάμειξης των δεδομένων.
 
 * Το `evidence` καλύπτει μόνο τη συγκεκριμένη συλλογή Cashew. Ξεκινά με κενό
   μητρώο και αναφέρει τα κενά και τους αρμόδιους. Για τη γρατζουνιά σε μέταλλο

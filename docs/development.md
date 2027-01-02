@@ -108,10 +108,10 @@ ignored verification environments and builds. Review those before deleting them.
 ## Offline evidence, integration and station checks
 
 ```powershell
-.venv-31410/Scripts/python.exe -B -m pytest -q tests/test_offline_readiness.py tests/test_handoff_simulation.py tests/test_station_check.py
+.venv-31410/Scripts/python.exe -B -m pytest -q tests/test_aluminium_evidence.py tests/test_offline_readiness.py tests/test_handoff_simulation.py tests/test_station_check.py
 ```
 
-See the [three offline commands and their limits](protocols/offline-readiness.md).
+See the [offline commands and their limits](protocols/offline-readiness.md).
 The full acceptance script exercises them again in the freshly installed
 wheel. An editable checkout is expected to fail the installed record check.
 Review the station profile alongside any lock or Python version change.

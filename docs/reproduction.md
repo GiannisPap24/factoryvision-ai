@@ -360,8 +360,9 @@ For the [metal scratch question](#metal-surface-scratch-eligibility), first
 confirm a representative face and a normal mark in words. The smallest
 external clarification, if later authorized, is a text-only request to the
 collection custodian for the revision, permitted use, finish and distinct
-plate counts linked to views. No request has been sent. Preserve both metal
-reviews as **NOT CLEARED** pending the remaining evidence. Do not start 5F-B.
+plate counts linked to views. For [Fraunhofer](#fraunhofer-aluminum-plates-dual-dataset)
+resolve the contradictory material descriptions first. No request has been
+sent. All metal candidates remain **NOT CLEARED**. Do not start 5F-B.
 
 The Cashew review asks whether a frozen method can be assessed on independently
 acquired kernels. To reconsider the named candidate, document prior exposure
@@ -376,3 +377,83 @@ scientific/security gate. A documentation or publication approval does not grant
 those permissions. Preserve one-shot restrictions, all original official memberships,
 model/threshold identities and the settled UI. Camera/API work, acceleration and
 operational deployment remain separately gated in the [roadmap](roadmap.md).
+
+### Fraunhofer Aluminum Plates Dual Dataset
+
+**5K.1.1 / 5F-A.2 · 2027-01-02 · Insufficient evidence · NOT CLEARED.**
+Should a suspected visible scratch on one flat matte
+aluminium part at its initial inspection go to a human for a second look?
+Keep an unable-to-assess outcome. No localization, severity, automatic
+rejection or production claim is proposed.
+
+The review used public text only, including the published experimental
+design and results. No archive, data image or annotation file was opened.
+No custodian was contacted. The following references match the offline
+[Dataset Source Registry](dataset-builder.md#dataset-source-registry).
+
+- **F1** · [Fraunhofer ITWM, Fordatis record 412](https://fordatis.fraunhofer.de/handle/fordatis/412?locale=en&mode=full),
+  Mao, Fulir, Garth and Gospodnetic, issued 2024-08-19, DOI
+  [10.24406/fordatis/361](https://doi.org/10.24406/fordatis/361).
+- **F2** · [README attached to record 412](https://fordatis.fraunhofer.de/bitstream/fordatis/412/10/readme.md),
+  subset definitions, directory layout, threshold variants and mask key.
+- **F3** · [Authors' study, arXiv 2501.09579v1, section V-A](https://arxiv.org/pdf/2501.09579v1#page=5),
+  real acquisition, division of samples and synthesis.
+
+**First obstacle.** F1 and F3 identify aluminium. F2 identifies steel in
+the title, introduction and real subset descriptions. Keep the conflict
+open even if it looks like a documentation error. If separately authorized,
+ask the ITWM custodian for a written correction or confirmation tied to
+the exact archive revision and a text inventory mapping physical plates to
+faces, views, sessions and lots. Do this before requesting any images.
+
+**What to count.** F1 lists eight ZIPs with PNG data. `Real_clean` and
+`Real_defected` contain real views. The other six combine clean or
+water-stained surfaces with original, rotated or enlarged lighting. F3
+reports 80 simulated examples in each of two base conditions with matching
+texture parameters. Keep all related variants together and apart from real
+evaluation. Appendix A reports that texture parameters can differ across
+lighting setups. A similar filename does not establish a matched pair.
+Do not count rendered water stains as scratch examples.
+
+F3 describes 18 physical plates. Seven have defects from a set that includes
+bumps, dents and scratches. The scratch-positive plate count is unknown.
+Repeated views, faces and marks cannot increase the plate count. The
+reported 2448 × 2050 capture has 5,018,400 pixels, above the current
+[5K limit](dataset-builder.md#before-opening-a-file) of 2.5 MP. Preserve
+the limit. A future derived view would need parentage, scale, coverage and
+mask alignment checks. No resize or import was attempted.
+
+**What can be missed.** F3 (section V-C and
+[Appendix B](https://arxiv.org/pdf/2501.09579v1#page=10)) describes long
+scratches that become hard to detect across changes in illumination,
+predictions merging with nearby impurities and ambiguity around bump
+boundaries. Retain low-contrast, mixed and ambiguous cases for separate
+human review. These observations cannot establish FactoryVision performance.
+
+Each row records a published statement or its limit. **All 13 requirements
+remain UNVERIFIED for this use.** The codes below are independent of
+the Chukyo checklist. They identify gaps, never evidence of approval.
+
+| Check | Evidence in the public text | Missing record and responsible party |
+|---|---|---|
+| `release_inventory` | F1 supplies a DOI and issue date. F2 conflicts on material. | Custodian confirms material, revision, archive inventory and any replacements. |
+| `use_rights` | F1 links the [MIT terms](https://choosealicense.com/licenses/mit/), which require preservation of the copyright and permission notice. | Rights holder confirms coverage of images, masks and synthetic files, applicable notices, local processing, retention, derivatives, publication and commercial use. |
+| `custody` | F1 describes public availability. | Data owner defines authorized access, storage, copies, expiry and disposal for this study. |
+| `part_and_face` | F3 describes 10 × 12 cm flat, uncoated, slightly brushed plates and masked borders. | Quality lead confirms fit to the matte target, inspected face, excluded edges and permitted production marks. |
+| `acquisition` | F1 and F3 describe a robotic grayscale camera with ring illumination, both faces and 12 perpendicular grid views per sample. | Acquisition lead verifies scale, per-face coverage and the smallest visible scratch. |
+| `physical_plates` | F2 groups files by object. F3 counts plates. | Custodian links every file to a physical plate and face and explains the a/b suffixes. |
+| `sessions_and_lots` | F2 and F3 describe repeated views and shared simulated textures. | Custodian supplies sessions, lots, retakes, neighbouring fields and parent IDs for every variant. |
+| `prior_exposure` | F2 and F3 disclose allocations and study design. The publication reports results. | Study owner collects dated exposure declarations from everyone selecting methods or thresholds, including prior access to images, labels and results. |
+| `group_separation` | F3 uses ten clean plates for training, one defective for threshold selection and one clean plus six defective for testing. F2 describes four alternative threshold objects, using `plate_5_a` in the publication. | Independent reviewer reconciles all variants and previous uses with physical IDs. Both faces and related views stay together. The published test has no independent status here. |
+| `duplicate_review` | F2 and F3 supply no cross-source comparison for this project. | Independent reviewer reconciles provenance and groups across development, calibration and historical tests. Exact and near-copy checks require separate access approval. |
+| `label_protocol` | F2 describes segmentation and instance masks, with scratch at index 4. F1 lists masks only for `Real_defected`. F3 reports manual LabelMe annotations and added impurities on one side. | Annotation lead verifies instructions, class mapping and separation of scratches from bumps, dents, fingerprints, stickers and water stains. |
+| `reference_cases` | F1 and F3 distinguish clean and defective groups. | Annotation lead confirms scratch-specific positives, reviewed negatives, mixed defects and unassessable cases by physical plate. |
+| `adjudication` | F2 and F3 describe annotations without establishing independent agreement for referral. | Independent reviewer documents two agreeing independent reviews for evaluation candidates and the disposition of disagreements. |
+
+Overlap with [MetalParts development](#metalparts-exploratory-source-domain-evidence),
+other candidate collections and the [observed Cashew / VisA test](#cashew-exploratory-development-pilot)
+is **UNVERIFIED**. Neither different names nor different file hashes prove
+independence. Existing allocations and prior exposure remain unchanged.
+The material and group questions come first. Even a corrected README would
+leave the other checks open. No access, mixing, model selection or 5F-B
+evaluation is authorized by this review.

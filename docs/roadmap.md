@@ -2,59 +2,92 @@
 
 ## Next work after V3.1
 
-**Priorities agreed on 2026-12-30.** The goal is a reliable, supervised
-inspection on a Windows station. Rank reflects the consequences of a missed
-defect, lost records or a blocked decision. Some high-ranking work depends
-on evidence that is still missing.
+**Status review · 2027-01-02 · [main at 8d95af8](https://github.com/GiannisPap24/factoryvision-ai/commit/8d95af8055347335693e768e894883dac416d04f).**
+The assisted manual workflow is in main through **Metal V1.10**. Its six
+companion tools are integrated. **V1 Final is open** for physical acceptance.
+The first use case is a suspected scratch on a flat matte aluminium part.
+A human decides. No model, automatic rejection or production deployment is cleared.
 
-**What can move next**
-
-- **[Performance & Stability Testing](#performance--stability-testing)**
-  has four offline examples and two proposed schedules. Review the
-  workload, budgets and duration with the station owner before running one.
-- **[Model Management Center](#model-management-center)** supports local
-  registry comparisons and a simulated return to the previous version.
-  Each method has one registration. Live activation remains outside scope.
-- **[AI Dataset Manager](#ai-dataset-manager)** is ready for synthetic
-  practice in Reports. Real proposals need separate evidence and permission.
-- **[Camera Control Center](#camera-control-center)** is ready for local
-  rehearsal in Demo. Physical verification requires an attended 5E session
-  with permission to change settings and a safe field of view.
-- **[Physical Testing Wizard](#physical-testing-wizard)** supports a
-  session-only rehearsal now. Site quality still needs to agree the
-  first-use sheet and oversee the real trial before V1 Final can close.
-- **[Virtual Inspection Lab](#virtual-inspection-lab)** is the first of
-  [six engineering upgrades](#engineering-upgrades-alongside-metal-v1).
-  Rehearse a measurement without parts or a camera. The attended V1 Final
-  gate stays open until the site can supply representative parts.
-- **[Metal Surface Inspection](#metal-surface-inspection)** is the first
-  application. Design for one flat part at a time, starting with uniform
-  matte aluminium. Refer suspected scratches to a human.
-  No automatic acceptance or rejection.
-- **Without equipment**, describe the actual part, inspected face and one
-  permitted machining mark with quality. The [5F-A.2 review](reproduction.md#aluminium-plate-scratch-evidence)
-  found a published scratch category but no eligible independent test.
-  The [Cashew question](reproduction.md#cashew-genuinely-independent-confirmation)
-  remains separate.
-- **The next installation test**, [6C.2](#windows-installer-checkpoints),
-  is prepared. Wait for approval and a confirmed clean Windows profile before
-  starting the eleven checks (rank 6). No camera or model is needed.
-- **With an operator**, start with controlled 5E capture (rank 3).
-  Manual inspection and traceability can be exercised without AI (rank 7).
-  See [attended checks](#attended-checks) for people and equipment.
-- **5F-B remains blocked** until an independent dataset is accepted and a
-  protocol is separately approved. The supervised AI pilot in 5F-C depends on
-  acceptable 5F-B results. The historical VisA test remains observed.
-
-[PR #19](https://github.com/GiannisPap24/factoryvision-ai/pull/19) integrated
-the V3.1 workflows. [PR #20](https://github.com/GiannisPap24/factoryvision-ai/pull/20)
-integrated V3.2, V3.3, the recovery tools, API rehearsal and station checks.
-[PR #21](https://github.com/GiannisPap24/factoryvision-ai/pull/21) raised the
-Windows CI job limit to 45 minutes. The installer remains a local preview.
+The [18 priorities](#p0--critical-prerequisites) retain the order agreed on
+2026-12-30. Each still has an open acceptance criterion. Many already have
+working software. Read **merged** as inclusion in main, **rehearsed** as a
+check under the stated conditions and **open** as evidence still needed.
+Earlier local-review entries below describe their own milestones.
 See [integration history](#integration-history) for the corresponding revisions.
 
-The lists below replace the previous work order. Scores express priority.
-They do not measure progress or model accuracy. The
+### Progress at a glance
+
+| Area | Completed or observed | Still open |
+|---|---|---|
+| [V3.1](#v31--inspection-operations--2026-12-29), [V3.2](#v32-review-scope) and [V3.3](#v33-review-scope) | Role dashboards, bilingual UI, themes and touch layouts merged. Automated accessibility checks cover empty and populated views. | Operator terminology, NVDA speech, actual browser zoom and physical touch. |
+| [5E.1–5E.4](#local-implementation-checkpoint) | Capture, recipes, synthetic alignment and pre-shift tools merged. HP 320 trials covered refusal, unplug, restart and six-shot export. | The return readings in the exported series were outside baseline. Repeat under controlled exposure, then assess movement, focus and placement. |
+| [Metal V1.0–V1.10](#metal-surface-inspection) and [six upgrades](#engineering-upgrades-alongside-metal-v1) | Manual inspection through quality rules merged in #22. All six companion tools merged in #23. | Agree the [six site parameters](protocols/metal-scratch-review.md#what-to-decide-first) and verify real parts from two lots with quality staff. |
+| [5G.1–5G.11](#visual-defect-memory-5g15g9), [5H–5J](#5g--5h--5j--workflow-rehearsal-and-5i-review-times), 5K and 5L | Local case, traceability, review, dataset proposal and history workflows merged. Generated fixtures exercise the workflow. | Independent retrieval study, approved samples, scanners, reviewers, measured handling times and data custody. |
+| [5G.12–5G.13](#5g13-review-scope) | Backup and migration merged in #20, Recovery Status Center in #25. Two local series checked four process exits each. Recovery guidance updated locally. | Supervised recovery and transfer between two physical Windows PCs, reboot, custody and sign-off. |
+| [5F-A.2 / 5K](protocols/offline-readiness.md#aluminium-evidence-register) | Aluminium text review complete. The [register in Reports](dataset-builder.md#aluminium-evidence-register) and offline command share 13 open checks. Role filters and Greek or English PDF export are implemented locally. | Release identity, rights, custody, surface fit, acquisition groups, exposure and reference quality. **5F-B is blocked.** A supervised AI pilot requires separate acceptance. |
+| [5K.1](#5k1-multi-source-dataset-engine) | All ten steps implemented locally through the [Scientific Eligibility Report](dataset-builder.md#scientific-eligibility-report). | All five sources remain **NOT CLEARED** for each of three purposes. No real inputs admitted. Publication and scientific review remain separate. |
+| [6A.1–6A.20](#6a--local-synthetic-request-api--ready-for-local-review) and [6B](#station-maintenance--6c-6b-and-5k) | Synthetic API, diagnostic recovery, handoff simulations and process interruption checks merged. | Real-model admission, representative limits, protocol choice and supervised equipment acceptance. |
+| [Stability](#performance--stability-testing) | The one-minute, 30-minute and two-hour checks passed. The two-hour repeat after the #24 fix completed all 240 cycles. | Eight-hour check deferred. Representative workloads and trained-model performance remain unverified. |
+| [6C · Windows setup](#windows-installer-checkpoints) | Source installation preview merged in #23. The 6C.2 kit for #25 passed local preparation. | Verify it against an independently held record and test in a clean profile. Signing, lifecycle and distribution decisions remain open. |
+
+### How we group project work
+
+**Project-wide working agreement · 2027-01-02.** Work in bundles of
+related milestones. Keep the existing IDs, priorities and evidence
+requirements. Choose one outcome and name the included steps, dependencies,
+acceptance checks and stopping points before implementation. Continue
+through related software, interface, translation, documentation and tests
+without requesting confirmation for each substep. Keep independent work
+moving if one step needs an external decision.
+
+Review the whole change, including the transitions between steps. Recheck
+permissions, draft resets, exports, both languages and relevant screen
+sizes. Resolve findings, repeat affected checks, and use the standard
+offline CI for acceptance. Prepare one reviewed Git checkpoint with an
+explicit file list, test evidence, open limitations and remaining gates.
+Mark each step by its actual evidence. Never count an incomplete trial
+as closed because the software bundle passed.
+
+Retain explicit approvals for data access, contact with third parties,
+attended or equipment work, scientific changes and publication. A prepared
+checkpoint leaves the index untouched until commit is authorized. Commit,
+push, PR, merge and release may be grouped when the owner authorizes those
+actions together.
+
+#### Work bundles and dependencies
+
+The ranks below refer to the unchanged priority tables. Grouping related
+work does not bypass a prerequisite. Later bundles are proposed.
+
+| Bundle | Related work | Smallest next action and completion evidence |
+|---|---|---|
+| 5K.1 software closeout | 01–03 source review, import and labels · 04–06 leakage, resolution and balance · 07–08 allocation and analytics · 09–10 recovery and eligibility | Local implementation complete. Review the combined checkpoint and CI evidence before authorizing a commit. Scientific admission remains separate. |
+| First use and data eligibility | Ranks 1–2 · 5F-A.2, 5K, 5F-C planning | Confirm the part and six site parameters. Resolve release, rights, acquisition, exposure, overlap and label evidence with the named owners. No new access or outreach without approval. |
+| Capture and physical acceptance | Rank 3 · 5E.1–5E.4 and Metal V1 Final | Start with the attended fixed-target series, then verify pose, lighting, motion, reference and repeatability on approved parts from two lots. |
+| Independent studies | Ranks 4 and 8 · 5F-B and 5G.5 | Blocked pending eligibility and separate approval. Freeze separate protocols and groups for model validation and retrieval. Preserve independent readings and uncertainty for each claim. |
+| Installation and recovery | Ranks 5–6 and 11 · 5G.7, 5G.12–13, 6A.18–19 and 6C.2–4 | Check a clean Windows profile, then rehearse supervised recovery on a second PC. Require separate lifecycle and signing evidence before distribution. |
+| Operator workflow and accessibility | Ranks 7 and 9 · 5G.6–11, 5H–5J, 5L and V3.2–3.3 | Walk through traceability, repair and blind review with the required roles. Record bilingual keyboard, NVDA, actual zoom and physical touch results. |
+| API, integrations and stability | Ranks 10, 14 and 16 · 6A.20, 6B, 5C–5D | Agree on the target protocol and workload. Keep the deferred eight-hour synthetic run, equipment trials and real-model acceptance separately scoped. |
+| Pilot and release | Ranks 12–13 · 5F-C and 6C | Review validation, site controls, notices and fallback responsibilities. Require independent pilot and deployment decisions. |
+| Other categories and maintenance | Ranks 15, 17 and 18 · 5F-A, toolkit and 4F | Keep category-specific research separate. Check toolkit reproducibility, documentation and voluntary feedback as changes arise. |
+
+### Next actions without equipment
+
+The [5K.1 software bundle](#5k1-multi-source-dataset-engine) follows the
+6bd1be1 checkpoint locally. Review the complete change as one unit. The
+next proposed work is the first-use and eligibility bundle. The scientific
+decisions below still require evidence from the named owners.
+
+| Order | Work | Smallest useful step | Completion evidence |
+|---|---|---|---|
+| 1 | [First-use description](protocols/metal-scratch-review.md#what-to-decide-first) | Product and quality owners describe a representative part, its finish, the inspected face and one permitted machining mark in words. | Document the agreed description privately. Keep unknowns open. No drawings or images are needed. |
+| 2 | [Aluminium evidence follow-up](reproduction.md#next-scientific-decision) | With separate authorization, clarify the Fraunhofer material conflict and ask each custodian for the revision, permitted use, finish and plate map. | Independently review the evidence for each source. A pointer alone cannot resolve a check. No outreach or data access has taken place. |
+
+The highest scientific priority is still rank 1. Review
+[attended checks](#attended-checks) before scheduling station work.
+The eight-hour stability check has its own later window.
+
+Scores express priority. They do not measure progress or model accuracy. The
 [acceptance gates](#unresolved-problems-remediation-roadmap-and-acceptance-gates)
 still apply. Scheduling work grants no access to data, models or equipment
 and gives no permission to publish or deploy.
@@ -65,11 +98,11 @@ All five priorities carry a score of **10/10**.
 
 | Rank | Work and current status | Smallest next action | Evidence needed to close |
 |---|---|---|---|
-| 1 | [5F-A.2](reproduction.md#aluminium-plate-scratch-evidence) / [5K](dataset-builder.md) · Aluminium plate evidence insufficient. | Establish the exact release, permitted use, finish and number of distinct plates from text records. Identify repeat views, sessions and lots. | Accepted rights, provenance, custody and retention. Independent review of group separation, exact and near duplicates, prior exposure and scratch references, including negatives and uncertain cases. Pixel claims require separate masks. |
+| 1 | [5F-A.2](reproduction.md#aluminium-plate-scratch-evidence) / [5K.1](#5k1-multi-source-dataset-engine) · Chukyo and Fraunhofer text reviews complete. Eligibility unresolved. | Resolve the material conflict. Identify exact releases, permitted use, finish and distinct plates. Map repeat views, sessions and lots. | Accepted rights, provenance, custody and retention. Independent review of group separation, exact and near duplicates, prior exposure and scratch references, including negatives and uncertain cases. Pixel claims require separate masks. |
 | 2 | [5F-C · First use case](protocols/metal-scratch-review.md) · Bench design and human authority selected. | Confirm one actual part, matte finish, inspected face and permitted surface mark with quality. Assign site roles. | Agree the [six parameters](protocols/metal-scratch-review.md#what-to-decide-first), sampling, error costs, review capacity, escalation, stop conditions and manual fallback. The pilot decision stays at rank 12. |
-| 3 | 5E.1–5E.4 · Repeatable capture. Partial device evidence. | Repeat one fixed-target lighting series with the operator, controlled exposure and recorded settling time. | Reproducible readings, physical blur and motion checks, validated pose, registration, recipes and pre-shift references. Record recovery, capture-to-decision time, retries and errors under the intended conditions. |
+| 3 | 5E.1–5E.4 · Partial [HP 320 observations](#v3-workbench--local-review-2026-12-12). The exported series did not reproduce baseline on return. | Repeat one fixed-target lighting series with the operator, controlled exposure and recorded settling time. | Reproducible readings, physical blur and motion checks, validated pose, registration, recipes and pre-shift references. Record recovery, capture-to-decision time, retries and errors under the intended conditions. |
 | 4 | 5F-B · Independent model validation. **Blocked.** | After rank 1 and separate approval, freeze methods, thresholds, splits and acceptance criteria for the use case at rank 2. | Independent results for missed defects, false alarms, localization where supported, acquisition changes, out-of-distribution behavior and uncertainty. Require an independent review against the agreed criteria. |
-| 5 | 5G.7, [5G.12 and 5G.12.1](protocols/inspection-backup-v1.md), [5G.13](protocols/station-migration-v1.md) and 6A.18–19 · Access and recovery. Software rehearsals available. | Assign the administrator, supervisor and custodian. Check denied access and restore a verified synthetic copy into isolation. | Check attribution, history, product links, retention, recovery time and interrupted transfer. Verify new credentials, reboot and handover on a second physical PC. Exercise diagnostic recovery separately. Preserve the active station. |
+| 5 | 5G.7, [5G.12 and 5G.12.1](protocols/inspection-backup-v1.md), [5G.13](#5g13-review-scope) and 6A.18–19 · Synthetic access, restore and interrupted transfer checked locally. | Assign an administrator, supervisor and custodian for the supervised trials. | Verify attribution, history, product links, retention, recovery time and interrupted transfer under site conditions. Check new credentials, reboot and handover on a second physical PC. Exercise diagnostic recovery separately. Preserve the active station. |
 
 ### P1 · Station and release acceptance
 
@@ -78,14 +111,14 @@ before distribution even when preparatory work starts earlier.
 
 | Rank | Work and current status | Smallest next action | Evidence needed to close |
 |---|---|---|---|
-| 6 | [6C.2 · First installation](#windows-installer-checkpoints). Prepared only. | Confirm approval and a clean standard-user profile for the exact candidate. | Complete all eleven checks, including cancellation, first install, independent comparison with the retained record, synthetic Demo, restart and final verification. Record the outcome before the installer Git review. |
-| 7 | [5G.6–5G.11, 5H/5H.1, 5I, 5J and 5L](protocols/workflow-trials.md) · Field workflow. Synthetic rehearsal available. | Trace one approved part through manual inspection, scanner input, follow-up and reinspection. | Verify physical QR/barcode readings, repair, causes, history, two aligned lots, unique items and exclusions. Obtain two eligible blind readings, representative handling times and documented cost inputs. |
+| 6 | [6C.2 · First installation](#windows-installer-checkpoints). Refreshed kit verified locally for #25. Clean-profile trial unstarted. | Retain the approved checksums separately. Obtain approval and confirm a clean standard-user profile before installation. | Complete all eleven checks, including cancellation, first install, independent comparison, synthetic Demo, restart and final verification. Record the exact candidate and observed results. |
+| 7 | [5G.6–5G.11, 5H/5H.1, 5I, 5J and 5L](protocols/workflow-trials.md) · Generated repair, two-lot and blind-review scenarios tested. | Trace one approved part through manual inspection, scanner input, follow-up and reinspection. | Verify physical QR/barcode readings, repair, causes, history, two aligned lots, unique items and exclusions. Obtain two eligible blind readings, representative handling times and documented cost inputs. |
 | 8 | [5G.5 · Defect Memory retrieval](retrieval-evaluation.md). Generated cases only. | Define independent labelled groups and freeze acceptance bounds before an approved study. | Report correct and false returns, misses, ambiguity, no-match controls, coverage and uncertainty with verified pose. The workflow trial alone cannot validate retrieval. |
 | 9 | [V3.2](interface.md#greek-and-english-v32) / [V3.3](interface.md#appearance-and-accessibility-v33) · Operator accessibility. Automated checks recorded. | Walk through Inspect and Reports in both languages and themes with an operator. | Confirm terminology, retained selections and drafts, stable exports, keyboard and NVDA behavior, true 200% and 400% browser zoom and physical touch. Include role views, errors and dialogs. |
-| 10 | [6A.20 · Real inference API](protocols/inference-rehearsal-v1.md). Synthetic only. | Define operator, input and model admission for the selected station. | Separately approved artifacts and inputs, verified identity, access and revocation, measured CPU, memory and latency limits, cancellation and durable recovery without replay of uncertain work. |
-| 11 | [6C.3–6C.4 · Installer lifecycle](#windows-installer-checkpoints). Pending. | Agree on signing and independent custody after the source installation test. | Signed installer tested on a clean station. Demonstrate update, interruption, rollback and removal with data preserved and bilingual instructions checked. |
+| 10 | [6A.20 · Real inference API](protocols/inference-rehearsal-v1.md). Synthetic rehearsal merged. Real execution deferred. | Define operator, input and model admission for the selected station. | Separately approved artifacts and inputs, verified identity, access and revocation, measured CPU, memory and latency limits, cancellation and durable recovery without replay of uncertain work. |
+| 11 | [6C.3–6C.4 · Installer lifecycle](#windows-installer-checkpoints). Simulated rollback available. Signed installer and actual lifecycle pending. | Agree on signing and independent custody after the source installation test. | Signed installer tested on a clean station. Demonstrate update, interruption, rollback and removal with data preserved and bilingual instructions checked. |
 | 12 | 5F-C · Supervised pilot. Awaiting validation. | Review the use case and independent results with the site lead before requesting pilot approval. | Site permissions, operator supervision and documented comparison against the current process for errors, throughput, cost, escalation and safe manual takeover. |
-| 13 | [6C · Commercial readiness](protocols/offline-readiness.md#6c-installation-check). No deployment approval. | Name the release owner and review the exact package, including the Streamlit notice gap. | Document security, privacy, redistribution rights, validated use, monitoring and drift limits, support contacts, incident response and fallback. Record a release-specific go/no-go decision. |
+| 13 | [6C · Commercial readiness](protocols/offline-readiness.md#6c-installation-check). No deployment approval. | Name the release owner and review the exact package, including the missing standalone Streamlit wheel notice. The [upstream licence](licensing.md) was already checked. | Document security, privacy, redistribution rights, validated use, monitoring and drift limits, support contacts, incident response and fallback. Record a release-specific go/no-go decision. |
 
 ### P2 · Work driven by the use case and ongoing maintenance
 
@@ -93,21 +126,24 @@ before distribution even when preparatory work starts earlier.
 |---|---|---|---|
 | 14 | [6B · Industrial integrations](protocols/offline-readiness.md#6b-simulated-handoffs) · **8/10**. Offline simulations only. | Select the required protocol and simulate the target camera, sensor, PLC, conveyor or ERP/MES connection locally. | Verify timeout, ordering, duplicates, restart, logging and manual takeover. Require separate equipment approval and supervised safety acceptance. Move this ahead of the pilot if the line depends on it. |
 | 15 | [5F-A · Other AI categories](reproduction.md#dataset-eligibility-dossier) · **8/10**. Metal scratch eligibility moved to rank 1. | Keep the [Cashew evidence gaps](protocols/offline-readiness.md#5f-a-evidence-triage) separate. If the target changes, prioritize that product's eligibility review. | Resolve Cashew recording and kernel links and prior exposure. Resolve PCB1 overlap or obtain independent data. Adjudicate 56 PCB2 pairs, including 18 across partitions. Require a separate decision for each category. |
-| 16 | 5C–5D · Robustness and performance · **7/10**. Trained workloads unverified. | Identify a measured workload need and define the permitted runtime comparison. | Demonstrate trained-model parity, bounded failures, isolation, memory and latency for the intended CPU, ONNX or GPU runtime under separate approval. |
+| 16 | 5C–5D · Robustness and performance · **7/10**. [Synthetic timing evidence](#performance--stability-testing) through two hours. Trained workloads unverified. | Review a fresh plan for the deferred eight-hour synthetic check. Separately identify a measured workload need before runtime comparisons. | Demonstrate trained-model parity, bounded failures, isolation, memory and latency for the intended CPU, ONNX or GPU runtime under separate approval. |
 | 17 | [Development Toolkit](#factoryvision-development-toolkit), documentation and privacy · **7/10**. Maintenance ongoing. | Check tool setup on a clean profile and skill discovery in a fresh session. | Repeat accessibility checks after widget changes and keep evidence linked to revisions. Handle historical Git email exposure by separate decision. Review data governance before adding research tools. |
 | 18 | [4F · Community feedback](community-feedback.md) · **6/10**. External testing unverified. | Review existing voluntary reports for reproducible installation and usability problems. | Document confirmed tests, deduplicated issues and verified fixes. Any new outreach requires its own approval. |
 
 ### Metal Surface Inspection
 
-**Station Setup & Image Quality Gate · local implementation.** The
+**Merged in #22.** V1.0–V1.10 have software evidence from synthetic inputs.
+The following entries pair each delivered feature with its remaining bench check.
+
+**V1.0 · Station Setup & Image Quality Gate.** The
 [manual MetalParts profile](interface.md#metal-surface-inspection)
 supports a separate inspection area, bench settings, reusable JSON, brightness,
 edge contrast and near-white checks, three human outcomes and review in Reports.
 Test with generated frames only. Real part selection, repeatability, limits
 and field usability remain open. No model or pilot has been cleared.
 
-**V1.1 · [Golden Reference & Calibration](interface.md#golden-reference-and-calibration)
-implemented locally for synthetic checks.** An operator selects a temporary
+**V1.1 · [Golden Reference & Calibration](interface.md#golden-reference-and-calibration).**
+An operator selects a temporary
 baseline. Inspect compares placement, brightness, edge contrast and near-white
 coverage. It flags uncertain position and breaches of optional change limits.
 Next, choose a physical reference and stable landmarks with quality staff.
@@ -115,16 +151,16 @@ Measure repeatability across removals, shifts, lighting changes and operators
 before agreeing any limits. This confers no physical calibration or scratch
 detection claim.
 
-**V1.2 · [Surface Difference Visualization](interface.md#surface-difference-visualization)
-implemented locally for synthetic checks.** Inspect shows aligned grayscale
+**V1.2 · [Surface Difference Visualization](interface.md#surface-difference-visualization).**
+Inspect shows aligned grayscale
 differences as an overlay or map with regional values. Unpaired margins
 are excluded. The optional brightness adjustment changes the display only.
 Check the smallest visible mark, reflections and placement error on an
 approved bench before relying on this aid. This stays within assisted manual
 inspection. Automated defect localization and classification remain open.
 
-**V1.3 · [Interactive Defect Annotation](interface.md#interactive-defect-annotation)
-implemented locally for synthetic checks.** Operators can trace one named
+**V1.3 · [Interactive Defect Annotation](interface.md#interactive-defect-annotation).**
+Operators can trace one named
 finding on the retained crop. Reports shows the original pixels and the
 optional line. On protected stations a different supervisor reviews the
 location separately from the observation. The next bench check should measure
@@ -132,8 +168,8 @@ how often two people can locate the same mark after cropping and resizing.
 Agree on a location tolerance with quality staff before evaluating agreement.
 Data retention for training, label approval and any model use remain open.
 
-**V1.4 · [Defect Measurement & Severity Assessment](interface.md#defect-measurement-and-severity-assessment)
-implemented locally for synthetic checks.** Inspect and Reports show the
+**V1.4 · [Defect Measurement & Severity Assessment](interface.md#defect-measurement-and-severity-assessment).**
+Inspect and Reports show the
 traced length, end-to-end distance, axis and position in the original image.
 Only a physical reference verified by the operator for this capture enables
 millimetre estimates. A provisional human severity requires approved criteria
@@ -142,8 +178,8 @@ disposition. Next, quality and imaging staff must verify the geometry with
 known marks across the field, agree measurement uncertainty, assess operator
 repeatability and supply the grading criteria before any bench use.
 
-**V1.5 · [Measurement Verification & Repeatability](interface.md#measurement-verification-and-repeatability)
-implemented locally for synthetic checks.** Inspect can rehearse three
+**V1.5 · [Measurement Verification & Repeatability](interface.md#measurement-verification-and-repeatability).**
+Inspect can rehearse three
 independent redraws of the endpoints of a known straight mark. The scale,
 crop and capture stay fixed during those redraws. Evaluate errors and
 spread separately for each series. No case, severity or station approval
@@ -152,8 +188,8 @@ staff should agree the reference, field positions, target directions,
 uncertainty and permitted error before collecting separate series across
 operators, recaptures and part placements on an approved bench.
 
-**V1.6 · [Multi-Defect Inspection & Surface Mapping](interface.md#multi-defect-inspection-and-surface-mapping)
-implemented locally for synthetic checks.** One manual case can show up
+**V1.6 · [Multi-Defect Inspection & Surface Mapping](interface.md#multi-defect-inspection-and-surface-mapping).**
+One manual case can show up
 to five numbered human findings on the same part. Each trace has its own
 measurements, optional provisional assessment and location review. Reports
 reconstruct the map from approved crops. The first finding anchors the case,
@@ -162,8 +198,8 @@ people can distinguish nearby, crossing and separate marks, agree when
 to count a mark twice and verify both scales across the field. Bench
 acceptance, independent labels and any production decision remain open.
 
-**V1.7 · [Defect Analytics & Spatial Heatmaps](interface.md#defect-analytics-and-spatial-heatmaps)
-implemented locally for synthetic checks.** Reports compares two lots
+**V1.7 · [Defect Analytics & Spatial Heatmaps](interface.md#defect-analytics-and-spatial-heatmaps).**
+Reports compares two lots
 within one setup, shows weekly counts, separates trace type and provisional
 severity and links repeated zones to numbered findings. Check alignment
 before combining locations. Next, have quality staff independently verify
@@ -173,18 +209,17 @@ Production rates, cause attribution and automatic disposition remain open.
 
 #### Metal Surface Inspection V1 completion plan
 
-The following sequence completes the planned assisted inspection scope.
-Local software checks and on-site acceptance are separate. These version
-numbers refer to the metal workflow, independently of the V3 workbench.
+V1.0–V1.10 are in main through [PR #22](https://github.com/GiannisPap24/factoryvision-ai/pull/22).
+The version numbers refer to the metal workflow, independently of the V3
+workbench. The remaining V1 step is the attended acceptance trial.
 
 | Milestone | Work and completion evidence |
 |---|---|
-| V1.8 · [Defect Pattern Detection & Early Warning System](interface.md#surface-patterns-and-early-warnings) | **Implemented locally with synthetic checks.** Compare five recent mapped items per lot, show concentration, increase and recurrence across lots, and open the original findings. Verify the [exploratory rules](reporting.md#early-warning-rules) with quality staff before any operational use. |
-| V1.9 · [Quality Reporting & Inspection Certificates](interface.md#metal-quality-report-and-inspection-record) | **Implemented locally with synthetic checks.** Download a [two-page A4 draft](reporting.md#manual-metal-pdf) in Greek or English. Match both pages to the retained case revision. Check the printed copy, the local handling procedure and signatory authority with site quality staff. No certification or approval is issued by the software. |
-| V1.10 · [Inspection Workflow & Quality Rules](interface.md#inspection-workflow-and-quality-rules) | **Implemented locally with synthetic checks.** Preview rules, activate a versioned station instruction, resolve or reopen individual case reviews and inspect the decision history. Only a separate supervisor may record a documented exception to a numeric limit. Site limits, actual authority and acceptance remain open. |
+| V1.8 · [Defect Pattern Detection & Early Warning System](interface.md#surface-patterns-and-early-warnings) | Compare five recent mapped items per lot, show concentration, increase and recurrence across lots, and open the original findings. Verify the [exploratory rules](reporting.md#early-warning-rules) with quality staff before any operational use. |
+| V1.9 · [Quality Reporting & Inspection Certificates](interface.md#metal-quality-report-and-inspection-record) | Download a [two-page A4 draft](reporting.md#manual-metal-pdf) in Greek or English. Match both pages to the retained case revision. Check the printed copy, the local handling procedure and signatory authority with site quality staff. No certification or approval is issued by the software. |
+| V1.10 · [Inspection Workflow & Quality Rules](interface.md#inspection-workflow-and-quality-rules) | Preview rules, activate a versioned station instruction, resolve or reopen individual case reviews and inspect the decision history. Only a separate supervisor may record a documented exception to a numeric limit. Site limits, actual authority and acceptance remain open. |
 | V1 Final · Assisted inspection acceptance | On an approved bench, verify real parts from two lots, reference, camera, scale, repeatability, operator agreement, warnings and handover. Record errors, handling time, exceptions, fallback and a documented decision by quality staff. Keep acceptance open until the agreed limits are met. |
 
-V1.8–V1.10 have software evidence from fabricated records only.
 Before V1 Final, complete the [first-use sheet](protocols/metal-scratch-review.md)
 with the site and obtain approval for the attended trial. Manual acceptance
 does not authorize a model study, deployment or any automatic rejection.
@@ -212,19 +247,18 @@ would need its own evidence and use case.
 
 ### Engineering upgrades alongside Metal V1
 
-These six tracks follow the Metal V1.0–V1.10 [merge](https://github.com/GiannisPap24/factoryvision-ai/pull/22).
-The order below is for implementation. It leaves the acceptance priorities,
-the [first-use sheet](protocols/metal-scratch-review.md) and the separate
-scientific gates in force.
+All six software deliverables merged in [PR #23](https://github.com/GiannisPap24/factoryvision-ai/pull/23).
+The order records implementation history. The [first-use sheet](protocols/metal-scratch-review.md)
+and independent scientific and field acceptance criteria still apply.
 
-| Order | Upgrade | First deliverable | Evidence needed to close |
+| Order | Upgrade | Verified software scope | Remaining work |
 |---|---|---|---|
-| 1 | [Virtual Inspection Lab](#virtual-inspection-lab) | Generate paired metal views, vary the surface, marks and capture conditions, then rehearse measurement in Demo. | Reproduce an identical scenario, compare known and traced geometry, and verify isolation from inspections, models and reports. |
-| 2 | [Physical Testing Wizard](#physical-testing-wizard) | **Implemented locally.** Guide an operator through V1 Final setup, reference, scale, repeats, two lots, reporting and handover. Record missing permissions, stop reasons and manual fallback. | Synthetic checks cover interrupted sessions and missing evidence. Quality staff must verify the attended record on an approved bench before acceptance. |
-| 3 | [Camera Control Center](#camera-control-center) | **Implemented locally.** Inspect shows current settings, capabilities, preview timing and verified adjustments. Demo simulates changes, restoration, denials, interruptions and driver failures. | Verify requests, reported values, framing, recovery and restoration on separately permitted hardware. The attended 5E checks remain open. |
-| 4 | [AI Dataset Manager](#ai-dataset-manager) | **Implemented locally.** Browse 5K proposals, review versions against receipts and plan linked assignments. | Rehearse conflicts, missing evidence and a second split version with synthetic records. Real access and independent 5F-A eligibility remain separate decisions. |
-| 5 | [Model Management Center](#model-management-center) | **Implemented locally.** Link 5B evidence to the exact registered artifact, partition and recorded data revision. Check original exports and rehearse a switch and return. | Exercises cover incompatible, missing and stale versions, evidence mismatches, rollback and permissions. Independent data eligibility and live execution remain separate. |
-| 6 | [Performance & Stability Testing](#performance--stability-testing) | **Local tools implemented.** Reuse 5D statistics and 6A.20 for serial synthetic cycles, time and memory limits, cancellation and read-only recovery. | Agree a duration, workload and budgets before a timed run. Review the resulting trends and interruptions. Real model and production load testing require separate clearance. |
+| 1 | [Virtual Inspection Lab](#virtual-inspection-lab) | Reproducible generated surfaces, marks, capture changes, translation and known measurement geometry. | Use for practice. Physical measurement repeatability belongs to V1 Final. |
+| 2 | [Physical Testing Wizard](#physical-testing-wizard) | Guided reference, scale, repeats, two lots, reporting and handover. Checks include interrupted sessions and missing evidence. | Quality staff verify the attended record on an approved bench. |
+| 3 | [Camera Control Center](#camera-control-center) | Inspect shows settings and preview timing. Simulations exercise changes, restoration, denials, interruptions and driver failures. | Verify requests, reported values, framing, recovery and restoration on permitted hardware. Earlier HP observations did not exercise these adjustments. |
+| 4 | [AI Dataset Manager](#ai-dataset-manager) | Version receipts, linked assignments, conflicting parents, duplicate and missing-evidence cases checked with generated records. | Custodian review, data access and independent 5F-A eligibility remain separate decisions. |
+| 5 | [Model Management Center](#model-management-center) | 5B identity comparisons and synthetic switch, rollback, permissions and mismatch exercises. | Each method has one registration. Live activation and independent evaluation remain outside the rehearsal. |
+| 6 | [Performance & Stability Testing](#performance--stability-testing) | Timed synthetic checks through two hours and a fix for retained history capacity in #24. | Eight-hour run deferred. Real model and production load testing require separate clearance. |
 
 #### Virtual Inspection Lab
 
@@ -268,6 +302,43 @@ cases. A practice identifier stays in the session. A real study still
 requires custodian review. Historical tests stay excluded and no training,
 inference or independent evaluation is unlocked.
 
+The [Aluminium Evidence Register](dataset-builder.md#aluminium-evidence-register)
+keeps document review separate from proposals. Local owners and inspection
+supervisors can filter by eight responsible roles, check an optional JSON
+template and download the selected checks in Greek or English. The PDF
+omits reference codes. All checks remain open pending independent review.
+
+#### 5K.1 Multi-Source Dataset Engine
+
+**2027-01-02 · Source review first.** The current path uses public
+documentation while physical samples are unavailable. The proposed
+FactoryVision Multi-Source Dataset V1 has no admitted inputs. The
+[registry](dataset-builder.md#dataset-source-registry) compares five
+sources. The [Fraunhofer assessment](reproduction.md#fraunhofer-aluminum-plates-dual-dataset)
+records a material conflict. All five sources remain **NOT CLEARED**.
+
+| Step | Scope and state | Smallest useful action | Completion evidence |
+|---|---|---|---|
+| 5K.1.1 | Dataset Source Registry · implemented locally | Compare public records in Reports or run the offline `sources` command. | Five cited records, separate image and plate counts, 13 unresolved Fraunhofer checks, role restrictions and selection-only JSON. |
+| 5K.1.2 | [Bulk Dataset Import](dataset-builder.md#bulk-dataset-import) · implemented locally | Preview generated batches or select multiple generated files. Verify count, source, parent and view before confirmation. | Per-row explanations and whole-batch checks for limits, unknown files, invalid entries and repeated pixels. All or none of the records enter practice. The separate proposal builder excludes the sample pixels. |
+| 5K.1.3 | [Label Harmonization](dataset-builder.md#label-harmonization) · implemented locally | Compare fictional dictionaries 101 / A1 and 102 / B1, or review the imported views. | Mapping 1.0.0 preserves original labels, separates scratches, other defects, impurities, mixed cases, clear claims and unknowns. Filtered JSON keeps the review reasons. No automatic negatives or part decisions. |
+| 5K.1.4 | [Duplicate and Leakage Detection](dataset-builder.md#duplicate-and-leakage-detection) · implemented locally | Compare the generated gallery or confirmed practice views. Toggle grouping and inspect the JSON. | Nine links in 120 gallery pairs include copies, a crop, an illumination change, adjacent frames and both faces. Grouping reduces simulated crossings from five groups to zero. No real split or admission. |
+| 5K.1.5 | [Image Quality and Resolution Management](dataset-builder.md#image-quality-and-resolution-management) · implemented locally | Compare the generated 2448 × 2050 source, half resolution and native tiles. Remove a tile or offset the mask. | One parent, explicit scale and bounds, unique coverage, mask alignment and missing detail. Four native tiles preserve all 336 fine-line mask pixels. Reduction loses the line from the mask. The 2.5 MP proposal limit remains in force. |
+| 5K.1.6 | [Dataset Balancing](dataset-builder.md#dataset-balancing) · implemented locally | Compare two weighting strategies by defect, source, finish or origin. Add repeat views or review unassigned bulk counts. | Twelve development plates retain their probabilities across 18 and 22 views. Three groups stay on hold. Rare categories and per-view shares are explicit. Reference counts stay fixed. |
+| 5K.1.7 | [Development, calibration and independent evaluation](dataset-builder.md#practice-group-allocation) · implemented locally | Repair two conflicting group assignments, lock the practice plan and review its JSON. | Nine linked groups across 17 fictional views. Three stay excluded. One calibration reservation stays fixed. Only 20 of 243 drafts meet all role and review checks. No study assignment. |
+| 5K.1.8 | [Dataset Analytics Dashboard](dataset-builder.md#dataset-analytics-dashboard) · implemented locally | Filter the fictional ledger, a locked exercise or confirmed practice imports. Compare source counts with distinct plates. | 17 views, 11 plates, seven sessions, five lots, two unresolved groups and one variant. Shared plates count once. Unknown import metadata stays unavailable. Filtered JSON respects export permissions. |
+| 5K.1.9 | [Dataset Versioning and Reproducibility](dataset-builder.md#dataset-versioning-and-reproducibility) · implemented locally | Bind a new 5K version to source release, transform and mapping record codes. Reconstruct a selected manifest offline. | Generated three-version history reproduced byte for byte. Broken ancestry, changed rights or codes, expired history and missing receipts block recovery. No real study verified. |
+| 5K.1.10 | [Scientific Eligibility Report](dataset-builder.md#scientific-eligibility-report) · implemented locally | Review one proposed scratch study by public source and purpose in Reports or via the offline command. | Five sources × three purposes. Each view retains 13 source checks and one purpose check with references, owner and required evidence. Full PDF and JSON preserve blockers. No source admission or 5F-B approval. |
+
+If independently cleared later, assess Chukyo and real Fraunhofer data
+as development candidates. Keep synthetic illumination and water-stain
+variants in a separate development group. Consider KolektorSDD2 only for
+compatible auxiliary research. Separate induced ScratchV2 marks from
+production defects and exclude generic Nattee boxes from scratch labels.
+Reserve previously unseen physical groups for calibration and a separately
+approved independent study. No source has been assigned to a split.
+Historical tests and prior development material keep their original status.
+
 #### Model Management Center
 
 The [catalog controls](model-catalog-demo.md#model-management-center)
@@ -279,15 +350,32 @@ select a real release, approve a 5K proposal or change scientific settings.
 
 #### Performance & Stability Testing
 
-The [software protocol](protocols/stability.md) proposes six slots in a
-minute or sixty in thirty minutes. The [Demo view](interface.md#synthetic-stability-checks)
-can show generated readings, review a plan and check a report. It has no
-start control. The local command binds execution to a selected plan.
-The built-in checks now share one [disposable journal reservation](protocols/stability.md#disposable-journals-and-interrupted-cycles).
-Completed cycles no longer consume the 128 retained history locations. The
-storage regression covers 240 serial cycles and checks the oldest retained
-record. A new timed run needs a fresh plan fingerprint. Representative load,
-production acceptance and real-model budgets remain open.
+The [software protocol](protocols/stability.md) provides one-minute and
+30-minute profiles. [Demo](interface.md#synthetic-stability-checks) reviews
+plans and reports. The local command runs an agreed plan. The extended
+checks used a separate local scheduler with one Windows controller per run.
+All rows below describe synthetic diagnostics recorded on 2027-01-01.
+
+| Code tested | Planned schedule | Verified result |
+|---|---|---|
+| #23 · `917f2a7` | 1 minute at 10 s | Passed 6/6 cycles, including 1 planned cancellation. |
+| #23 · `917f2a7` | 30 minutes at 30 s | Passed 60/60, including 10 planned cancellations. |
+| #23 · `917f2a7` | 2 hours at 30 s, original attempt | Stopped at slot 129 after 128 verified cycles. A separate check confirmed refusal of a 129th location. The original exception was unavailable. |
+| #23 · `917f2a7` | 2 hours at 60 s | Passed 120/120 with 100 measurements and 20 cancellations. This cadence stayed below the limit. |
+| #24 · tested before merge, same tree as `2f2ff20` | 2 hours at 30 s, after correction | Passed 240/240 with 200 measurements, 40 cancellations and 240 matching read-only reopens. Zero retained slots consumed. |
+
+The [disposable journal reservation](protocols/stability.md#disposable-journals-and-interrupted-cycles)
+keeps the existing 128 protected history locations. A separate regression
+checked the oldest retained record at capacity. The corrected two-hour run
+started with an empty registry. Its measurement p95 was 216.05 ms and
+maximum controller growth was 3.34 MiB. These observations belong to that
+build and workload.
+
+**Eight hours · deferred, no result.** At the proposed 30-second cadence,
+one controller would schedule 960 cycles including 160 cancellations.
+Review the exact build, fresh plan fingerprint, limits and interruption
+procedure before starting. Concurrent use, trained-model latency and
+production acceptance remain open.
 
 ### FactoryVision Development Toolkit
 
@@ -302,7 +390,7 @@ scope and interpretation. Only the developer workflow uses these tools.
 | Toolkit 3 · Accessibility checks | Automatic checks of rendered views in the developer preview, with a manual rescan and a control to locate each finding | Repeat the matrix below on widget upgrades. Expand coverage across role views, errors, dialogs, zoom and touch. |
 | Toolkit 4 · Release inventory | Offline CycloneDX app inventory and comparison with runtime notices in the Windows verification path | Review distribution rights, any missing notices and actual release files separately before bundling software. |
 | Toolkit 5 · Milestone reports | Each full run and opted-in focused test run writes a separate local summary | Attach the matching summary to the local handoff with the source revision, pending review and next decision. |
-| 6C · Windows installer and technical manual | [6C.1 source preview and 6C.2 test preparation](#windows-installer-checkpoints) are local. | Complete the clean-profile trial before signing and lifecycle checks. Review licensing, support and recovery before distribution. |
+| 6C · Windows installer and technical manual | [6C.1 source preview](#windows-installer-checkpoints) merged. 6C.2 preparation complete for #25. | Complete the clean-profile trial before signing and lifecycle checks. Review licensing, support and recovery before distribution. |
 | 6B · Industrial communication simulator | [Four offline decision exercises](protocols/offline-readiness.md#6b-simulated-handoffs) available. Protocol selection pending. | Select a protocol for the target station and rehearse timeouts, duplicates, ordering, restart, manual takeover and supervision against a local simulator before any live PLC, camera or line connection. |
 | 5K / 5F · Research tools | Deferred, separate environment | Consider CVAT for annotation and adjudication, FiftyOne for visual review and duplicate triage, DVC for data versioning and MLflow for experiment tracking. First document rights, custody, storage, access, exposure and group separation. Keep held-out material out of development previews and remote services. |
 
@@ -343,22 +431,41 @@ input. With the full field visible it passed at 18.75:1 in light mode and
 after widget upgrades. Speech, real browser zoom and physical touch remain
 open.
 
+The #25 recovery work also checked the administrator result and interrupted
+example in eight language, theme and size combinations each. The final
+axe-core scans reported zero violations for those views. These targeted
+checks leave the earlier matrices and the attended review separate.
+
 ### Windows installer checkpoints
 
-**6C.1 · Local source preview.** The [bilingual guide](protocols/windows-setup.md)
-and first-install flow passed two local rehearsals in disposable directories.
-Each verified 229 entries and the synthetic CPU check. The focused run passed
-177 tests. Windows Application Control stopped the unsigned native prototype
-before execution (4551). Keep Windows protections enabled.
+**6C.1 · Source preview merged in #23.** The [bilingual guide](protocols/windows-setup.md)
+and source setup scripts are in main. The earlier preview passed two
+rehearsals in disposable directories, each with 229 verified entries and
+the synthetic CPU check. That focused run passed 177 tests. Windows
+Application Control stopped the unsigned native prototype before execution
+(4551). Keep Windows protections enabled.
 
-**6C.2 · Prepared only.** A local kit and eleven-step test card are ready.
-The kit passed integrity and unpacking checks. Preparation included 19
-negative checks and syntax checks of 15 PowerShell blocks. No account was
-created and no first installation in a clean profile was attempted. The
-fresh-wheel check in main CI covers a different installation path.
+**6C.2 · Refreshed kit prepared for `8d95af8`. Clean-profile test pending.**
+The earlier kit remains intact. Its 229 entries, 48 runtime dependencies,
+19 negative checks and 15 syntax checks describe the earlier preview only.
 
-Use the same reviewed candidate throughout the trial. Record pass, stop or
-pending for each check. Preserve partial installations for investigation.
+The replacement uses the #25 source distribution and matching wheel. It
+includes the setup scripts, a Greek guide, a read-only checker, a manifest
+and a fresh eleven-step card. The source matches 636 Git files plus generated
+package metadata. The existing CI reference installation verified 268 entries
+(266 application files and two licences), 49 runtime dependencies, 166 notices
+and the synthetic CPU NMS check. Streamlit still has no separate wheel notice.
+
+The local preparation checked both package digests, the dependency lock,
+the nine registry pins and the extracted ZIP. The focused suite passed
+151 tests. The unpacked checker rejected 46 invalid cases using disposable
+copies and fabricated receipts. These checks cover preparation only.
+No account was created, no clean profile was attested and no first install
+was attempted. All eleven trial steps below remain open. Keep the approved
+ZIP digest, wheel digest and station baseline under separate custody.
+
+Record pass, stop or pending for each of the following checks. Use the same
+candidate throughout and preserve partial installations for investigation.
 
 1. Obtain approval and attest to a clean, standard-user Windows x64 profile.
 2. Compare the kit digest with a separately retained record.
@@ -368,13 +475,13 @@ pending for each check. Preserve partial installations for investigation.
 6. Cancel at the confirmation prompt and verify exit code 2 and no installation.
 7. Perform the approved [first installation](protocols/windows-setup.md#first-install) offline without elevation.
 8. Compare the installed receipt and run the installed interpreter's [verification](protocols/windows-setup.md#verify-and-start).
-9. Match the candidate digests, 229 entries, CPU result and one known notice gap. Confirm deployment remains disabled.
+9. For this #25 kit match the wheel digest and station baseline, 268 entries, CPU NMS result and one known notice gap. Confirm deployment remains disabled.
 10. Open the synthetic Demo on loopback, stop it and start it again.
-11. Stop the application and repeat both receipt and installation checks.
+11. Stop the application and repeat both the receipt comparison and installed verification.
 
-After a successful trial, reconcile the local installer changes with main,
-review the exact diff and run full CI before the separately authorized
-Git checkpoint and PR. Retain the identity of the candidate actually tested.
+After a successful trial, record the candidate identity and observed results.
+Review any differences before applying that evidence to a later build.
+Changes to the installer follow the normal CI and publication process.
 
 **6C.3 · Signed installer** and **6C.4 · Update, rollback and removal** remain
 open. Test the signed build separately. Verify preservation and recovery of
@@ -383,7 +490,7 @@ troubleshooting and support instructions in Greek and English.
 
 ### V3.2 review scope
 
-The local build includes a session language selector, translated workspaces,
+**Merged in #20.** The build includes a session language selector, translated workspaces,
 sign-in and role views, camera guidance, manual region selection, charts,
 reports and diagnostics. Confirm the same synthetic frame, current selection,
 unsaved review and export content on an EN → ΕΛ → EN round trip. Exercise
@@ -394,7 +501,7 @@ technology testing and attended device checks remain open.
 
 ### V3.3 review scope
 
-The local control changes the session theme independently of language and
+**Merged in #20.** The theme control changes the session theme independently of language and
 role. Test switching during a synthetic review and with an uploaded fixture.
 Keep image pixels, heatmaps, measurements, draft text, permissions and
 exported data unchanged. Exercise the keyboard focus indicator, compact
@@ -410,7 +517,7 @@ until observed.
 
 ### 5G.12 review scope
 
-The [offline console](protocols/inspection-backup-v1.md) requires an
+**Merged in #20.** The [offline console](protocols/inspection-backup-v1.md) requires an
 administrator and a supervisor to create an encrypted inspection copy.
 Verify the independent receipt, record counts and earliest retention
 deadline. Rebuild only into a new isolated Windows directory and check
@@ -424,26 +531,60 @@ remain open.
 
 ### 5G.12.1 Recovery Status Center
 
-**Local software implemented.** In [Station Health Center](interface.md#station-health-center)
+**Merged in #25.** In [Station Health Center](interface.md#station-health-center)
 the administrator can check the activation record, protected inspection
 data and enabled accounts by role. A [read-only console check](protocols/inspection-backup-v1.md#check-a-destination-after-an-interruption)
 compares an existing destination with the independently held copy even
 when login is locked. A missing reply alone cannot distinguish an
 interruption from a committed restore. Preserve unresolved destinations.
 
-The attended exercise still needs the site custodian to verify authority,
-timing, the latest copy and disposal. A local match never authorizes cutover.
+Synthetic restore interruptions were checked before readback, just before
+commit and after commit without a reply. The corresponding statuses were
+`interrupted`, `unavailable` with a SQLite journal, and `complete`. Keep the
+[offline comparison](protocols/inspection-backup-v1.md#check-a-destination-after-an-interruption)
+separate from migration. The attended exercise still needs the site
+custodian to verify authority, timing, the latest copy and disposal.
+A local match never authorizes cutover.
 
 ### 5G.13 review scope
 
-The [station migration console](protocols/station-migration-v1.md)
-generates a synthetic source and one reviewed, traceable part. Transfer
-the protected copy between matching Windows installations. Check the
-build, independent transfer ID, retained pixels, product link, audit
-continuity and original deadline. Receipt keeps ordinary sign-in locked.
-Handover tests both fresh credentials and role restrictions before
-committing activation. Local checks cover interruption, retry, tampering
-and audit capacity. The original source stays intact.
+**Merged in #20. Local interruption validation completed on #25.**
+Two runs of the [synthetic protocol](protocols/station-migration-v1.md)
+used fresh generated sources and two installations on one Windows PC
+under the same profile. Each covered normal handover, a fresh destination
+and four abrupt process exits. Separate worker processes handled receipt,
+interruption and verification.
+The focused access, backup, status and migration suite passed 51 tests.
+
+| Interruption | Observed outcome in both runs |
+|---|---|
+| Receipt lost before the destination ID returned | Sign-in and overwrite refused. Receipt succeeded in a new directory. |
+| After role checks, before activation | Zero enabled accounts. After independent verification, a fresh process used both IDs and completed handover once. |
+| During the write, immediately before commit | A SQLite journal remained. Opening, sign-in and retry were refused. The destination stayed unchanged. Recovery was unconfirmed. |
+| After commit, before confirmation | The original event matched the receipt returned on retry. One activation remained. |
+
+All eight confirmed handovers retained the original 11 audit events,
+product, lot, serial, both observations, crop pixels and original expiry.
+Only the new administrator and reader were enabled. The source and both
+file copies stayed unchanged in each run. For the two recoverable exits
+with both IDs, the observed time from detecting exit through the independent
+check and receipt was 1.11–1.13 s. This excludes a Windows reboot and
+operator action. No recovery time was established for the journal case.
+
+**Recovery Guidance Improvements · local update after #25.** The
+[operator guide](protocols/station-migration-v1.md#5-interruption-and-acceptance)
+and `factoryvision.station_migration --help` cover all four interruptions.
+A missing Destination ID calls for a new receiver after review. An unresolved
+station stays offline with all SQLite files intact under the
+[recovery policy](../SECURITY.md#inspection-station-recovery), even with
+both IDs. A reviewed retry on a verified destination can activate once or
+return the existing receipt. The [audit guidance](protocols/station-migration-v1.md#what-the-audit-can-show)
+distinguishes locked sign-in refusal (no login event or counter change)
+from failed credential checks and denied role actions. Access rules are unchanged.
+The updated migration, access, backup and recovery status suites passed
+57 focused tests with no skips. These include simulated lost replies
+and checks with each of the three SQLite sidecars. The two process-exit
+series above remain evidence for the #25 build.
 
 An attended transfer between two physical Windows PCs, reboot, independent
 custody and operator sign-off remain open. No real transfer or retirement
@@ -451,7 +592,7 @@ is approved.
 
 ## 6A.20 · Inference API preparation · local review
 
-The [Windows rehearsal](protocols/inference-rehearsal-v1.md) checks two
+**Synthetic path merged in #20.** The [Windows rehearsal](protocols/inference-rehearsal-v1.md) checks two
 diagnostics roles, one fixed input and program, worker budgets and restart
 without replay. Only synthetic measurements are available. Real input
 access and model admission require separate approval and validation.
@@ -477,8 +618,16 @@ and representative timings remain open.
 
 The [metal scratch review](reproduction.md#metal-surface-scratch-eligibility)
 and [aluminium plate review](reproduction.md#aluminium-plate-scratch-evidence)
-use documentation only. The current CLI register is specific to Cashew.
-The [offline checks](protocols/offline-readiness.md) flag missing Cashew
+use documentation only. The [Aluminium Evidence Register](protocols/offline-readiness.md#aluminium-evidence-register)
+is implemented locally for 5F-A.2 / 5K. The `aluminium` command lists the
+source, observation, evidence gap and responsible role for each check.
+It distinguishes image counts from physical plates and leaves every
+check unverified even when all reference codes are supplied. The separate
+`evidence` command remains specific to Cashew. Neither register admits
+data to a dataset proposal. The [sources command](protocols/offline-readiness.md#dataset-source-registry)
+compares public records separately and never reads the private reference template.
+
+The other [offline checks](protocols/offline-readiness.md) flag missing Cashew
 evidence and acquisition overlap, simulate four interrupted or duplicated
 handoffs and compare an installed app with its record and an optional
 separately held baseline. **5F-B remains blocked.** No new data access,
@@ -495,9 +644,10 @@ and stop conditions. Process interruption drills remain separate.
 
 The [Station Health Center](interface.md#station-health-center) integrates
 these checks into Overview and Inspection access in Greek and English.
-The local owner can use all five tools. Supervisors review operating
-windows and proposal custody. Administrators compare releases and run
-the isolated recovery tests. Both roles can verify the installation.
+The local owner sees six tools, including Recovery status with generated
+examples. Supervisors review operating windows and proposal custody.
+Administrators compare releases, run isolated recovery tests and check the
+protected inspection destination. Both roles can verify the installation.
 The eight workspaces and the offline [maintenance commands](protocols/station-maintenance.md)
 remain available. Synthetic runs can exercise the interface unattended.
 The field evidence and independent decisions below remain open.
@@ -513,11 +663,11 @@ The field evidence and independent decisions below remain open.
 | 6C · [Dependency inventory](protocols/station-maintenance.md#6c-runtime-packages-and-notices) | Compare metadata and accompanying notices for the 49 dependencies of the locked Windows app. Report differences, missing notices and additional distributions. | Dependency code review, vendored components, terms and redistribution decisions for the exact release. |
 | 5K · Proposal custody | Check current and parent version receipts, earliest expiry and changes of rights record offline. | Independent attestations, permitted custody and disposal. No training or evaluation grant. |
 
-**Local checkpoint after Station Health Center.** Both checks are available
-in the maintenance CLI and in the owner's and administrator's technical
-tools. The installed smoke test now runs both commands. The test scenarios
-use disposable local files. No device or model is involved. A successful
-software rehearsal leaves the attended checks and release decisions open.
+**Station Health Center.** Supervisor-loss and runtime inventory checks
+are available in the maintenance CLI and in the owner's and administrator's
+technical tools. The installed smoke test runs both commands. The recovery
+status view added in #25 is separate from the recovery tests. A successful
+software rehearsal leaves attended checks and release decisions open.
 
 ## Attended checks
 
@@ -527,7 +677,8 @@ release and access decisions separate from attendance.
 | Stage | What still needs people or hardware |
 |---|---|
 | 6C.2 | The owner approves the trial. A tester confirms a clean standard-user Windows profile and completes the [eleven checks](#windows-installer-checkpoints). No camera, production data or trained model is needed. |
-| 5E and 5E.4 | An operator confirms a safe frame for each session with the HP 320, a fixed reference and controlled lighting. Check exposure, motion, blur, device recovery and pre-shift positioning. |
+| 5E.1–5E.4 | An operator confirms a safe frame for each session with the HP 320, a fixed reference and controlled lighting. Check exposure, motion, blur, device recovery and pre-shift positioning. |
+| [Metal V1 Final](#metal-surface-inspection-v1-completion-plan) | Site quality and operators confirm the part, normal mark, lighting, reference, scale and limits. Use real parts from two lots, compare independent readings and document fallback and handover. The wizard alone cannot sign off the trial. |
 | V3.2 and V3.3 | Operators review terminology. A tester verifies speech with NVDA, actual 200% and 400% browser zoom, and targeting on a physical touch screen in both themes and languages. |
 | 5G.12, 5G.12.1 and 5G.13 | Administrator, supervisor and custodian rehearse protected recovery in isolation. Transfer synthetic records between two physical Windows PCs, reboot, verify credentials and obtain operator sign-off. Keep 6A diagnostic recovery separate. |
 | 5G, 5H, 5I and 5J | Operator and supervisor check approved parts, scanner, repair, lots, alignment and timings. Two eligible reviewers work separately. Real retrieval requires an independently labelled study. |
@@ -539,7 +690,7 @@ be reviewed remotely. A test requiring a device stays open until observed.
 
 ## V3.1 · Inspection operations · 2026-12-29
 
-The [5G.6 case workflow](interface.md#case-follow-up-5g6), **5G.6.1**,
+**Merged in #19.** The [5G.6 case workflow](interface.md#case-follow-up-5g6), **5G.6.1**,
 the opt-in **5G.7** Windows inspection roles, **5G.8** manual inspection
 and **5G.9** product and lot traceability are available for local review.
 The [V3.1 operations dashboard](interface.md#operations-dashboard-v31)
@@ -708,7 +859,7 @@ change adds no persistent image history or industrial acceptance decision.
 
 ## 5L · Local inspection history · ready for local review
 
-[Reports](interface.md#local-inspection-history-5l) can retain validated scalar
+**Merged in #19.** [Reports](interface.md#local-inspection-history-5l) can retain validated scalar
 results across restarts with a per-session opt-in. Overview shows saved daily
 volume for seven UTC dates separately from the active session. Check filtering,
 weighted timing, restart, duplicate actions, write failure, scoped exports and confirmation
@@ -717,6 +868,8 @@ trial and real-model checks remain separate.
 
 ## 6A · Local synthetic request API · ready for local review
 
+**Implementation history.** Phases 1–19 are in main through #19 and the
+6A.20 synthetic rehearsal through #20. Real-model admission remains open.
 The [synthetic interface](protocols/local-probe-api-v1.md) adds an opt-in
 loopback listener, per-launch access, bounded submission, status, cancellation
 and a single isolated Windows worker. A persistent journal prevents another
@@ -818,34 +971,37 @@ Comparison cannot prove custody, repair files or authorize another run.
 for shared synthetic sessions. The operator runs checks, the supervisor reviews
 records and the administrator manages access. The workbench checks the role
 before opening the log and again before dispatch. Current workspaces keep
-single-user mode until enrollment. This phase is ready for local review.
+single-user mode until enrollment.
 
 **Phase 16** adds [account activity](protocols/local-probe-api-v1.md#account-activity)
 to shared synthetic diagnostics. Supervisors can filter by account and request,
 distinguish a cancellation request from its outcome, and see which snapshot
 a review covered. Earlier work stays unattributed. The account database holds
 the private timeline, separate from the existing journal and retained copy.
-The local implementation is ready for review.
 
 **Phase 17** adds [activity retention and archives](protocols/local-probe-api-v1.md#activity-retention-and-archives)
 for signed-in synthetic diagnostics on Windows. Review at 90 days or with
 50 supervisor reviews left. An administrator can preview and confirm a move
 to a private encrypted file. The supervisor timeline verifies all segments
 together. No automatic expiry, removal of old archives or reset of request
-slots. The local implementation is ready for review.
+slots.
 
 **Phase 18** adds [offline backup and station replacement](protocols/local-probe-api-v1.md#offline-backup-and-station-replacement)
 for enrolled synthetic diagnostics. An administrator can create a portable
 encrypted snapshot. A custodian can verify it without the original station
 and restore it into a new workspace after retiring the old station. Earlier
 slots, recorded measurements and activity remain visible. Credentials are
-reset. Latest-copy selection and custody stay with the owner. The local
-implementation is ready for review.
+reset. Latest-copy selection and custody stay with the owner.
+
+**Phase 19** adds [diagnostic recovery readiness](protocols/local-probe-api-v1.md#recovery-readiness-6a19).
+Local checks compare the independently retained log and recovery point,
+rebuild a temporary inactive station and read it back without enabling
+sign-in. Site custody and physical replacement still require observation.
+Inspection recovery follows [5G.12](#5g12-review-scope) separately.
 
 **Phase 20** adds an opt-in [inference API rehearsal](protocols/inference-rehearsal-v1.md)
 with a single authorized request. The owner can inspect a durable dispatch
-after interruption. Reopening grants status only. The local implementation
-is ready for review.
+after interruption. Reopening grants status only.
 
 Before any real input, decide how to authenticate people in the deployment
 and govern attribution, access and retention. Review independent custody,
@@ -918,8 +1074,24 @@ the Windows CI timeout from 30 to 45 minutes and the CI guide at
 [Main CI](https://github.com/GiannisPap24/factoryvision-ai/actions/runs/52823540586)
 passed 3,477 tests with 13 optional ONNX skips and combined coverage of
 27,292 / 28,142 (96.97960344%). Packaging, privacy and the fresh installed
-application checks passed. This run excludes the local 6C.1 installer and
+application checks passed. That run predated the 6C.1 merge and did not cover
 the 6C.2 test kit. It provides no independent evidence of model accuracy.
+
+### Main checkpoints after PR 21
+
+These recorded Windows jobs checked their respective merge commits.
+Each had 13 optional ONNX skips. Coverage combines statements and branches.
+
+| Merge | Main revision | Integrated scope | Main CI passed | Coverage |
+|---|---|---|---:|---:|
+| [#22](https://github.com/GiannisPap24/factoryvision-ai/pull/22) | [7b52978](https://github.com/GiannisPap24/factoryvision-ai/commit/7b52978a250b6fc43346e7da54370d9f50ce5baf) | Metal Surface Inspection V1.0–V1.10 | [3,825](https://github.com/GiannisPap24/factoryvision-ai/actions/runs/52993431683) | 31,191 / 32,137 |
+| [#23](https://github.com/GiannisPap24/factoryvision-ai/pull/23) | [917f2a7](https://github.com/GiannisPap24/factoryvision-ai/commit/917f2a702449348f0e8f74081a0ddc60a2c7f242) | Six companion tools, simulated handoff practice and 6C.1 source setup | [4,007](https://github.com/GiannisPap24/factoryvision-ai/actions/runs/53065591966) | 33,272 / 34,231 |
+| [#24](https://github.com/GiannisPap24/factoryvision-ai/pull/24) | [2f2ff20](https://github.com/GiannisPap24/factoryvision-ai/commit/2f2ff20d295b0dc38f0963656880bbaf8394aea3) | Disposable journals separate from retained history | [4,025](https://github.com/GiannisPap24/factoryvision-ai/actions/runs/53160246992) | 33,404 / 34,362 |
+| [#25](https://github.com/GiannisPap24/factoryvision-ai/pull/25) | [8d95af8](https://github.com/GiannisPap24/factoryvision-ai/commit/8d95af8055347335693e768e894883dac416d04f) | 5G.12.1 Recovery Status Center | [4,037](https://github.com/GiannisPap24/factoryvision-ai/actions/runs/53187306464) | 33,674 / 34,644 |
+
+The [two-hour stability observations](#performance--stability-testing) and
+[local migration checks](#5g13-review-scope) were separate Windows exercises.
+The merged software and CI results do not close physical or scientific gates.
 
 ## Completed research and engineering
 
@@ -943,6 +1115,9 @@ The [model cards and research chronology](reproduction.md) record limitations an
 provenance. No model is validated for consequential industrial quality decisions.
 
 ## Separately gated next work
+
+This section preserves the 4F and 5A–5C chronology. Use the
+[current sequence](#next-work-after-v31) for active decisions.
 
 Source publication and successful hosted CI are complete. For the authorized 4F
 launch, GitHub private vulnerability reporting has been enabled and its public entry
@@ -1041,15 +1216,15 @@ The table distinguishes integrated engineering from **proposed, separately gated
 work. Its listing is neither execution authorization nor evidence of achieved
 industrial performance, customer adoption or deployment approval.
 
-| Milestone | Proposed direction |
+| Milestone | Direction and current boundary |
 |---|---|
 | 5D | CPU/display/optional ONNX engineering integrated; synthetic GPU feasibility closed, production DirectML integration deferred |
 | 5F-A0 | Documentation-only evidence baseline and dataset eligibility dossier; no execution or access grant |
-| 5E | Camera Inspection; separately approved capture, privacy and inspection scope |
-| 5F-A / 5F-B / 5F-C | Dataset eligibility, independent model validation, then supervised pilot discovery |
-| 6A | Local Inference API |
-| 6B | Industrial Integrations |
-| 6C | Commercial Readiness |
+| 5E | Camera tools integrated. Partial attended HP 320 observations. Controlled repeatability and equipment acceptance open. |
+| 5F-A / 5F-B / 5F-C | Documentation reviewed. Independent data eligibility, model validation and supervised pilot pending. |
+| 6A | Local synthetic API and recovery rehearsal integrated. Real inference deferred. |
+| 6B | Offline handoff simulations integrated. Protocol selection and live integration open. |
+| 6C | Local maintenance tools and source setup integrated. Clean-profile trial, signing and commercial approval open. |
 
 ## Product extensions agreed on 2026-12-12
 
@@ -1068,11 +1243,12 @@ and data permissions retain the gates below.
 
 ### Local implementation checkpoint
 
-| Area | Available for review | Remaining evidence or work |
+| Area | Integrated software and observations | Remaining evidence or work |
 |---|---|---|
 | 5E.1 | [Inspect](interface.md) displays browser-reported camera modes, tracks up to 20 readings, blocks the shutter on signal loss and supports manual restart. Chrome trials verified denial recovery via Upload and a complete six-shot numeric export after stopping the camera. | Repeat the [physical checks](local-demo.md#checking-a-physical-camera) with controlled exposure, then assess blur, motion and additional browser/device combinations. No universal focus limit is defined. |
 | 5E.2 | [Demo](model-catalog-demo.md) estimates horizontal and vertical travel and rotation, checks a third pin and overlays both predictions. Missing or repeated marks and close calls give no movement conclusion. | Validate registration and correspondence on permitted real scenes before offering any real-image comparison. |
 | 5E.3 | [Inspect](interface.md) pins a setup for retakes and compares pasted codes separately. Both check category, source, model identity and dimensions before displaying changes in the readings. | Verify actual equipment settings and positioning separately. The recipe applies no settings. |
+| 5E.4 | [Pre-shift checks](interface.md#pre-shift-check-5e4) compare the current reference against the baseline and last shift using scalar cards. | Validate the physical reference and camera setup across shifts with an operator. |
 | 5G · Timeline | Human Review handles follow-up and revisions. The [scalar timeline](interface.md#local-inspection-history-5l) filters and exports runs. The [case library](interface.md#case-library-5g4) filters retained observations by batch review, product and UTC save dates and prioritizes follow-up. | Explicitly saved snapshots and their optional follow-up history share the 30/90/180 policy. Session notes and editable histories stay separate. |
 | 5G · Defect Memory | [Inspect](interface.md#current-map-in-inspect-5g3) and [Reports](interface.md#visual-retrieval-5g2) compare maps separately from [scores](interface.md#defect-memory-with-earlier-inspections). [Demo](model-catalog-demo.md#generated-study) exercises the evaluator on held-out generated items. | Check pose independently. Real retrieval quality remains unevaluated pending permitted data and independent labels. |
 | 5H | [Batch summaries](reporting.md#regional-intensity-5h) aggregate peak votes and raw regional means with input tracing and exclusions per size group. [Demo](model-catalog-demo.md) illustrates the different denominators and compares generated frame and part coordinates. | Establish part alignment and independent item IDs before interpreting repeated locations across parts or batches. |
@@ -1081,8 +1257,11 @@ and data permissions retain the gates below.
 
 ### Visual Defect Memory (5G.1–5G.9)
 
-The existing score comparison and synthetic practice stay separate. A saved
-case is a local observation. It cannot change a prediction or enter training.
+These software steps merged in #19. The local review notes below refer
+to generated cases. A saved case cannot change a prediction or enter training.
+See [V3.1](#v31--inspection-operations--2026-12-29) for 5G.10 and 5G.11,
+[backup](#5g12-review-scope), [recovery status](#5g121-recovery-status-center)
+and [migration](#5g13-review-scope) for 5G.12–5G.13.
 
 | Step | Scope | Acceptance and status |
 |---|---|---|
@@ -1093,7 +1272,7 @@ case is a local observation. It cannot change a prediction or enter training.
 | 5G.5 · Retrieval evaluation | [Protocol and evaluator](retrieval-evaluation.md) define item groups, independent truth, query separation, ambiguity, coverage and false returns. | Software and generated study available. **Real study pending** separate permission, independently labelled held-out groups and frozen acceptance bounds. No real performance claim. |
 | 5G.6 · Case follow-up | [Manage pending work](interface.md#case-follow-up-5g6) by team, priority, due date and current state. Preserve each resolution and reopening. | Local review with fabricated observations. Anonymous assignment only. Opening a case never extends retention. |
 | 5G.6.1 · Review continuity | [Warn before expiry](interface.md#expiry-warnings-5g61) and select the same scored image in both Batch tabs. | Local review with fabricated observations. No automatic renewal or new retention. |
-| 5G.7 · Inspection access | Protect actual inspection data and attribution separately from synthetic diagnostics. | Local Windows pilot with fabricated observations, separate accounts, encrypted storage, denial checks and same-profile restore. Existing owner stores remain separate. Shared deployment and migration need review. |
+| 5G.7 · Inspection access | Protect actual inspection data and attribution separately from synthetic diagnostics. | Windows checks with fabricated observations, separate accounts, encrypted storage, denial checks, restore and local migration. Existing owner stores remain separate. Shared deployment and attended migration remain open. |
 | 5G.8 · Manual inspection | Record a selected region, defect type and severity in Inspect. Request a second observation in Reports on protected stations. | Local review with generated uploads, simulated camera input and separate operator, supervisor and reader accounts. Keep both observations, expire crops at 30 days and cases at 90 days. No model or verified label. Physical camera and production trials remain open. |
 | 5G.9 · Product traceability | Link each input to a product, lot, serial, line, shift, station and view. Find repeated views across saved runs and cases in Reports. | Local review with synthetic data, manual codes and decoded QR or barcode text. Production lots are independent of execution IDs. Physical scanner compatibility, label authenticity and factory trials remain open. |
 
