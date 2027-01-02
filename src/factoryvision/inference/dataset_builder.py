@@ -11,7 +11,7 @@ from zipfile import ZipFile
 from PIL import Image
 
 from factoryvision.domain import resolution
-from factoryvision.inference import dataset_examples, resolution_example, uploads
+from factoryvision.inference import dataset_examples, resolution_example, training_examples, uploads
 from factoryvision.inference import inspection_access as access
 from factoryvision.inference import manual_store as manual
 from factoryvision.inference.probe_accounts import valid_alias
@@ -165,11 +165,12 @@ def _validate(row, protected):
             row.pixels not in _resolution_pixels(),
             "Generated resolution examples are excluded from study proposals.",
         )
-    if (row.width, row.height) in (dataset_examples.SIZE, dataset_examples.CROP_SIZE):
-        _check(
-            row.pixels not in _practice_pixels(),
-            "Generated bulk practice images are excluded from study proposals.",
-        )
+    # Pixel digests already include dimensions. A separate size allowlist can
+    # silently bypass this guard when a new practice format is introduced.
+    _check(
+        row.pixels not in _practice_pixels(),
+        "Generated bulk practice images are excluded from study proposals.",
+    )
     _check(
         row.original not in protected[0]
         and row.png not in protected[0]
@@ -196,7 +197,10 @@ def _practice_pixels():
     return frozenset(
         _features(uploads.decode_upload(dataset_examples.render(sample.number)))[0]
         for sample in dataset_examples.SAMPLES
-    ).union(_features(image)[0] for image in dataset_examples.leakage_probes().values())
+    ).union(
+        (_features(image)[0] for image in dataset_examples.leakage_probes().values()),
+        (_features(image)[0] for image in training_examples.protected_views()),
+    )
 
 
 def candidate(

@@ -354,6 +354,44 @@ Keep any reference text separate from inputs to a future image-only method.
 The reported crop and resize do not demonstrate sensitivity to a physical
 scratch size. No model or evaluation split is selected.
 
+### First-use source decisions
+
+**5F-A.2 / 5K · 2027-01-02 · NOT CLEARED.** Public text recheck for
+[one physical part at first inspection](protocols/first-use-eligibility.md).
+No actual part, minimum scratch size, required area or site limits are
+confirmed. The question is whether a human should reinspect a suspected
+scratch. No source establishes this reference decision.
+
+| Candidate and primary record | What changes the decision | Disposition for this proposed use |
+|---|---|---|
+| [Chukyo laboratory](https://isl.sist.chukyo-u.ac.jp/archives/texture-with-text_en/) · `aluminum` | 324 scratch images among 1,296 views. A 1080 × 1080 crop retains 56.25% of the original 1920 × 1080 frame area by pixel count. Resizing the crop to 224 × 224 further reduces detail. Neither number measures plate coverage or physical visibility. | First clarification for possible development. Obtain revision, rights, finish, physical plate counts and original-to-crop links. Keep captions out of image inputs. The [13 Chukyo register checks](dataset-builder.md#aluminium-evidence-register) remain open. |
+| [Fordatis 412](https://fordatis.fraunhofer.de/handle/fordatis/412?locale=en&mode=full) · DOI 10.24406/fordatis/361 | The catalogue says aluminium, the [README](https://fordatis.fraunhofer.de/bitstream/fordatis/412/10/readme.md) says steel. The [paper, V-A](https://arxiv.org/pdf/2501.09579v1#page=5) reports lightly brushed plates. Seven of 18 have defects of several kinds. The number needing scratch referral is unknown. | Hold for written material reconciliation for both real subsets. Even if aluminium is confirmed, check finish, rights, grouping and label protocol [separately](#fraunhofer-aluminum-plates-dual-dataset). Never pool the six simulated subsets with real evaluation. |
+| [ScratchV2 paper](https://www.mdpi.com/1424-8220/26/24/7996) and [repository description](https://github.com/Mileyxu/LDG-CSAFNet/blob/c6582c05e885d9db95196fa7571dda5c973a7812/README.md) | The paper describes deliberately scratched reflective plates from one batch. The authors describe five plates per split. The uncertainty discussion notes missing plate identities. The README gives image counts, not a physical group map. | Keep induced marks separate. The reported split cannot be reconstructed by plate from these records. The authors would need to supply that mapping, revision and terms. No evidence of performance on natural scratches across lots. |
+| [KolektorSDD2 publisher](https://www.vicos.si/resources/kolektorsdd2/) | The publisher reports 356 images with several kinds of defect and 2,979 without defects, and lists CC BY-NC-SA 4.0 with a separate commercial route. | Auxiliary question only. Rights holder must address the intended use. Require material and physical grouping evidence and a scratch-specific review of both groups. |
+| [Nattee project](https://universe.roboflow.com/nattee/aluminium-defect) and [v22 listing](https://universe.roboflow.com/nattee/aluminium-defect/dataset/22) | The project lists 1,235 images and one generic defect class. The version selector shows 2,969 beside v22, generated 2023-09-01. The relationship between the counts is unverified. | Exclude from scratch labels. Ask the publisher to reconcile originals and derived copies by plate, the specific rights grant and scratch annotation rules before reconsideration. Neither count gives distinct plates. |
+
+Detailed reviews cover [Chukyo](#aluminium-plate-scratch-evidence) and
+[Fraunhofer](#fraunhofer-aluminum-plates-dual-dataset). For the three other
+sources, treat any claim beyond the cited facts as **UNVERIFIED**. Check
+release identity, rights for the proposed use, custody, fit, acquisition
+groups, prior exposure, cross-source overlap, independent scratch labels
+and mask quality. Record the rights holder's answer for each release and
+purpose.
+
+**Decision by purpose.** Development has no admitted inputs. Calibration
+has no reserved, unexposed groups. Independent evaluation has neither
+separately acquired groups nor independent referral references. Keep all
+five sources separate. Combining weak sources cannot resolve material,
+rights or common parentage. Retain the original use of MetalParts development,
+the observed VisA test and all earlier studies. No group or hash comparison
+was run. The review included published methods, allocations and reported
+limitations. Record that exposure in any future study chronology. Exposure
+by all other decision makers remains **UNVERIFIED**.
+
+The [source questions](protocols/first-use-eligibility.md#unsent-clarification-drafts)
+are drafts only. No archive, data image, label file or model was opened.
+No outreach, data access, 5F-B or supervised pilot is authorized.
+
 ### Next scientific decision
 
 For the [metal scratch question](#metal-surface-scratch-eligibility), first

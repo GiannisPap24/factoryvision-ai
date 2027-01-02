@@ -9,11 +9,227 @@ new work. This workflow has no training, scoring, deployment or promotion step.
 Saved inspection consent does not grant permission to build a dataset.
 Never use a historical test image, including a crop or transformed copy.
 
-Use **Dataset task** to search the four original tools or steps 01–10.
+Use **Dataset task** to search the four original tools, the separate
+[AI Training Foundation](#ai-training-foundation) or steps 01–10.
 Each step states its scope. The numbers describe the workflow and do
 not represent completed scientific checks. Switching tasks clears
 session work. Use the views inside Bulk Dataset Import and a locked
 practice plan to explore those records without leaving the exercise.
+
+## AI Training Foundation
+
+**5K.2 · Development only.** In Reports → Research choose
+**AI Training Foundation** (**Προετοιμασία εκπαίδευσης AI**). The local
+owner or an inspection supervisor can use four views.
+
+1. In **Source plan**, select one of eight records. Review the intended
+   task, limitation, route and listed terms. Save the English JSON for
+   that source. The five 5K.1 entries retain their original dispositions.
+   Their [scientific study](#scientific-eligibility-report) stays separate.
+2. In **Quality rehearsal**, compare related views kept together with
+   copies across splits and a damaged image. **Two inventories** and
+   **Links across sources** exercise coded relationships between two
+   fictional sets. One copy, a shared session and a derivative connect
+   four rows in the second exercise. No actual release has been compared.
+3. In **Dataset V1**, choose a label format and a pairing scenario.
+   Inspect a row, its original codes and any reason for exclusion.
+   [Rebuild the manifest](#generated-dataset-v1) or check CPU preprocessing.
+4. In **CPU comparison**, select a generated format and inspect the
+   [timing protocol](#cpu-comparison). Download a recipe or run it
+   locally, then retain the JSON and its digest separately.
+
+All four views work locally without importing files, opening websites,
+reading station history or running a model.
+
+| Additional public description | Development question | Boundary |
+|---|---|---|
+| [CR7-DET v1](https://zenodo.org/records/14264153) · Jiang and Wang · 4,140 cold-rolled steel images | Box detection. The authors report 11,020 YOLO annotations in seven classes. Class 5 is linear scratches. | Use only DOI 10.5281/zenodo.14264153 here. Other records with the same title may describe different formats. Keep steel separate from aluminium. |
+| [Synthetic Industrial Metal Surface Defects](https://www.kaggle.com/datasets/tatheerabbas/synthetic-industrial-metal-surface-defects) · Tatheer Abbas · [version 2 metadata](https://www.kaggle.com/api/v1/datasets/view/tatheerabbas/synthetic-industrial-metal-surface-defects) | Five generated classes including scratch and normal. The author reports 15,000 grayscale images at 256 × 256, with 2,400 training and 600 validation images per class. | Preserve train and validation roles. Image classes cannot supply YOLO boxes, real-world performance or independent confirmation. |
+| [Aluminium_](https://universe.roboflow.com/aluminium-defect-detection/aluminium_) · [version 1](https://universe.roboflow.com/aluminium-defect-detection/aluminium_/dataset/1) | Review only. Ten numeric classes without a verified key. | Reconcile 4,200 project images with 8,400 listed for the version. Confirm source rights and parent links before use. |
+
+All three list [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Record creator, source, release, licence and modifications. Preserve attribution
+and applicable notices when sharing. A public licence can cover a permitted
+use without email. Check that the release and intended processing are covered.
+For each, actual files, original-to-derived relations, acquisition or generator
+groups, exposure of other decision makers, prior overlap, label review and
+mask quality remain **UNVERIFIED**. This review used public text only.
+No counts are pooled. Retain the original MetalParts and VisA history.
+
+### Generated Dataset V1
+
+The two formats use ten original 256 × 256 examples each. They exercise
+data handling and contain no images or annotation files from a publisher.
+Mapping version `1.0.0` preserves the source code, task and release profile.
+The categories below are local review choices. Confirm the dictionary
+against the actual release before considering real use.
+
+| Profile | Example mapping | Geometry |
+|---|---|---|
+| CR7-DET | 5 Linear → scratch, 2 Oil Spots → impurity, 0 Inclusion, 1 Dents, 3 Pits, 4 Punching and 6 Macular → other defect | YOLO class, centre x, centre y, width and height. Convert to decimal pixel edges and back. |
+| Synthetic Metal | Scratch → scratch, Normal → reported clear, Crack, Rust and Hole → other defect | Whole-image labels only. No boxes or masks. |
+
+Use exact codes. Normalized coordinates use up to nine fractional digits.
+The exercise rejects empty boxes, out-of-bounds edges, aliases, duplicate
+geometry and malformed lines. A missing label cannot imply a clear image.
+Mixed labels and conflicts require review. No label establishes the absence
+of a scratch or a part disposition.
+
+| Pairing scenario | Train / validation / excluded | Expected result |
+|---|---|---|
+| Complete pairs | 8 / 2 / 0 | Review required. The CPU check is available. |
+| Missing and conflicting labels | 3 / 2 / 5 | Hold. One annotation has no matching image. Review rows 1–5. |
+| One item in both sets | 7 / 1 / 2 | Hold. Rows 1 and 9 share a parent. Keep both out. |
+
+The exercise links parents, sessions, identical pixels and visual matches
+before assigning eligible rows. A held member excludes the linked group.
+The manifest records pixel and label fingerprints, recipe, assignment and
+issues. Exact practice pixel matches are excluded from study proposals.
+Changed copies and prior exposure still require independent review.
+
+Each build runs twice. Save the JSON and retain the digest separately
+for an [offline rebuild](protocols/offline-readiness.md#training-preparation).
+The optional CPU check uses only the eight generated training views.
+Neither a match nor a successful run admits a dataset, trains a model,
+validates a GPU or demonstrates scratch detection on aluminium.
+
+### CPU comparison
+
+The recipe fixes package versions, manifest identity, eight training row
+IDs, batch sizes, measurement order, tensor format and stop rules.
+Validation rows contribute to the manifest only.
+
+1. Two preliminary CPU checks each create a 6 MiB tensor. Compare the
+   digest to an independent NumPy conversion of the same generated cards.
+   Warm up each batch size once. None of these passes enters the median.
+2. Measure six rounds, using every order of 2, 4 and 8 exactly once.
+   Each timing covers the same eight views including drawing, pixel checks,
+   conversion to normalized float32 RGB and hashing of ordered tensor bytes.
+   Compare each complete pass with the reference. The largest single
+   output tensors within these passes are 1.5, 3 and 6 MiB respectively.
+3. Show the median and range of six observations per size. The JSON
+   preserves 18 integer nanosecond samples in recipe order. The median
+   rounds down to the nearest whole nanosecond. The 60-second budget
+   includes the preliminary CPU checks and warm-up. Check it at pass
+   boundaries. A long operation can finish after the deadline. A mismatch,
+   unavailable environment or timeout withholds all partial results.
+
+A shorter time in one run does not identify a preferred training
+configuration. The timings exclude models, optimization and GPU use.
+Process memory can exceed the output tensor sizes. Verify a saved report
+with the [offline comparison command](protocols/offline-readiness.md#cpu-comparison).
+
+### Controlled receipt
+
+The application's [offline commands](protocols/offline-readiness.md#training-preparation)
+cannot download datasets. The separate source tool
+`scripts/acquire_training.py` is for the station custodian **after explicit
+access approval** for a named source, version, purpose, storage, retention
+and disposal plan. The source argument records intent. It cannot authenticate
+the operator or establish legal authority. No transfer runs on startup.
+
+Both routes require `--retain-days` followed by the agreed whole number
+of days from 1 through 30. This is a local tool limit. Confirm any shorter
+site limit before use. The v2 receipt includes this duration and a UTC
+receipt time. Keep the printed `receipt_sha256` separately. It covers the
+canonical receipt object with the same JSON rules as Dataset V1. Changing
+the duration changes the digest. A local digest alone cannot authenticate
+the issuer. Older receipts without a bound duration do not qualify.
+
+- **CR7-DET.** The explicit `--approved-source cr7-det --download` mode uses
+  the single HTTPS content endpoint from the [release record](https://zenodo.org/records/14264153/export/json).
+  Require a direct 200 response, identity encoding and exactly 53,049,441
+  bytes. Compare the published MD5 as a transfer check only. Save the SHA-256
+  separately and check it against an independently held value. Use
+  `--expected-sha256` when available. MD5, size and a local digest cannot
+  prove origin or authenticity.
+- **Synthetic Metal v2.** Obtain the approved archive separately through
+  the publisher. Use `--approved-source synthetic-metal --stdin` with
+  `--expected-bytes` and `--expected-sha256` from a separate trusted
+  record for that exact archive. Supply binary bytes via standard input,
+  never a text pipeline. Use 64 lowercase hexadecimal characters. The
+  tool has no Kaggle credentials or arbitrary URL option. The catalogue's
+  reported dataset size is not a trusted compressed byte count.
+- Output is a new private, ignored `data/quarantine/5k2-…` directory under
+  this checkout. Keep it outside shared or synced storage. Maximum transfer
+  is 512 MiB. A completed transfer leaves opaque `archive.bin` and a final
+  `receipt.json` with the source plan. Preserve a separate receipt copy.
+  Never extract automatically. A stopped transfer may leave partial files.
+  Isolate incomplete directories and follow the approved retention policy.
+  Even a complete receipt grants no access to image contents or training.
+  The custodian tracks expiry, isolates incomplete transfers and handles
+  approved disposal. FactoryVision never schedules deletion.
+
+### Coded inventory
+
+Use only after an authorized custodian has prepared and reconciled a coded
+inventory outside the app. It is not created by opening the archive here.
+The inventory check validates declarations. It cannot prove they were
+measured from the archive. Keep source records private.
+
+- UTF-8 JSON, at most 8 MiB and 20,000 rows. Use exactly `schema`
+  (`fv-training-inventory-v1`), `source`, `release` (copy the exact
+  `record.release` from the plan), `sha256` (archive digest from the receipt)
+  and `rows`. No paths, filenames, URLs, free text, test records or images.
+- Each row has exactly `id`, `role`, `parent`, `session`, `similarity`,
+  `pixels`, `width`, `height` and `luma_span`. Use a unique positive
+  integer row ID. Codes and dimensions are positive integers below one
+  billion. Preserve the roles `train`, `validation` or `unassigned`.
+  Preserve common original and acquisition groups across derivatives.
+  For generated images use the generator parent and batch. Missing parent
+  or session is null. A positive similarity code groups suspected copies
+  and crops, zero records no match after review, null means unchecked.
+- `pixels` is the lowercase SHA-256 of the ASCII prefix
+  `RGB:<width>:<height>:` followed by row-major decoded RGB bytes.
+  `luma_span` is maximum minus minimum 8-bit grayscale value (0–255).
+  Zero flags a flat frame. The existing 64 pixel minimum side, 4,096
+  maximum side and 2.5 MP limit apply. This is a basic technical screen,
+  without a physical visibility, focus or acceptable lighting claim.
+- The check joins parent, session, repeated pixels and declared visual
+  groups transitively before checking roles. Overlapping findings may
+  count the same view. Missing evidence, duplicate or related copies,
+  mixed roles, size issues or an inconsistent published count produce
+  `HOLD`. Otherwise the result remains `REVIEW_REQUIRED`. Reconcile
+  provenance across releases separately. A clean screen proves neither
+  independence nor label quality. Never convert development validation
+  into calibration or an independent test.
+
+### Receipt and label reconciliation
+
+Use the [custody and overlap commands](protocols/offline-readiness.md#custody-and-overlap)
+only for separately authorized records. Prepare an object containing
+`receipt` alone or all three fields below. The entire input uses strict
+UTF-8 JSON, at most 8 MiB. Duplicate fields and floating JSON numbers fail.
+
+| Field | Required contents |
+|---|---|
+| `receipt` | Exact v2 receipt object, including its plan, release and duration. Compare the archive digest to an independent record and the receipt digest to a separately retained copy. |
+| `inventory` | One [coded inventory](#coded-inventory) matching the receipt and source. A positive similarity code without peers is unresolved. |
+| `annotations` | Up to 20,000 objects containing only `id` and `label`. Use the integer row ID and a string in the [matching format](#generated-dataset-v1). Separate YOLO boxes with a newline. At most 32,768 characters per string and 30,000 lines in total. |
+
+Review begins only within the recorded window. At the exact UTC deadline
+the receipt is expired. A clock earlier than receipt requires investigation.
+A repeated label ID fails the check. An unmatched annotation, a missing
+or ambiguous label, a linked exclusion or a known practice pixel match
+holds the review. Compare retained counts against 11,020 boxes across
+seven classes for the steel profile or 2,400 training and 600 validation
+images per class for the synthetic profile. Keep the aggregate review digest
+with the receipt. Counts cannot verify what an archive actually contains.
+
+### Cross-source overlap
+
+The separate comparison accepts two receipt and inventory pairs without
+annotations. Both receipts must match and be in date before reviewing rows.
+Source-local IDs stay separate. Equal decoded pixel digests and explicitly
+declared relationships connect groups across sources. A shared session,
+parent, repeated pixel identity or similarity group within either source
+can extend a connection. Count all affected views, including indirect ones.
+
+Missing relationship review, a local hold, a known practice match or
+any cross-source group puts the comparison on hold. No automatic visual
+search takes place. Even a clean result requires review of crops, external
+development use, historical tests and exposure of decision makers. No
+output authorizes pooling, independent evaluation or model use.
 
 ## Dataset Source Registry
 
@@ -563,6 +779,12 @@ authenticate a custodian, verify upstream evidence, prove independence
 or authorize training or evaluation.
 
 ## Scientific Eligibility Report
+
+For the first-use review, follow the [site and source worksheet](protocols/first-use-eligibility.md#from-a-first-use-to-a-source-decision)
+and the [five source decisions](reproduction.md#first-use-source-decisions).
+Record the intended face and the smallest scratch requiring referral before
+judging whether an image source could support this question. Leave missing
+answers open. Keep work on each source and purpose separate.
 
 **5K.1.10 · Proposed FactoryVision Multi-Source Dataset V1.** The
 decision concerns one physical matte aluminium plate at first inspection.

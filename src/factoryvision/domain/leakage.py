@@ -39,6 +39,7 @@ def connected_groups(codes, edges):
         graph[left].add(right)
         graph[right].add(left)
 
+    order = {code: i for i, code in enumerate(codes)}
     groups = []
     visited = set()
     for code in codes:
@@ -51,7 +52,7 @@ def connected_groups(codes, edges):
             members.add(current)
             pending.update(graph[current] - members)
         visited.update(members)
-        groups.append(tuple(key for key in codes if key in members))
+        groups.append(tuple(sorted(members, key=order.__getitem__)))
     return tuple(groups)
 
 
