@@ -9,6 +9,7 @@ its intended report. Check the status inside it. Exit 2 means invalid input,
 a failed check or an unavailable comparison.
 
 ```powershell
+python -I -B -m factoryvision.readiness sources
 python -I -B -m factoryvision.readiness aluminium
 python -I -B -m factoryvision.readiness aluminium --template
 python -I -B -m factoryvision.readiness evidence
@@ -16,6 +17,42 @@ python -I -B -m factoryvision.readiness evidence --template
 python -I -B -m factoryvision.readiness integration
 python -I -B -m factoryvision.readiness station
 ```
+
+## Dataset Source Registry
+
+Use `sources` for the whole [5K.1.1 registry](../dataset-builder.md#dataset-source-registry).
+Repeat `--source` to select distinct records. The CLI sorts JSON keys.
+The exact keys are
+`fraunhofer`, `chukyo`, `scratchv2`, `kolektor` and `nattee`.
+
+```powershell
+python -I -B -m factoryvision.readiness sources --source fraunhofer --source chukyo
+```
+
+The command reads built-in metadata only. It accepts no document references,
+file inputs or URLs. A duplicate or unknown key fails with exit 2. A valid
+`dataset-source-registry-v1` report returns exit 0 even when every source
+is **NOT CLEARED**. Check the review date and citations. A null count is
+unknown. The flags for access, import, mixing, training, evaluation and
+deployment stay false. Fraunhofer includes [13 open checks](../reproduction.md#fraunhofer-aluminum-plates-dual-dataset).
+The separate `aluminium` command still concerns Chukyo only.
+
+## Scientific eligibility report
+
+Use the [5K.1.10 report](../dataset-builder.md#scientific-eligibility-report)
+for the proposed FactoryVision Multi-Source Dataset V1 scratch study.
+Choose exactly one [registry key](#dataset-source-registry) and one of
+`development`, `calibration` or `independent_evaluation`.
+
+```powershell
+python -I -B -m factoryvision.readiness eligibility --source fraunhofer --purpose independent_evaluation
+```
+
+Exit 0 means the public report was generated. Inspect `decision`,
+`open_checks` and `checks`. Each check gives an owner, evidence references
+and a missing requirement. All 15 combinations return **NOT CLEARED**.
+Invalid, repeated or absent options fail with exit 2 and a generic message.
+There is no file, private evidence, network or approval input.
 
 ## Aluminium evidence register
 
@@ -205,6 +242,10 @@ and document recovery and reapproval. Model drift requires a separate study.
 No command authorizes production or commercial use.
 
 ## Σύντομος οδηγός
+
+* Το `sources` συγκρίνει πέντε δημόσιες περιγραφές χωρίς σύνδεση.
+  Με `--source fraunhofer` βλέπεις τις 13 εκκρεμότητες του Fraunhofer.
+  Η έκδοση αναφοράς δεν παρέχει άδεια χρήσης ή ανάμειξης των δεδομένων.
 
 * Το `evidence` καλύπτει μόνο τη συγκεκριμένη συλλογή Cashew. Ξεκινά με κενό
   μητρώο και αναφέρει τα κενά και τους αρμόδιους. Για τη γρατζουνιά σε μέταλλο

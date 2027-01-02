@@ -6,20 +6,11 @@ from html import escape
 
 from factoryvision.app import aluminium_report as sheet
 from factoryvision.app import language
-from factoryvision.app.dataset_manager_ui import PREFIX
+from factoryvision.app.dataset_manager_ui import PREFIX, evidence_download
 from factoryvision.app.localized import st
 from factoryvision.domain import aluminium_evidence as evidence
-from factoryvision.inference import inspection_access as access
 
 _KEY = PREFIX + "aluminium_"
-
-
-def _delivery(root, data):
-    # Revalidate a signed-in supervisor on download and close the owner path on enrolment.
-    deliver = access.download(data)
-    if callable(deliver):
-        return deliver
-    return lambda: b"" if access.protected(root) else data
 
 
 def _references(root):
@@ -29,7 +20,7 @@ def _references(root):
     )
     st.download_button(
         "Download blank template",
-        _delivery(root, json.dumps(evidence.template(), indent=2).encode()),
+        evidence_download(root, json.dumps(evidence.template(), indent=2).encode()),
         file_name="aluminium-template.json",
         mime="application/json",
         key=_KEY + "template",
@@ -111,7 +102,7 @@ def render(root):
     with right:
         st.download_button(
             "Download report (PDF)",
-            _delivery(root, sheet.render(report, owner, greek=greek)),
+            evidence_download(root, sheet.render(report, owner, greek=greek)),
             file_name=f"FactoryVision-aluminium-{scope}-{locale}.pdf",
             mime="application/pdf",
             icon=":material/download:",

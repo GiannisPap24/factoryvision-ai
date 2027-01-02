@@ -6,7 +6,12 @@ import sqlite3
 import sys
 
 from factoryvision import integration_drill, station_check
-from factoryvision.domain import aluminium_evidence, evidence_review
+from factoryvision.domain import (
+    aluminium_evidence,
+    dataset_eligibility,
+    dataset_sources,
+    evidence_review,
+)
 
 
 class _Parser(argparse.ArgumentParser):
@@ -29,6 +34,24 @@ def _arguments(argv):
         mode = command.add_mutually_exclusive_group()
         mode.add_argument("--template", action="store_true", help="print blank JSON")
         mode.add_argument("--stdin", action="store_true", help="read coded UTF-8 JSON")
+    sources = commands.add_parser(
+        "sources", help="5K.1.1 public dataset metadata only", allow_abbrev=False
+    )
+    sources.add_argument(
+        "--source",
+        action="append",
+        choices=dataset_sources.SOURCE_IDS,
+        help="Select a registry entry. Repeat for distinct sources. Default: all.",
+    )
+    eligibility = commands.add_parser(
+        "eligibility", help="5K.1.10 public evidence for one study purpose", allow_abbrev=False
+    )
+    eligibility.add_argument(
+        "--source", required=True, choices=dataset_sources.SOURCE_IDS, action="append"
+    )
+    eligibility.add_argument(
+        "--purpose", required=True, choices=dataset_eligibility.PURPOSES, action="append"
+    )
     commands.add_parser("integration", help="6B simulated handoffs", allow_abbrev=False)
     station = commands.add_parser("station", help="6C installed app wheel", allow_abbrev=False)
     station.add_argument("--expected", help="separately approved baseline ID (64 lowercase hex)")
@@ -47,6 +70,12 @@ def main(argv=None):
                 result = register.template()
             else:
                 result = register.review(register.template())
+        elif args.check == "sources":
+            result = dataset_sources.report(args.source)
+        elif args.check == "eligibility":
+            (source,) = args.source
+            (purpose,) = args.purpose
+            result = dataset_eligibility.report(source, purpose)
         elif args.check == "integration":
             result = integration_drill.report()
         else:

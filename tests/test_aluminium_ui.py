@@ -14,8 +14,8 @@ from test_review_app import button
 from test_shift_ui import buttons
 
 from factoryvision.app import aluminium_report as sheet
-from factoryvision.app import aluminium_ui, language
 from factoryvision.app import dataset_manager_ui as panel
+from factoryvision.app import language
 from factoryvision.domain import aluminium_evidence as evidence
 from factoryvision.domain import evidence_review as cashew
 from factoryvision.inference import inspection_access as access
@@ -40,7 +40,7 @@ def test_register_uses_all_roles_and_keeps_filter_across_languages(source_app):
     at.selectbox(ROLE).set_value("custodian").run()
     assert [s[:2] for s in headings(at)] == ["01", "06", "07"]
     switch(at, "el")
-    assert at.radio(panel.TASK).value == panel.ALUMINIUM
+    assert at.selectbox(panel.TASK).value == panel.ALUMINIUM
     assert at.selectbox(ROLE).value == "custodian"
     assert all("Υπεύθυνος συλλογής" in s for s in headings(at))
     assert buttons(at) == [language.GREEK[PDF]]
@@ -85,7 +85,7 @@ def test_reference_replacement_keeps_filter_and_withdraws_stale_pdf(source_app):
     at.toggle(USE).set_value(False).run()
     assert not at.file_uploader and not any("Reference supplied" in s for s in headings(at))
     assert at.selectbox(ROLE).value == "custodian"
-    at.radio(panel.TASK).set_value(panel.PRACTISE).run()
+    at.selectbox(panel.TASK).set_value(panel.PRACTISE).run()
     assert not any(k.startswith("fv_dataset_aluminium") for k in at.session_state.to_dict())
     assert not buttons(at)
 
@@ -95,10 +95,10 @@ def test_switch_from_builder_discards_pending_study(source_app):
     start(at.run())
     add(at)
     assert at.session_state["fv_dataset_draft"][2]
-    at.radio(panel.TASK).set_value(panel.ALUMINIUM).run()
+    at.selectbox(panel.TASK).set_value(panel.ALUMINIUM).run()
     assert headings(at) and "fv_dataset_draft" not in at.session_state
     assert buttons(at) == [PDF] and not at.file_uploader
-    at.radio(panel.TASK).set_value(panel.BUILD).run()
+    at.selectbox(panel.TASK).set_value(panel.BUILD).run()
     assert not at.toggle("fv_dataset_open").value and not buttons(at)
 
 
@@ -114,7 +114,7 @@ def test_supervisor_logout_clears_filter_and_operator_has_no_access(source_app, 
     sign_in(at, "operator", password)
     at.selectbox("workspace_page").set_value("Reports").run()
     at.radio("fv_reports_area").set_value("Research").run()
-    assert not at.exception and not any(r.key == panel.TASK for r in at.radio)
+    assert not at.exception and not any(r.key == panel.TASK for r in at.selectbox)
     assert PDF not in buttons(at)
 
 
@@ -122,13 +122,13 @@ def test_download_rechecks_station_and_supervisor(tmp_path, station):
     sessions, _ = station
     supervisor = sessions["supervisor"]
     with access.bind(tmp_path, supervisor):
-        deliver = aluminium_ui._delivery(tmp_path, b"report")
+        deliver = panel.evidence_download(tmp_path, b"report")
     assert deliver() == b"report"
     access.logout(supervisor)
     assert deliver() == b""
     root = tmp_path / "new"
     root.mkdir()
-    owner = aluminium_ui._delivery(root, b"template")
+    owner = panel.evidence_download(root, b"template")
     assert owner() == b"template"
     access.initialize(root, "new-admin", station[1])
     assert owner() == b""

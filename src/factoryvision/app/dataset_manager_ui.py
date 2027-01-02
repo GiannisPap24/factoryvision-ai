@@ -8,15 +8,76 @@ from factoryvision.app import language
 from factoryvision.app.localized import st
 from factoryvision.inference import dataset_builder as ds
 from factoryvision.inference import dataset_manager as manager
+from factoryvision.inference import inspection_access as access
 
 PREFIX = "fv_dataset_"
 TASK = PREFIX + "task"
-BUILD, REVIEW, PRACTISE, ALUMINIUM = TASKS = (
+(
+    BUILD,
+    REVIEW,
+    PRACTISE,
+    ALUMINIUM,
+    SOURCES,
+    BULK,
+    LABELS,
+    LEAKAGE,
+    RESOLUTION,
+    BALANCE,
+    ALLOCATION,
+    ANALYTICS,
+    VERSIONING,
+    ELIGIBILITY,
+) = TASKS = (
     "Build a proposal",
     "Review a version",
     "Practise with examples",
     "Aluminium Evidence Register",
+    "Dataset Source Registry",
+    "Bulk Dataset Import",
+    "Label Harmonization",
+    "Duplicate and Leakage Detection",
+    "Image Quality and Resolution Management",
+    "Dataset Balancing",
+    "Development, Calibration & Independent Evaluation",
+    "Dataset Analytics Dashboard",
+    "Dataset Versioning & Reproducibility",
+    "Scientific Eligibility Report",
 )
+STEPS = TASKS[TASKS.index(SOURCES) :]
+
+
+def task_name(task):
+    if task not in STEPS:
+        return language.label(task)
+    return language.Literal(f"{STEPS.index(task) + 1:02d} · {language.label(task)}")
+
+
+def task_context(task):
+    if task not in STEPS:
+        return
+    if task in (SOURCES, ELIGIBILITY):
+        scope = "Public records only"
+    elif task == VERSIONING:
+        scope = "Offline version checks"
+    else:
+        scope = "Practice only"
+    st.caption(
+        language.message(
+            "Step {} of {} · {} · {}",
+            STEPS.index(task) + 1,
+            len(STEPS),
+            language.label(task),
+            language.label(scope),
+        )
+    )
+
+
+def evidence_download(root, data):
+    """Revalidate the supervisor or close the owner path on station enrolment."""
+    deliver = access.download(data)
+    if callable(deliver):
+        return deliver
+    return lambda: b"" if access.protected(root) else data
 
 
 def _summary(rows):
@@ -202,13 +263,12 @@ def dashboard(prior, draft, epoch, *, synthetic=False):
     return bool(conflicts), moved
 
 
-def review_version(root):
+def review_inputs(root, key):
     st.caption(
         "Use the cumulative JSON and separately held version receipts. Review the records "
         "without displaying images. Keep the file private because it contains "
         "recoverable thumbnails."
     )
-    key = PREFIX + "review_"
     study = st.number_input(
         "Study code",
         1,
@@ -241,15 +301,22 @@ def review_version(root):
     )
     if upload is None:
         return
-    data = manager.review(
-        root,
-        upload.getvalue(),
+    options = dict(
         study=study,
         receipt=receipt,
         parent=parent or None,
         authorized=authorized,
         retain=retain,
     )
+    raw = upload.getvalue()
+    return key, raw, options, manager.review(root, raw, **options)
+
+
+def review_version(root):
+    checked = review_inputs(root, PREFIX + "review_")
+    if checked is None:
+        return
+    key, _, _, data = checked
     st.success(
         language.message(
             "Receipts match · {} versions · earliest deadline {} UTC",

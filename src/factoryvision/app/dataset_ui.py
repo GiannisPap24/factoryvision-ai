@@ -5,7 +5,22 @@ from datetime import timedelta
 from hashlib import sha256
 from uuid import uuid4
 
-from factoryvision.app import aluminium_ui, language, manual_ui, shift_ui
+from factoryvision.app import (
+    aluminium_ui,
+    dataset_allocation_ui,
+    dataset_analytics_ui,
+    dataset_balancing_ui,
+    dataset_eligibility_ui,
+    dataset_import_ui,
+    dataset_labels_ui,
+    dataset_leakage_ui,
+    dataset_resolution_ui,
+    dataset_sources_ui,
+    dataset_versioning_ui,
+    language,
+    manual_ui,
+    shift_ui,
+)
 from factoryvision.app import dataset_manager_ui as panel
 from factoryvision.app.localized import st
 from factoryvision.inference import dataset_builder as ds
@@ -323,6 +338,17 @@ def _build_panel(root):
     _builder(root)
 
 
+def _switch_source_view(destination, primary):
+    clear()
+    st.session_state[panel.TASK] = destination
+    field = (
+        dataset_sources_ui.PRIMARY
+        if destination == panel.SOURCES
+        else dataset_eligibility_ui.SOURCE
+    )
+    st.session_state[field] = primary
+
+
 def reports(root):
     if not access.can("export"):
         clear()
@@ -333,14 +359,16 @@ def reports(root):
             "Proposals are for offline review only. No training or evaluation is authorized. "
             "Changing task clears the draft and practice progress."
         )
-        task = st.radio(
+        names = {name: panel.task_name(name) for name in panel.TASKS}
+        task = st.selectbox(
             "Dataset task",
-            panel.TASKS,
-            horizontal=True,
+            names.keys(),
+            format_func=names.__getitem__,
             key=panel.TASK,
             on_change=clear,
             kwargs={"keep_task": True},
         )
+        panel.task_context(task)
         try:
             if task == panel.PRACTISE:
                 panel.rehearse()
@@ -348,6 +376,36 @@ def reports(root):
                 panel.review_version(root)
             elif task == panel.ALUMINIUM:
                 aluminium_ui.render(root)
+            elif task == panel.SOURCES:
+                primary = dataset_sources_ui.render(root)
+                st.button(
+                    "Check primary source eligibility",
+                    on_click=_switch_source_view,
+                    args=(panel.ELIGIBILITY, primary),
+                )
+            elif task == panel.BULK:
+                dataset_import_ui.render(root)
+            elif task == panel.LABELS:
+                dataset_labels_ui.render(root)
+            elif task == panel.LEAKAGE:
+                dataset_leakage_ui.render(root)
+            elif task == panel.RESOLUTION:
+                dataset_resolution_ui.render(root)
+            elif task == panel.BALANCE:
+                dataset_balancing_ui.render(root)
+            elif task == panel.ALLOCATION:
+                dataset_allocation_ui.render(root)
+            elif task == panel.ANALYTICS:
+                dataset_analytics_ui.render(root)
+            elif task == panel.VERSIONING:
+                dataset_versioning_ui.render(root)
+            elif task == panel.ELIGIBILITY:
+                primary = dataset_eligibility_ui.render(root)
+                st.button(
+                    "Review this source in the registry",
+                    on_click=_switch_source_view,
+                    args=(panel.SOURCES, primary),
+                )
             else:
                 _build_panel(root)
         except ds.Rejected as exc:

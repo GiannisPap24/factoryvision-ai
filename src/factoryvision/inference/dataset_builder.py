@@ -5,13 +5,15 @@ import io
 import json
 from dataclasses import asdict, dataclass, field
 from datetime import UTC, date, datetime, timedelta
+from functools import cache
 from zipfile import ZipFile
 
 from PIL import Image
 
+from factoryvision.domain import resolution
+from factoryvision.inference import dataset_examples, resolution_example, uploads
 from factoryvision.inference import inspection_access as access
 from factoryvision.inference import manual_store as manual
-from factoryvision.inference import uploads
 from factoryvision.inference.probe_accounts import valid_alias
 
 FORMAT = "fv-proposal-v1"
@@ -102,11 +104,7 @@ class Proposal:
 
 def _dimensions(w, h):
     _check(
-        _number(w)
-        and _number(h)
-        and min(w, h) >= 64
-        and max(w, h) <= uploads.MAX_SIDE
-        and w * h <= 2_500_000,
+        resolution.fits(w, h, uploads.MAX_SIDE),
         "Use an image of at least 64 px per side and at most 2.5 MP.",
     )
 
@@ -162,6 +160,16 @@ def _validate(row, protected):
             "Choose a non-empty region inside the image.",
         )
     _check(all(_hex(v) for v in (row.original, row.pixels, row.png)) and _hex(row.preview, 384))
+    if (row.width, row.height) in resolution_example.RESTRICTED_SIZES:
+        _check(
+            row.pixels not in _resolution_pixels(),
+            "Generated resolution examples are excluded from study proposals.",
+        )
+    if (row.width, row.height) in (dataset_examples.SIZE, dataset_examples.CROP_SIZE):
+        _check(
+            row.pixels not in _practice_pixels(),
+            "Generated bulk practice images are excluded from study proposals.",
+        )
     _check(
         row.original not in protected[0]
         and row.png not in protected[0]
@@ -175,6 +183,20 @@ def _features(image):
     return _digest(prefix + image.tobytes()), image.resize(
         (8, 8), Image.Resampling.BOX
     ).tobytes().hex()
+
+
+@cache
+def _resolution_pixels():
+    return frozenset(_features(image)[0] for image in resolution_example.protected_views())
+
+
+@cache
+def _practice_pixels():
+    """Only fixed local examples enter this cache. Never retain uploaded data."""
+    return frozenset(
+        _features(uploads.decode_upload(dataset_examples.render(sample.number)))[0]
+        for sample in dataset_examples.SAMPLES
+    ).union(_features(image)[0] for image in dataset_examples.leakage_probes().values())
 
 
 def candidate(

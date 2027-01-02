@@ -36,6 +36,16 @@ separately prepared, verified research artifacts.
 | Practise on a generated metal plate without hardware | [Virtual Inspection Lab](interface.md#virtual-inspection-lab) · [Engineering upgrades](roadmap.md#engineering-upgrades-alongside-metal-v1) |
 | Rehearse or document an attended Metal V1 trial | [Physical Testing Wizard](interface.md#physical-testing-wizard) · [First-use sheet](protocols/metal-scratch-review.md) |
 | Repeat a known straight length three times in one frame | [Measurement Verification & Repeatability](interface.md#measurement-verification-and-repeatability) · [Έλεγχος επαναληψιμότητας](protocols/metal-scratch-review.md#έλεγχος-επαναληψιμότητας-μετρήσεων) |
+| Reconcile shared plates and filter practice counts by source, session, lot and role | [Dataset Analytics Dashboard](dataset-builder.md#dataset-analytics-dashboard) |
+| Trace missing evidence by source, study purpose and responsible role | [Scientific Eligibility Report](dataset-builder.md#scientific-eligibility-report) |
+| Bind source, transform and mapping records to a version and recover a verified manifest offline | [Dataset Versioning and Reproducibility](dataset-builder.md#dataset-versioning-and-reproducibility) |
+| Lock fictional groups and check exclusions before use | [Development, Calibration & Independent Evaluation](dataset-builder.md#practice-group-allocation) |
+| Compare development sampling weights without changing reference counts | [Dataset Balancing](dataset-builder.md#dataset-balancing) |
+| Check fine detail, source coverage and mask alignment at 5 MP | [Image Quality and Resolution Management](dataset-builder.md#image-quality-and-resolution-management) |
+| Compare copied, cropped or related views before splitting | [Duplicate and Leakage Detection](dataset-builder.md#duplicate-and-leakage-detection) |
+| Compare fictional source labels and inspect unresolved views | [Label Harmonization](dataset-builder.md#label-harmonization) |
+| Practise importing multiple generated images and check blocked rows | [Bulk Dataset Import](dataset-builder.md#bulk-dataset-import) |
+| Compare public sources for a scratch study | [Dataset Source Registry](dataset-builder.md#dataset-source-registry) · [Fraunhofer evidence and open checks](reproduction.md#fraunhofer-aluminum-plates-dual-dataset) |
 | Track documents needed before an aluminium scratch study | [Aluminium Evidence Register in Reports](dataset-builder.md#aluminium-evidence-register) · [5F-A.2 / 5K offline checks](protocols/offline-readiness.md#aluminium-evidence-register) |
 | Check Cashew evidence gaps, simulate handoffs and verify an installed app | [5F-A, 6B and 6C offline checks](protocols/offline-readiness.md#5f-a-evidence-triage) and [attended checks](roadmap.md#attended-checks) |
 | Rehearse linked workflows and prepare an attended trial | [5G / 5H / 5J trial checklist](protocols/workflow-trials.md) |
