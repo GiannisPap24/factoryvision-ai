@@ -10,7 +10,8 @@ Saved inspection consent does not grant permission to build a dataset.
 Never use a historical test image, including a crop or transformed copy.
 
 Use **Dataset task** to search the four original tools, the separate
-[AI Training Foundation](#ai-training-foundation) or steps 01–10.
+[AI Training Foundation](#ai-training-foundation), the
+[Experiment Lab](#experiment-lab) or steps 01–10.
 Each step states its scope. The numbers describe the workflow and do
 not represent completed scientific checks. Switching tasks clears
 session work. Use the views inside Bulk Dataset Import and a locked
@@ -118,6 +119,112 @@ A shorter time in one run does not identify a preferred training
 configuration. The timings exclude models, optimization and GPU use.
 Process memory can exceed the output tensor sizes. Verify a saved report
 with the [offline comparison command](protocols/offline-readiness.md#cpu-comparison).
+
+### Experiment Lab
+
+Choose **AI Training Engine & Experiment Lab** in **Dataset task**.
+The three exercises use generated inputs or synthetic processes on the
+local station. They require no dataset access. None can load a model,
+update weights, authorize training or enter a result in the Model Catalog.
+
+**Shape search** measures the fit of centred rectangles. The generator
+creates 60 examples and a second orientation of each. Every fifth pair
+goes to validation before search. This leaves 96 development views and
+24 validation views, including 16 long marks and 8 compact marks.
+
+1. Select one strategy or compare all three. Each uses scales of 32, 64,
+   128, 256 and 512 px. Standard height-to-width ratios are ½, 1 and 2.
+   Elongated ratios are ⅛, 1 and 8. The extended pool combines both
+   and adds 1/16 and 16. The JSON records the rounded dimensions.
+2. Select a limit of 5, 10 or 15 shapes. At each step the search adds the
+   shape with the largest total gain in best intersection over union
+   (IoU) across the development views. Each IoU rounds down to millionths.
+   Pool order breaks ties. Search stops at the limit or at zero gain.
+3. Use **Advance one step** to inspect the development trace. Changing
+   settings or experiment type discards unfinished progress. **Run synthetic
+   experiment** rebuilds and checks any saved steps, completes the search
+   and scores the frozen selection. No validation scores or downloads
+   appear during a paused search.
+4. Compare matches at IoU ≥ 0.50, mean IoU and the number of shapes used.
+   Inspect a validation example to compare both outlines at the same scale.
+   Centring removes location error. Even 24 matches say nothing about
+   finding or recognising a defect in a photograph. These views are reusable
+   development examples and cannot serve as independent evidence.
+
+**Session versions** keeps one digest per completed strategy selection
+and limit, up to 12. Reopening a version rebuilds it and checks the
+digest. Switching dataset tasks or signing out clears this history.
+
+**CPU batch rehearsal** exercises the [generated V1 manifest](#generated-dataset-v1).
+Choose a label format, then **Rehearse three epochs**. The preflight checks
+the pinned CPU environment and generated baseline. Each epoch orders all
+eight training IDs by the SHA-256 of compact JSON `[42,epoch,id]`, starting
+at epoch 1. Sizes 2, 4 and 8 must each reproduce the same ordered float32
+RGB bytes as an independent NumPy conversion for that epoch. Validation
+images never enter batches. The 60-second limit is checked at pass
+boundaries. Failure withholds the entire result.
+
+Use **Images per batch** to inspect group boundaries. Changing the label
+format or leaving the batch view clears its result. Save the English JSON
+and keep the displayed report digest separately for [offline replay](protocols/offline-readiness.md#experiment-lab).
+The CPU report documents input consistency only. For timing use the
+separate [CPU comparison](#cpu-comparison).
+
+**Windows stop checks** tests whether the station can limit and stop
+short synthetic processes. Opening the panel only shows the plan.
+Choose **Run Windows stop checks** to compare the same memory request
+under two limits, stop two waiting processes by timeout and automatic
+cancellation, then confirm that a fresh process completes. The table
+shows elapsed time including cleanup. The draft study uses different
+limits and still needs its own resource review.
+
+Save the JSON and its displayed digest separately for an
+[offline record check](protocols/offline-readiness.md#windows-stop-checks).
+Language and theme changes preserve the result. A new attempt, a change
+of exercise or task, or signing out clears it. If the application cannot
+confirm cleanup, ask the station administrator to check the processes
+before restarting the app.
+
+### Experiment review
+
+Open **Experiment review** in the [Experiment Lab](#experiment-lab).
+It rebuilds completed **Shape search** versions from this session.
+An unfinished search, a CPU input check and a Windows stop check are
+ineligible for a geometry comparison.
+
+1. Use existing results or choose **Run all nine settings**. The latter
+   adds a three-strategy report for each limit (5, 10 and 15). All prior
+   reports must still reproduce. **Completed shape settings** shows each
+   strategy and limit once, including when both a single and a grouped
+   search cover it. The source list preserves first completion order.
+   Repeating a search verifies the same version.
+2. Select **Compare two settings**. Each pair changes either the strategy
+   or the limit. The full set gives nine comparisons of each kind.
+   Within a limit the order is Standard, Elongated, Extended. Within a
+   strategy the smaller limit comes first. The arrow points from the
+   reference to the second setting. There is no automatic winner.
+3. Check all 24 validation views and the two families separately. A gain
+   crosses from below 0.50 IoU to at least 0.50. A loss goes the other way.
+   The first two strategies at limit 5 give 10 and 16 matches. Eight views
+   gain a match and two lose one. Their net change of six hides that tradeoff.
+4. The difference in mean IoU subtracts the first floored mean from the
+   second. To test sensitivity, keep the selected shapes fixed, omit one
+   complete validation pair at a time and inspect the minimum and maximum
+   of the 12 differences. These bounds describe only the generated examples.
+5. **IoU calculations** counts 96 times the candidate pool size for search
+   plus 24 times the shapes actually selected for validation. A search can
+   stop early. This count excludes verification and other operations.
+   Timing, memory, detector accuracy and generalisation remain unmeasured.
+
+**Save review (JSON)** saves the reproducible record. **Save summary
+(Markdown)** gives an English table for reading. Both include the whole
+review regardless of the visible pair. Keep the JSON and its displayed
+digest separately before leaving the task or signing out. Use an empty
+session to reopen it. If needed, save current work before selecting
+**Clear session versions**. Open **Reopen a saved review**, supply the
+JSON and digest, then choose **Verify and reopen**. The app rebuilds all
+sources and comparisons before restoring any versions. A mismatch leaves
+the session empty. See [offline verification](protocols/offline-readiness.md#experiment-review).
 
 ### Controlled receipt
 

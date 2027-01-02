@@ -17,6 +17,7 @@ from factoryvision.app import (
     dataset_resolution_ui,
     dataset_sources_ui,
     dataset_versioning_ui,
+    experiment_lab_ui,
     language,
     manual_ui,
     shift_ui,
@@ -379,6 +380,8 @@ def reports(root):
                 aluminium_ui.render(root)
             elif task == panel.TRAINING:
                 training_ui.render(root)
+            elif task == panel.LAB:
+                experiment_lab_ui.render(root)
             elif task == panel.SOURCES:
                 primary = dataset_sources_ui.render(root)
                 st.button(

@@ -2,7 +2,7 @@
 
 ## Next work after V3.1
 
-**Status review · 2027-01-02 · [main at 6ed7bde](https://github.com/GiannisPap24/factoryvision-ai/commit/6ed7bdedd0aa611cbd36a5f5460697c36cd328f7).**
+**Status review · 2027-01-02 · [main at 2b373b1](https://github.com/GiannisPap24/factoryvision-ai/commit/2b373b177ef3d79e8bd51ed8dcbcbe23e36f715d).**
 The assisted manual workflow is in main through **Metal V1.10**. Its six
 companion tools are integrated. **V1 Final is open** for physical acceptance.
 The first use case is human reinspection of a suspected visible scratch.
@@ -27,7 +27,7 @@ See [integration history](#integration-history) for the corresponding revisions.
 | [5G.12–5G.13](#5g13-review-scope) | Backup and migration merged in #20, Recovery Status Center in #25. Two local series checked four process exits each. Recovery guidance merged in #26. | Supervised recovery and transfer between two physical Windows PCs, reboot, custody and sign-off. |
 | [5F-A.2 / 5K](protocols/offline-readiness.md#aluminium-evidence-register) | [Five public records reviewed](reproduction.md#first-use-source-decisions). The [Chukyo register in Reports](dataset-builder.md#aluminium-evidence-register) and the `aluminium` command share 13 open checks for Chukyo only. PR #26 added role filters and PDF export in Greek and English. | Release identity, rights, custody, surface fit, acquisition groups, exposure and reference quality. **5F-B is blocked.** A supervised AI pilot requires separate acceptance. |
 | [5K.1](#5k1-multi-source-dataset-engine) | All ten steps merged in #26 through the [Scientific Eligibility Report](dataset-builder.md#scientific-eligibility-report). | All five sources remain **NOT CLEARED** for each of three purposes. No real inputs admitted. |
-| [5K.2](#5k2-ai-training-foundation) | Local software covers coded custody, cross-source overlap, paired labels, generated builds and CPU batch comparisons. | No real files received. Site data, capacity under training load, GPU, experiments and model review remain open. 5F-B stays blocked. |
+| [5K.2](#5k2-ai-training-foundation) | Preparation tools merged in #27. Local Experiment Lab covers generated box geometry, [matched comparisons and report recovery](dataset-builder.md#experiment-review), CPU input order and synthetic Windows stop checks. | No real training set admitted. Site data, capacity under training load, GPU, model training and review remain open. 5F-B stays blocked. |
 | [6A.1–6A.20](#6a--local-synthetic-request-api--ready-for-local-review) and [6B](#station-maintenance--6c-6b-and-5k) | Synthetic API, diagnostic recovery, handoff simulations and process interruption checks merged. | Real-model admission, representative limits, protocol choice and supervised equipment acceptance. |
 | [Stability](#performance--stability-testing) | The one-minute, 30-minute and two-hour checks passed. The two-hour repeat after the #24 fix completed all 240 cycles. | Eight-hour check deferred. Representative workloads and trained-model performance remain unverified. |
 | [6C · Windows setup](#windows-installer-checkpoints) | Source installation preview merged in #23. The 6C.2 kit for #25 passed local preparation. | Verify it against an independently held record and test in a clean profile. Signing, lifecycle and distribution decisions remain open. |
@@ -65,7 +65,7 @@ work does not bypass a prerequisite. Later bundles are proposed.
 |---|---|---|
 | 5K.1 software closeout | 01–03 source review, import and labels · 04–06 leakage, resolution and balance · 07–08 allocation and analytics · 09–10 recovery and eligibility | [PR #26](https://github.com/GiannisPap24/factoryvision-ai/pull/26) merged. [Main CI](https://github.com/GiannisPap24/factoryvision-ai/actions/runs/53233559271) passed. Scientific admission remains separate. |
 | [First use and data eligibility](protocols/first-use-eligibility.md) | Ranks 1–2 · 5F-A.2, 5K, 5F-C planning | Public text review and planning worksheet prepared. Actual part, six parameters, site responsibilities and release evidence are open. Contact and access need separate approval. |
-| [AI Training Foundation](#5k2-ai-training-foundation) | Alongside ranks 1–2 · 5K.2.1–10 | Review A, B and the CPU check together. Next, decide on one source and custody before receipt. Keep experiment approval and model integration separate. |
+| [AI Training Foundation](#5k2-ai-training-foundation) | Alongside ranks 1–2 · 5K.2.1–10 | Review the generated Experiment Lab. Resolve source eligibility, labels and group separation before a real run. Keep experiment approval and model integration separate. |
 | Capture and physical acceptance | Rank 3 · 5E.1–5E.4 and Metal V1 Final | Start with the attended fixed-target series, then verify pose, lighting, motion, reference and repeatability on approved parts from two lots. |
 | Independent studies | Ranks 4 and 8 · 5F-B and 5G.5 | Blocked pending eligibility and separate approval. Freeze separate protocols and groups for model validation and retrieval. Preserve independent readings and uncertainty for each claim. |
 | Installation and recovery | Ranks 5–6 and 11 · 5G.7, 5G.12–13, 6A.18–19 and 6C.2–4 | Check a clean Windows profile, then rehearse supervised recovery on a second PC. Require separate lifecycle and signing evidence before distribution. |
@@ -358,24 +358,25 @@ into an independent study. This track does not promote 5F-B, change the
 
 | Bundle and step | Current scope | Next action and evidence needed |
 |---|---|---|
-| A · 5K.2.1 Development registry | Local · eight public descriptions. Two transfer routes, six review-only entries. | Confirm release, permitted purpose, attribution and custody for one source. Preserve synthetic, steel and aluminium as different domains. |
-| A · 5K.2.2 Controlled acquisition | Local · opt-in transfer routes and [receipt checks](dataset-builder.md#receipt-and-label-reconciliation) with a bound retention window. Manufactured streams only. | Obtain separate owner approval before any real access. Retain the receipt and an independent file comparison. Do not extract on receipt. |
-| A · 5K.2.3 Quality, duplicates and leakage | Local · generated quality checks, coded inventories and [cross-source groups](dataset-builder.md#cross-source-overlap). No real rows examined. | Reconcile an authorized inventory to its receipt, review quality, parent groups, related views and prior exposure across sources. Record exclusions and unresolved conflicts. |
-| B · 5K.2.4 Label harmonization | Local · two versioned profiles. Coded checks hold missing, unknown, mixed and conflicting labels. | Verify the actual release vocabulary and review policy. Preserve original classes and keep whole-image labels distinct from locations. |
-| B · 5K.2.5 YOLO annotations | Local · check class, pairing, decimal bounds, round trips, class counts and box totals on fabricated rows. | Review authorized pairs against their original geometry. A missing annotation needs review. No inferred masks or boxes. |
-| B · 5K.2.6 FactoryVision Training Dataset V1 | Local · [generated manifests](dataset-builder.md#generated-dataset-v1), group exclusions and independent digest comparison. No admitted dataset. | Resolve rights, exposure, lineage and label review for one source before a real build. Justify and approve any pooling separately. |
-| C · 5K.2.7 Environment and GPU readiness | Partial · pinned CPU checks and [generated batch comparison](dataset-builder.md#cpu-comparison) for sizes 2, 4 and 8. | Measure capacity for an approved recipe. An accelerator trial requires its own decision. No GPU or training evidence yet. |
-| C · 5K.2.8 Experimental training | Open · only the preprocessing rehearsal has a fixed recipe, stop rules and measured results. No training. | Freeze the recipe, resource budget and stop rule. Start with one admitted source and log the run and artifacts. No historic test reuse. |
-| C · 5K.2.9 Model comparison | Open · reproducible checks of CPU input timing reports only. No models compared. | Compare like tasks under a common development protocol. Report per-source errors, uncertainty and cost. Preserve unseen evaluation groups. |
+| A · 5K.2.1 Development registry | Merged in #27 · eight public descriptions. Two transfer routes, six review-only entries. | Confirm release, permitted purpose, attribution and custody for each source. Preserve synthetic, steel and aluminium as different domains. |
+| A · 5K.2.2 Controlled acquisition | Merged in #27 · opt-in transfer routes and [receipt checks](dataset-builder.md#receipt-and-label-reconciliation) with a bound retention window. | Confirm the scope of each access approval. Retain the receipt and an independent file comparison. Do not extract on receipt. |
+| A · 5K.2.3 Quality, duplicates and leakage | Merged in #27 · generated quality checks, coded inventories and [cross-source groups](dataset-builder.md#cross-source-overlap). | Reconcile an authorized inventory to its receipt, review quality, parent groups, related views and prior exposure across sources. Record exclusions and unresolved conflicts. |
+| B · 5K.2.4 Label harmonization | Merged in #27 · two versioned profiles. Coded checks hold missing, unknown, mixed and conflicting labels. | Verify the actual release vocabulary and review policy. Preserve original classes and keep whole-image labels distinct from locations. |
+| B · 5K.2.5 YOLO annotations | Merged in #27 · check class, pairing, decimal bounds, round trips, class counts and box totals on fabricated rows. | Review authorized pairs against their original geometry. A missing annotation needs review. No inferred masks or boxes. |
+| B · 5K.2.6 FactoryVision Training Dataset V1 | Merged in #27 · [generated manifests](dataset-builder.md#generated-dataset-v1), group exclusions and independent digest comparison. No admitted dataset. | Resolve rights, exposure, lineage and label review for one source before a real build. Justify and approve any pooling separately. |
+| C · 5K.2.7 Environment and GPU readiness | Partial · pinned CPU checks, [generated batches](dataset-builder.md#cpu-comparison) of 2, 4 and 8, and [Windows stop checks](protocols/offline-readiness.md#windows-stop-checks). The local synthetic rehearsal passed memory control and denial, timeout, cancellation and recovery. | Measure capacity and verify stop controls for the approved workload. The proposed 600 seconds and 4 GiB remain unverified. An accelerator trial requires its own decision. |
+| C · 5K.2.8 Experimental training | Partial · [Experiment Lab](dataset-builder.md#experiment-lab) now tracks and restores completed generated searches alongside the [coded study review](protocols/offline-readiness.md#steel-scratch-study) and [proposed CPU protocol](protocols/scratch-study.md). No training authorized. | Verify primary lineage and label decisions. Freeze whole groups, environment, ordered development frames and external stop controls before separate approval. No historic test reuse. |
+| C · 5K.2.9 Model comparison | Partial · [Experiment review](dataset-builder.md#experiment-review) covers nine geometry settings and 18 comparisons, gains and losses by family, sensitivity to paired views, calculation counts, Markdown and [reproducible JSON](protocols/offline-readiness.md#experiment-review). No models compared. | Compare like tasks under a common development protocol. Report per-source errors, uncertainty and measured cost. Preserve unseen evaluation groups. |
 | C · 5K.2.10 Experimental integration | Proposed · separate model review required. | Verify identity, model card, unavailable state, opt-in and rollback. Keep supervised use, release and production decisions separate. |
 
-**Working order.** Review 5K.2.1–6, the CPU part of 5K.2.7 and the
-preprocessing rehearsal for 5K.2.8–9
-as one software delivery. The next data decision can cover one release,
-purpose, custodian, access scope, permitted checks and retention period
-together. Wait for a useful review window before starting quarantine.
-A transfer alone never authorizes extraction. After admission and resource
-review, plan 5K.2.8–9 together under one approved experimental protocol.
+**Working order.** [PR #27](https://github.com/GiannisPap24/factoryvision-ai/pull/27)
+contains the preparation tools for 5K.2.1–6 and CPU preprocessing checks.
+Next obtain a frame-to-plate, capture and lot map from a primary record.
+Reconcile dispositions for all groups before proposing any split.
+Treat the Experiment Lab exercises and their comparison reports as software checks. Keep release
+receipts, custody and individual review decisions outside this source tree.
+A transfer alone never authorizes extraction or training. After admission
+and resource review, plan 5K.2.8–9 together under one approved experimental protocol.
 Keep 5K.2.10 behind a separate model review.
 
 For classification

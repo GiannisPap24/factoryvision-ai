@@ -387,6 +387,29 @@ tasks clears pending work.
   A failed rebuild removes the previous download. Changing language
   preserves a valid result. Exports use English JSON.
   The station remains offline. Acquisition is a separate custodian action.
+- **AI Training Engine & Experiment Lab** (**Μηχανή εκπαίδευσης AI και
+  εργαστήριο πειραμάτων**) offers [three local exercises](dataset-builder.md#experiment-lab)
+  and a [shape comparison view](dataset-builder.md#experiment-review).
+  In **Shape search** (**Αναζήτηση σχημάτων**), advance one step or
+  run the comparison. Inspect a pair of outlines, reopen a session
+  version or export the JSON. **Experiment review** (**Ανασκόπηση
+  πειραμάτων**) shows completed searches. Choose **Run all nine settings**
+  (**Εκτέλεση και των 9 ρυθμίσεων**) for all 18 comparisons. **Compare two
+  settings** (**Σύγκριση δύο ρυθμίσεων**) changes the displayed pair.
+  The JSON and Markdown exports cover the entire review. Keep the digest
+  separately. In an empty session, open **Reopen a saved review**
+  (**Άνοιγμα αποθηκευμένης ανασκόπησης**), supply the JSON and its digest,
+  then choose **Verify and reopen** (**Επαλήθευση και άνοιγμα**).
+  In **CPU batch rehearsal** (**Δοκιμή
+  παρτίδων στη CPU**), choose a label format and run three epochs.
+  Select a batch size to see where each group starts. In **Windows stop
+  checks** (**Έλεγχος διακοπής στα Windows**), expand **Proposed study
+  limits** (**Προτεινόμενα όρια μελέτης**) to see the draft separately
+  from the smaller tests. **Run Windows stop checks** (**Εκτέλεση ελέγχου
+  διακοπής στα Windows**) starts five short synthetic processes in sequence.
+  Only a complete series offers a JSON download. Save the result and
+  record the digest before retrying or switching exercises. None of the
+  three exercises starts training.
 - **Dataset Source Registry** (**Μητρώο πηγών δεδομένων**) compares
   [five public descriptions](dataset-builder.md#dataset-source-registry).
   Choose **Primary source** (**Κύρια πηγή**) and optionally **Compare with**
