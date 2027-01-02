@@ -29,7 +29,8 @@ def headings(at):
 def test_navigate_all_ten_steps_with_no_practice_evidence_transfer(source_app):
     at, _ = source_app
     open_task(at, panel.SOURCES)
-    assert len(panel.STEPS) == 10 and len(at.selectbox(panel.TASK).options) == 15
+    assert len(panel.STEPS) == 10 and len(at.selectbox(panel.TASK).options) == 16
+    assert panel.LAB not in panel.STEPS
     assert panel.TRAINING not in panel.STEPS
     for step, task in enumerate(panel.STEPS, 1):
         at.selectbox(panel.TASK).set_value(task).run()

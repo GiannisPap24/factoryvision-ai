@@ -115,6 +115,174 @@ the reference pixels and recalculates summaries from the samples. A match
 does not attest the origin of the samples or repeat the timing. A stopped
 run or failed comparison returns 2.
 
+### Experiment Lab
+
+Use the [generated experiments](../dataset-builder.md#experiment-lab) with
+the same pinned installation as the app. Each command prints JSON.
+
+```powershell
+python -I -B -m factoryvision.readiness lab --strategy all --budget 15
+python -I -B -m factoryvision.readiness lab --batches cr7-det
+```
+
+For one shape pool use `standard`, `slender` or `expanded`. The shape budget
+can be 5, 10 or 15 (default). The batch profile selects the generated
+box format (`cr7-det`) or generated image classes (`synthetic-metal`).
+Neither profile reads a release. The two commands are independent.
+
+Save a report using **Download experiment (JSON)**. Keep `report_sha256`
+separately. It covers the canonical report excluding that field. Use the
+corresponding command below with the saved file and the separately held
+64-character lowercase hex digest. Batch verification requires the matching
+explicit profile and repeats CPU preprocessing.
+
+```powershell
+Get-Content -Raw -Encoding utf8 -LiteralPath $report | python -I -B -m factoryvision.readiness lab --verify-stdin $digest
+Get-Content -Raw -Encoding utf8 -LiteralPath $report | python -I -B -m factoryvision.readiness lab --batches cr7-det --verify-stdin $digest
+```
+
+Supply one UTF-8 JSON object up to 64 KiB with unique keys. Specify each
+flag once. Verification rebuilds the experiment, compares all recorded
+values and returns `REPRODUCED` with exit code 0 on a match. A failed
+check returns `CHECK_UNAVAILABLE` and code 2. A match proves that the
+generated result can be reproduced. It conveys no training permission.
+
+### Experiment review
+
+Generate the [nine shape settings and 18 comparisons](../dataset-builder.md#experiment-review)
+with the current pinned geometry engine. The command prints a JSON
+review with three source reports in ascending limit order. It reads no
+station data and starts no CPU batch or Windows rehearsal.
+
+```powershell
+python -I -B -m factoryvision.readiness lab --review
+```
+
+For an exported full or partial review, set `$report` to the JSON path
+and `$digest` to the separately recorded 64-character lowercase
+`report_sha256`. The digest covers canonical JSON excluding the outer
+digest itself. File formatting can differ. The Markdown is for reading.
+
+```powershell
+Get-Content -Raw -Encoding utf8 -LiteralPath $report | python -I -B -m factoryvision.readiness lab --review --verify-stdin $digest
+```
+
+Supply one UTF-8 `fv-shape-review-v1` object up to 128 KiB with unique
+keys and 1–12 distinct source reports. Use each option once. The review
+cannot be combined with `--strategy`, `--budget` or `--batches`. The
+verifier rebuilds the ordered sources, checks their digests, consolidates
+identical versions, then compares every metric, pairing, flag and the
+outer digest. Source order affects identity. Selecting a different pair
+on screen does not. A match returns `REPRODUCED` with code 0. Incomplete
+or altered records return `CHECK_UNAVAILABLE` with code 2.
+Reproduction cannot establish authorship, independent evidence or training
+permission.
+
+### Windows stop checks
+
+Use the pinned installation on the station. The first command only prints
+the plan. Review the five steps and the linked steel study digest. For a
+local rehearsal set `$recipe` to the reviewed `recipe_sha256` and run the
+second command. A changed recipe prevents launch.
+
+```powershell
+python -I -B -m factoryvision.readiness study-controls
+python -I -B -m factoryvision.readiness study-controls --run-recipe $recipe
+```
+
+The supervisor runs one fixed synthetic process at a time in a fresh
+Windows Job Object. Each job has a 256 MiB commit limit. The process
+limit is 256 MiB except in step 2. Each deadline is three seconds except
+in step 3.
+
+| Step | Required observation |
+|---|---|
+| 1 · Control | An 80 MiB request succeeds. |
+| 2 · Memory | The same request fails with a 64 MiB process limit. |
+| 3 · Deadline | The supervisor stops a waiting process at a 350 ms deadline. |
+| 4 · Cancellation | A timer signals cancellation after 250 ms. The process must have resumed before cancellation is accepted. |
+| 5 · Recovery | A fresh process completes normally. |
+
+Elapsed times include startup and cleanup. The report records
+[peak process commit](https://learn.microsoft.com/en-us/windows/win32/api/winnt/ns-winnt-jobobject_extended_limit_information).
+A missing peak, a control peak below 80 MiB or a peak above the configured
+limit leaves the measurement inconclusive. The supervisor checks process
+exit, an empty job and handle closure after each step. Only a complete
+series returns `REHEARSED`. The first discrepancy stops the series.
+Unconfirmed cleanup blocks further attempts in the same application
+process. Have the station administrator verify cleanup before restarting.
+
+Save the JSON from the CLI or **Download experiment (JSON)**. Record
+`report_sha256` separately. Set `$report` to the file path and `$digest`
+to that separate digest. Send one UTF-8 object with unique keys, at most
+16 KiB. Use each option once and keep execution and verification separate.
+
+```powershell
+Get-Content -Raw -Encoding utf8 -LiteralPath $report | python -I -B -m factoryvision.readiness study-controls --verify-stdin $digest
+```
+
+`RECORD_MATCHES` checks the saved observations against the current recipe
+and digest without launching processes. Timings vary between runs. This
+check cannot authenticate the writer or prove the station is still ready.
+`STOPPED` and `CHECK_UNAVAILABLE` return exit code 2. No outcome verifies
+the [study budget](scratch-study.md#proposed-first-run-after-separate-approval)
+or grants dataset access or training permission.
+
+### Steel scratch study
+
+Print the [proposed development protocol](scratch-study.md) without reading
+any local data. The result is a draft with all permissions closed.
+
+```powershell
+python -I -B -m factoryvision.readiness scratch-study
+```
+
+For a custodian review use `scratch-study --stdin` and supply each of
+`--archive-sha256`, `--receipt-sha256`, `--screen-sha256` and `--retain-days`
+exactly once. Use independent comparison values and the original duration.
+Never put names, paths, photos, coordinates or free text in declarations.
+Keep coded records and results in the protected area within the same
+retention window. Send one UTF-8 JSON object (4 MiB maximum) with exactly
+these fields. Extra keys and repeated keys or row tokens within a list fail.
+
+| Field | Required contents |
+|---|---|
+| `schema` | `fv-scratch-review-v1` |
+| `receipt` | Complete original CR7 receipt under the [custody contract](#custody-and-overlap). |
+| `screen` | All 4,140 rows with `token`, `component`, `held` (boolean) and `prior` (A, B or held). The last value requires a hold. These are historical review codes. |
+| `lineage` | Same token set. Each row has `token`, `plate`, `session`, `lot` and `evidence`. Use null for unknowns. |
+| `reviews` | List for technical candidates only. Omit unreviewed tokens. Each entry has `token` and an ordered `opinions` list of one to three objects. Each has `reviewer`, `evidence` and `verdict` (`confirmed`, `uncertain` or `reject`). |
+
+Use opaque tokens, visual component codes and digests of 64 lowercase
+hex characters. Use positive integers up to nine digits for all other
+codes. A lineage reference may cover several frames. Each quality opinion
+needs a unique record reference. Reviewers must differ within a frame.
+One confirmation covers the full unchanged annotation review for a routine
+candidate. A disagreement requires a third distinct reviewer. The third
+decision is permitted only after disagreement. No automated vote replaces
+the [quality review](scratch-study.md#review-before-a-split).
+
+Before any reviewer edits, have the custodian check the screen against
+the original inventory and retain the output of
+`factoryvision.inference.scratch_study.screen_digest(receipt_digest, screen)`
+separately. This binds the token-indexed screen to the receipt, schema and
+protocol. Recomputing a comparison from an incoming packet defeats that check.
+The output review digest also binds lineage and ordered opinions. List order
+between frames does not matter.
+
+The check joins equal codes within each of the visual component, plate,
+session and lot fields, including across excluded rows. Evidence references
+and nulls never link rows. A hold, missing origin, contradictory lots for
+one plate, connection across former sides or unresolved quality review
+affects the entire connected group. Reason counts overlap. Use
+`withheld_total` for the distinct count. Unknown lineage even outside
+the proposed subset prevents completing the inventory.
+
+Exit 0 with `REVIEW_REQUIRED` means the coded checks can go to human review.
+Exit 2 covers `HOLD`, `EXPIRED`, `CLOCK_CONFLICT` and `CHECK_UNAVAILABLE`.
+A hold includes fewer than 16 remaining candidates. No outcome verifies
+the declarations, assigns roles, grants access or authorizes a model run.
+
 ## Dataset Source Registry
 
 Use `sources` for the whole [5K.1.1 registry](../dataset-builder.md#dataset-source-registry).

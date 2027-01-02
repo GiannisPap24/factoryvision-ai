@@ -70,6 +70,19 @@ def _arguments(argv):
     custody.add_argument("--receipt-sha256", required=True, action="append")
     custody.add_argument("--retain-days", type=int, required=True, action="append")
     custody.add_argument("--stdin", required=True, action="store_true")
+    study = commands.add_parser(
+        "scratch-study", help="Steel development draft or coded preflight", allow_abbrev=False
+    )
+    study.add_argument("--stdin", action="count")
+    for field in ("archive", "receipt", "screen"):
+        study.add_argument(f"--{field}-sha256", action="append")
+    study.add_argument("--retain-days", type=int, action="append")
+    controls = commands.add_parser(
+        "study-controls", help="Rehearse synthetic Windows stop controls", allow_abbrev=False
+    )
+    action = controls.add_mutually_exclusive_group()
+    action.add_argument("--run-recipe", action="append", help="Reviewed recipe SHA-256")
+    action.add_argument("--verify-stdin", action="append", help="Separate report SHA-256")
     overlap = commands.add_parser(
         "overlap", help="Compare two coded inventories only", allow_abbrev=False
     )
@@ -88,6 +101,17 @@ def _arguments(argv):
     experiment.add_argument(
         "--verify-stdin", action="append", help="Separately held report SHA-256"
     )
+    from factoryvision.domain import experiment_lab as shapes
+
+    lab = commands.add_parser(
+        "lab", help="Generated geometry or CPU batch rehearsals only", allow_abbrev=False
+    )
+    operation = lab.add_mutually_exclusive_group()
+    operation.add_argument("--strategy", choices=("all", *shapes.STRATEGIES), action="append")
+    operation.add_argument("--batches", choices=training_sources.RECEIVABLE, action="append")
+    operation.add_argument("--review", action="count", help="Compare nine generated shape settings")
+    lab.add_argument("--verify-stdin", action="append", help="Separate report SHA-256")
+    lab.add_argument("--budget", type=int, choices=shapes.BUDGETS, action="append")
     foundation = commands.add_parser(
         "foundation", help="5K.2 generated manifest and optional CPU check", allow_abbrev=False
     )
@@ -121,6 +145,39 @@ def main(argv=None):
             (source,) = args.source
             (purpose,) = args.purpose
             result = dataset_eligibility.report(source, purpose)
+        elif args.check == "study-controls":
+            from factoryvision.inference import study_controls
+
+            if args.run_recipe:
+                (digest,) = args.run_recipe
+                result = study_controls.run(digest)
+                if result["status"] != "REHEARSED":
+                    code = 2
+            elif args.verify_stdin:
+                (digest,) = args.verify_stdin
+                result = study_controls.verify(sys.stdin.buffer, digest)
+            else:
+                result = study_controls.plan()
+        elif args.check == "scratch-study":
+            from factoryvision.domain import scratch_study
+            from factoryvision.inference import scratch_study as review
+
+            anchors = (
+                args.archive_sha256,
+                args.receipt_sha256,
+                args.screen_sha256,
+                args.retain_days,
+            )
+            if args.stdin:
+                if args.stdin != 1 or not all(values and len(values) == 1 for values in anchors):
+                    raise ValueError("Missing or repeated comparison.")
+                result = review.audit(sys.stdin.buffer, *(values[0] for values in anchors))
+                if result["status"] != "REVIEW_REQUIRED":
+                    code = 2
+            elif any(anchors):
+                raise ValueError("Expected declarations.")
+            else:
+                result = scratch_study.plan()
         elif args.check == "custody":
             from factoryvision.inference import training_custody
 
@@ -144,6 +201,37 @@ def main(argv=None):
             )
             if result["status"] != "REVIEW_REQUIRED":
                 code = 2
+        elif args.check == "lab":
+            from factoryvision.inference import experiment_lab
+
+            if not args.strategy and args.budget:
+                raise ValueError("Only a new shape search accepts a budget.")
+            (profile,) = args.batches or [None]
+            if args.review:
+                from factoryvision.inference import experiment_review
+
+                if args.review != 1:
+                    raise ValueError("Choose one review.")
+                if args.verify_stdin:
+                    (digest,) = args.verify_stdin
+                    result = experiment_review.verify(sys.stdin.buffer, digest)
+                else:
+                    result = experiment_review.build({}, complete=True)
+            elif args.verify_stdin:
+                if args.strategy:
+                    raise ValueError("Verification uses the recorded strategy.")
+                (digest,) = args.verify_stdin
+                result = experiment_lab.verify(sys.stdin.buffer, digest, batches=profile)
+            elif profile:
+                from factoryvision.inference import training_benchmark
+
+                result = training_benchmark.rehearse_epochs(profile)
+            elif args.strategy:
+                (strategy,) = args.strategy
+                (budget,) = args.budget or [15]
+                result = experiment_lab.run(strategy, budget)
+            else:
+                raise ValueError("Choose a rehearsal.")
         elif args.check == "benchmark":
             from factoryvision.inference import training_benchmark as benchmark
 

@@ -18,6 +18,7 @@ SCHEDULE = tuple(permutations(SIZES))
 LIMIT_NS = 60 * 10**9
 BYTES_PER_VIEW = 3 * 256 * 256 * 4
 MAX_REPORT = 32768
+EPOCH_SCHEMA = "fv-generated-epochs-v1"
 
 
 def _require(ok):
@@ -81,6 +82,61 @@ def _pass(source, rows, size):
         digest.update(chunk.numpy())
         del chunk
     return digest.hexdigest()
+
+
+def rehearse_epochs(source):
+    """Run three deterministic data-loader epochs on generated V1 training rows only."""
+    try:
+        started = perf_counter_ns()
+        prepared, rows = _prepare(source)
+        manifest = prepared["recipe"]["manifest_sha256"]
+        baseline = training_cpu.check(source, manifest)
+        _require(baseline["status"] == "REPRODUCED")
+        _require(baseline["batch_sha256"] == _reference(source, rows))
+        epochs = []
+        for epoch in range(1, 4):
+            ordered = sorted(rows, key=lambda row: sources.fingerprint([42, epoch, row["id"]]))
+            expected = _reference(source, ordered)
+            ids = [row["id"] for row in ordered]
+            batches = []
+            for size in SIZES:
+                _require(perf_counter_ns() - started < LIMIT_NS)
+                _require(_pass(source, ordered, size) == expected)
+                _require(perf_counter_ns() - started < LIMIT_NS)
+                batches.append(
+                    {
+                        "size": size,
+                        "chunks": [ids[i : i + size] for i in range(0, len(ids), size)],
+                        "tensor_bytes": size * BYTES_PER_VIEW,
+                    }
+                )
+            epochs.append(
+                {
+                    "epoch": epoch,
+                    "row_order": ids,
+                    "ordered_tensor_sha256": expected,
+                    "batches": batches,
+                }
+            )
+    except (ImportError, RuntimeError, OSError, MemoryError, AttributeError) as exc:
+        raise ValueError("Batch rehearsal unavailable.") from exc
+    body = {
+        "schema": EPOCH_SCHEMA,
+        "scope": "generated_input_order_only",
+        "source_profile": source,
+        "manifest_sha256": manifest,
+        "format": prepared["recipe"]["format"],
+        "versions": prepared["recipe"]["versions"],
+        "order": "ascending_sha256_of_canonical_[seed,epoch,row_id]",
+        "seed": 42,
+        "limit_ns": LIMIT_NS,
+        "epochs": epochs,
+        "training_allowed": False,
+        "evaluation_allowed": False,
+        "model_loaded": False,
+        "deployment_allowed": False,
+    }
+    return {**body, "report_sha256": sources.fingerprint(body)}
 
 
 def _complete(prepared, digest, times):
